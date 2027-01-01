@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokerBankrollTracker 每日公开牌局与 50/100 · 100/200 AI 复盘</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --teal: #0f766e;
+  --purple: #7c3aed;
+  --amber: #f59e0b;
+  --red: #dc2626;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.wrap-narrow { max-width: 820px; margin: 0 auto; }
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.hero h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--muted); font-size: 14px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #f1f5f9; color: #334155;
+}
+.badge-teal { background: #ccfbf1; color: #115e59; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.back-link { display: inline-block; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.back-link:hover { color: var(--text); }
+.cards-wrap { display: inline-flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.card-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; padding: 1px 5px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f8fafc; border: 1px solid #cbd5e1;
+}
+.card-chip.red { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+.card-chip.black { color: #0f172a; }
+.muted { color: var(--muted); }
+.toolbar {
+  position: sticky; top: 10px; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .06); margin-bottom: 16px;
+}
+.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { background: #f8fafc; border-color: #cbd5e1; text-decoration: none; }
+.btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-primary:hover { background: #115e59; border-color: #115e59; color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-blue:hover { background: #1d4ed8; color: #fff; }
+.btn-filter.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: #f1f5f9; color: var(--text); }
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+.progress-pill {
+  font-size: 12.5px; font-weight: 600; color: #334155;
+  background: #f1f5f9; padding: 5px 10px; border-radius: 999px;
+}
+.star-btn {
+  border: none; background: transparent; cursor: pointer; font-size: 18px; line-height: 1;
+  color: #cbd5e1; padding: 2px 4px;
+}
+.star-btn.fav { color: var(--amber); }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 999;
+  background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15,23,42,.25);
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+.day-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.day-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.day-date { font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+.day-meta { font-size: 12.5px; color: var(--muted); }
+.tier-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.tier-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border-radius: 10px; font-size: 13.5px; font-weight: 600; border: 1px solid transparent;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.tier-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,.08); text-decoration: none; }
+.tier-50 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.tier-100 { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+.tier-200 { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.tier-ai-tag {
+  font-size: 11px; padding: 1px 6px; border-radius: 999px;
+  background: #0f766e; color: #fff; font-weight: 700;
+}
+.tier-ai-tag.blue { background: #2563eb; }
+</style>
+</head>
+<body>
+  <div class="wrap-narrow">
+    <header class="hero">
+      <h1>PokerBankrollTracker 每日公开牌局 &amp; AI 深度复盘</h1>
+      <p>每天北京时间 00:15 自动抓取前一日 50/100、100/200 及 200/400+ 级别公开牌局，并对 50/100 与 100/200 级别自动生成 GTO 框架深度复盘，支持一键导出至 GTO Wizard。</p>
+      <div class="hero-badges">
+        <span class="badge badge-blue">🤖 50/100 自动 AI 复盘</span>
+        <span class="badge badge-teal">🤖 100/200 自动 AI 复盘</span>
+        <span class="badge badge-purple">📋 一键复制 GTO Wizard HH</span>
+      </div>
+    </header>
+    <main><div class="day-card">
+  <div class="day-top">
+    <div class="day-date">
+      <span>2026-12-31</span>
+      <span class="badge">UTC+8</span>
+    </div>
+    <div class="day-meta">跳过私密牌局：243 局</div>
+  </div>
+  <div class="tier-links">
+    <a class="tier-pill tier-50" href="poker_50_100_2026-12-31.html">50/100 级别 (2 局) <span class="tier-ai-tag blue">AI 复盘 2/2</span></a>
+    <a class="tier-pill tier-100" href="poker_100_200_2026-12-31.html">100/200 级别 (3 局) <span class="tier-ai-tag">AI 复盘 3/3</span></a>
+    <a class="tier-pill tier-200" href="poker_200_400_plus_2026-12-31.html">200/400+ 级别 (2 局)</a>
+  </div>
+</div></main>
+    <footer class="footer">最近更新：2027-01-01 20:03:00 UTC+8</footer>
+  </div>
+</body>
+</html>

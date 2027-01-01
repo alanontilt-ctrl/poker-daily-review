@@ -1,0 +1,65 @@
+{
+  "814091": {
+    "hid": 814091,
+    "model": "gemini:2.5-pro-preview",
+    "headline": "BB 冷 4-bet AA 逼走 CO 的 QQ，遭短码 BU A6s 全下反杀",
+    "rating": "A-",
+    "tags": [
+      "冷4-bet",
+      "多人3BP",
+      "短码全下",
+      "AA被爆冷",
+      "翻前全下"
+    ],
+    "spot_profile": {
+      "focus_player": "BB (Kidd) · A♣ A♠",
+      "effective_stack_bb": "41.5 BB (vs BU) / 80 BB (vs CO)",
+      "flop_spr": "0.0 (翻前全下)",
+      "spot_type": "Cold 4-Bet All-In · 完整摊牌"
+    },
+    "gto_wizard_hint": "建议在 GTO Wizard 检索：Cash 100bb · HJ Open -> CO 3-Bet -> BB Cold 4-Bet（重点对比 BB 用 3x 尺度冷 4-bet 时，CO 80bb 深度的 QQ 究竟该 5-bet 全下、跟注还是弃牌）。",
+    "streets": [
+      {
+        "street": "翻前 Preflop",
+        "verdict": "亮点",
+        "analysis": "HJ（HK reg）开池 300，CO（4321，80bb）用 Q♠Q♦ 3-bet 到 1,100，BU（41.5bb）用 A♦6♦ 冷跟注 1,100；BB（Kidd）拿 A♣A♠ 选择冷 4-bet 到 3,300（3x）。尺度在 OOP 多人底池非常扎实，既把 41.5bb 短码 BU 套池（BU 随后直接 4,150 全下），又给 80bb 的 CO 施加了极大压力。本手最大偏离其实在 CO：80bb 拿 QQ 面对 BB 冷 4-bet 直接弃牌过于紧缩；至于 BB 面对 BU 仅多补 850 赢 9,750 的全下属于 100% 必跟，翻前胜率高达 89%，最终翻牌双 6 被反杀纯属标准波动。"
+      }
+    ],
+    "key_takeaways": [
+      "BB 面对 3-bet + 冷跟注拿 AA 时，冷 4-bet 到 2.8x-3.2x 能有效套牢短码并隔离筹码；遭遇 A6s 翻牌中三条爆冷属于极高 EV 决策下的正常方差。",
+      "若以 CO（80bb QQ）视角复盘：面对 BB 冷 4-bet 除非确定对手冷 4-bet 范围严格只有 KK+，否则直接弃牌 QQ 容易被激进常客过度剥削。"
+    ],
+    "exploitative_notes": "线下 50/100 局中，BB 冷 4-bet 在人群里确实极度偏向 KK+/AK（所以 CO 的 QQ 才敢直接弃牌）。如果你在这桌的形象已经被认成“紧冷 4-bet”，未来面对短码娱乐玩家冷跟注时，用 AA/KK 略缩小冷 4-bet 尺度到 2,700-2,900 反而更容易留住 CO 的 QQ/JJ/AK。"
+  },
+  "814106": {
+    "hid": 814106,
+    "model": "gemini:2.5-pro-preview",
+    "headline": "CO ATo 轻 3-bet 遭 BB 冷跟 + HJ 40bb 大 4-bet，果断止损",
+    "rating": "B+",
+    "tags": [
+      "轻3-bet",
+      "A阻断牌",
+      "面对4-bet弃牌",
+      "翻前结束"
+    ],
+    "spot_profile": {
+      "focus_player": "CO (Kidd) · A♠ T♦",
+      "effective_stack_bb": "未记录",
+      "flop_spr": "翻前结束",
+      "spot_type": "3-Bet vs 4-Bet · 翻前弃牌"
+    },
+    "gto_wizard_hint": "建议在 GTO Wizard 检索：Cash 100bb · HJ Open 3bb -> CO 3-Bet（重点核对 ATo 在 CO vs HJ 节点里是低频 3-bet 还是纯弃牌，以及面对 OOP 大尺度 4-bet 的标准防守底线）。",
+    "streets": [
+      {
+        "street": "翻前 Preflop",
+        "verdict": "可优化",
+        "analysis": "HJ（大陸reg）开池 300（3bb），CO（Kidd）拿 A♠T♦ 3-bet 到 1,100（3.67x），BB 冷跟 1,100 后，HJ 顺势大尺度 4-bet 到 4,000（40bb），CO 与 BB 均弃牌。在标准 100bb 9人桌 GTO 中，CO 面对 HJ 的 3bb 开池拿杂色 ATo 通常偏弃牌（或仅极低频作为带 A 阻断牌的 3-bet 诈唬，优先用 A5s/A4s/ATs 替代）；一旦遭遇 OOP 40bb 超大 4-bet，ATo 零犹豫直接弃牌完全正确。"
+      }
+    ],
+    "key_takeaways": [
+      "9人桌 CO 对抗偏紧的 HJ 3bb 开池时，ATo 容易被 AQ/AJ/AK 压制，整体 EV 不如同花 Ax（A5s-A2s、ATs）和同花百搭高张（KJs/QJs）。",
+      "面对 OOP 40bb 重炮 4-bet，杂色 ATo 没有可玩性与坚果潜力，果断弃牌避免在被主导范围里流血。"
+    ],
+    "exploitative_notes": "如果 HJ（大陸reg）属于开池偏宽、面对位置内 3-bet 弃牌率较高的常客，CO 用带 A 阻断牌的 ATo 偶尔 3-bet 可以有效偷池；但一旦他开始频繁反击大 4-bet，应立刻收紧 CO 杂色 Ax 的 3-bet 频率，把诈唬名额留给同花连张与同花小 A。"
+  }
+}

@@ -1,0 +1,922 @@
+"""Static HTML site generator for PokerBankrollTracker Daily Hands & 100/200 AI Reviews.
+
+Generates self-contained, zero-dependency, responsive HTML pages under `docs/`:
+  - docs/index.html
+  - docs/poker_50_100_<YYYY-MM-DD>.html
+  - docs/poker_100_200_<YYYY-MM-DD>.html  (upgraded with interactive AI review cards + GTO Wizard HH export)
+  - docs/poker_200_400_plus_<YYYY-MM-DD>.html
+"""
+
+from __future__ import annotations
+
+import html
+import json
+from pathlib import Path
+from typing import Any
+
+SUIT_META = {
+    "s": ("♠", "black"),
+    "c": ("♣", "black"),
+    "h": ("♥", "red"),
+    "d": ("♦", "red"),
+}
+
+STAKES_CONFIG = {
+    "50_100": {
+        "short_label": "50/100",
+        "title": "50/100 级别 · AI 深度复盘",
+        "subtitle": "盲注 50/100 公开牌局（含 GTO 框架 AI 复盘 & GTO Wizard 一键导入）",
+        "accent": "#2563eb",
+        "accent_soft": "#eff6ff",
+        "show_blinds_prefix": False,
+        "has_ai_review": True,
+    },
+    "100_200": {
+        "short_label": "100/200",
+        "title": "100/200 级别 · AI 深度复盘",
+        "subtitle": "盲注 100/200 公开牌局（含 GTO 框架 AI 复盘 & GTO Wizard 一键导入）",
+        "accent": "#0f766e",
+        "accent_soft": "#f0fdfa",
+        "show_blinds_prefix": False,
+        "has_ai_review": True,
+    },
+    "200_400_plus": {
+        "short_label": "200/400+",
+        "title": "200/400+ 级别",
+        "subtitle": "含 200/400、300/600、500/1000、1000/2000+ 公开牌局",
+        "accent": "#7c3aed",
+        "accent_soft": "#f5f3ff",
+        "show_blinds_prefix": True,
+        "has_ai_review": False,
+    },
+}
+
+VERDICT_CLASS = {
+    "亮点": "v-good",
+    "优秀": "v-good",
+    "标准": "v-std",
+    "可优化": "v-warn",
+    "偏离": "v-warn",
+    "偏离但可接受": "v-warn",
+    "漏损": "v-bad",
+    "失误": "v-bad",
+    "决策建议": "v-decision",
+}
+
+
+def esc(val: Any) -> str:
+    return html.escape("" if val is None else str(val), quote=True)
+
+
+def render_cards_html(cards: list[str], empty_text: str = "-") -> str:
+    if not cards:
+        return f'<span class="muted">{esc(empty_text)}</span>'
+    parts = []
+    for c in cards:
+        if len(c) == 2:
+            rank = c[0].upper()
+            sym, color = SUIT_META.get(c[1].lower(), (c[1], "black"))
+            parts.append(f'<span class="card-chip {color}">{esc(rank)}{sym}</span>')
+        else:
+            parts.append(f'<span class="card-chip black">{esc(c)}</span>')
+    return '<span class="cards-wrap">' + "".join(parts) + "</span>"
+
+
+def render_rating_badge(rating: str) -> str:
+    r = (rating or "").strip()
+    cls = "rate-std"
+    if r.startswith("A"):
+        cls = "rate-a"
+    elif r.startswith("B"):
+        cls = "rate-b"
+    elif r.startswith("C") or r.startswith("D"):
+        cls = "rate-c"
+    elif "决策" in r:
+        cls = "rate-dec"
+    return f'<span class="rate-badge {cls}">{esc(r)}</span>'
+
+
+BASE_CSS = """
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --teal: #0f766e;
+  --purple: #7c3aed;
+  --amber: #f59e0b;
+  --red: #dc2626;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.wrap-narrow { max-width: 820px; margin: 0 auto; }
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.hero h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--muted); font-size: 14px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #f1f5f9; color: #334155;
+}
+.badge-teal { background: #ccfbf1; color: #115e59; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.back-link { display: inline-block; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.back-link:hover { color: var(--text); }
+.cards-wrap { display: inline-flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.card-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; padding: 1px 5px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f8fafc; border: 1px solid #cbd5e1;
+}
+.card-chip.red { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+.card-chip.black { color: #0f172a; }
+.muted { color: var(--muted); }
+.toolbar {
+  position: sticky; top: 10px; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .06); margin-bottom: 16px;
+}
+.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { background: #f8fafc; border-color: #cbd5e1; text-decoration: none; }
+.btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-primary:hover { background: #115e59; border-color: #115e59; color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-blue:hover { background: #1d4ed8; color: #fff; }
+.btn-filter.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: #f1f5f9; color: var(--text); }
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+.progress-pill {
+  font-size: 12.5px; font-weight: 600; color: #334155;
+  background: #f1f5f9; padding: 5px 10px; border-radius: 999px;
+}
+.star-btn {
+  border: none; background: transparent; cursor: pointer; font-size: 18px; line-height: 1;
+  color: #cbd5e1; padding: 2px 4px;
+}
+.star-btn.fav { color: var(--amber); }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 999;
+  background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15,23,42,.25);
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12.5px; }
+"""
+
+INDEX_EXTRA_CSS = """
+.day-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.day-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.day-date { font-size: 18px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; }
+.day-meta { font-size: 12.5px; color: var(--muted); }
+.tier-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.tier-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border-radius: 10px; font-size: 13.5px; font-weight: 600; border: 1px solid transparent;
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.tier-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,23,42,.08); text-decoration: none; }
+.tier-50 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.tier-100 { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
+.tier-200 { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+.tier-ai-tag {
+  font-size: 11px; padding: 1px 6px; border-radius: 999px;
+  background: #0f766e; color: #fff; font-weight: 700;
+}
+.tier-ai-tag.blue { background: #2563eb; }
+"""
+
+TABLE_EXTRA_CSS = """
+.table-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+thead th {
+  text-align: left; font-size: 12px; color: var(--muted); font-weight: 700;
+  background: #f8fafc; border-bottom: 1px solid var(--border); padding: 11px 12px;
+}
+tbody td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr.seen { background: #f8fafc; opacity: .74; }
+tbody tr.hidden-row { display: none; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pot-val { font-weight: 700; color: #0f172a; }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+@media (max-width: 780px) {
+  thead { display: none; }
+  tbody tr { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); }
+  tbody td { border: none; padding: 2px 4px; }
+}
+"""
+
+REVIEW_EXTRA_CSS = """
+.hand-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden;
+  transition: border-color .15s ease;
+}
+.hand-card.seen { border-color: #cbd5e1; }
+.hand-card.seen .hand-head { background: #f8fafc; opacity: .88; }
+.hand-card.hidden-row { display: none; }
+.hand-head {
+  padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 12px;
+}
+.hand-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; flex: 1; min-width: 280px; }
+.hand-idx {
+  width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #334155;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+}
+.hand-id-block { display: flex; flex-direction: column; }
+.hand-id-line { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.hand-sub-line { font-size: 12.5px; color: var(--muted); }
+.hand-cards-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.zone-item { display: flex; flex-direction: column; gap: 2px; }
+.zone-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+.hand-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rate-badge {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800;
+}
+.rate-a { background: #dcfce7; color: #166534; }
+.rate-b { background: #dbeafe; color: #1e40af; }
+.rate-c { background: #fee2e2; color: #991b1b; }
+.rate-dec { background: #fef3c7; color: #92400e; }
+.rate-std { background: #f1f5f9; color: #334155; }
+.headline-strip {
+  padding: 0 18px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font-size: 13.5px;
+}
+.headline-text { font-weight: 600; color: #0f172a; }
+.tag-chip {
+  font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+  background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; font-weight: 600;
+}
+.review-body {
+  border-top: 1px solid var(--border); background: #fbfdff; padding: 18px;
+  display: none;
+}
+.hand-card.expanded .review-body { display: block; }
+.profile-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px; margin-bottom: 16px;
+}
+.profile-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+}
+.profile-k { font-size: 11px; color: var(--muted); font-weight: 600; }
+.profile-v { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+.sec-title { font-size: 13px; font-weight: 700; color: #334155; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+.street-card {
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px 14px; margin-bottom: 10px;
+}
+.street-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.street-name { font-weight: 700; font-size: 13.5px; }
+.verdict-pill { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.v-good { background: #dcfce7; color: #166534; }
+.v-std { background: #f1f5f9; color: #334155; }
+.v-warn { background: #fef3c7; color: #92400e; }
+.v-bad { background: #fee2e2; color: #991b1b; }
+.v-decision { background: #ede9fe; color: #5b21b6; }
+.street-analysis { font-size: 13.5px; color: #1e293b; margin: 0; }
+.side-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 12px;
+}
+.side-box ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
+.side-box li { margin-bottom: 5px; }
+.gtow-box {
+  background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+  border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+}
+.gtow-box p { margin: 4px 0 10px; font-size: 13px; color: #134e4a; }
+.timeline-pre {
+  background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  white-space: pre-wrap; line-height: 1.55; margin: 0; overflow-x: auto;
+}
+.pending-ai {
+  background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+  border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 12px;
+}
+"""
+
+
+def build_index_html(manifest: dict[str, Any]) -> str:
+    days = manifest.get("days") or []
+    updated_at = manifest.get("updated_at") or ""
+
+    cards_html: list[str] = []
+    for d in days:
+        date_str = d["date"]
+        c50 = int(d.get("count_50_100", 0))
+        c100 = int(d.get("count_100_200", 0))
+        c200 = int(d.get("count_200_400_plus", 0))
+        rev50 = int(d.get("reviewed_50_100", 0))
+        rev100 = int(d.get("reviewed_100_200", 0))
+        priv = int(d.get("private_skipped", 0))
+        ai_badge_50 = f'<span class="tier-ai-tag blue">AI 复盘 {rev50}/{c50}</span>' if c50 > 0 else ""
+        ai_badge_100 = f'<span class="tier-ai-tag">AI 复盘 {rev100}/{c100}</span>' if c100 > 0 else ""
+
+        cards_html.append(
+            f"""
+            <div class="day-card">
+              <div class="day-top">
+                <div class="day-date">
+                  <span>{esc(date_str)}</span>
+                  <span class="badge">UTC+8</span>
+                </div>
+                <div class="day-meta">跳过私密牌局：{priv} 局</div>
+              </div>
+              <div class="tier-links">
+                <a class="tier-pill tier-50" href="poker_50_100_{esc(date_str)}.html">
+                  50/100 级别 ({c50} 局) {ai_badge_50}
+                </a>
+                <a class="tier-pill tier-100" href="poker_100_200_{esc(date_str)}.html">
+                  100/200 级别 ({c100} 局) {ai_badge_100}
+                </a>
+                <a class="tier-pill tier-200" href="poker_200_400_plus_{esc(date_str)}.html">
+                  200/400+ 级别 ({c200} 局)
+                </a>
+              </div>
+            </div>
+            """
+        )
+
+    body_list = "\n".join(cards_html) if cards_html else '<div class="day-card muted">暂无数据，请先运行抓取脚本。</div>'
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokerBankrollTracker 每日公开牌局与 50/100 · 100/200 AI 复盘</title>
+  <style>{BASE_CSS}{INDEX_EXTRA_CSS}</style>
+</head>
+<body>
+  <div class="wrap-narrow">
+    <header class="hero">
+      <h1>PokerBankrollTracker 每日公开牌局 &amp; AI 深度复盘</h1>
+      <p>每天北京时间 00:15 自动抓取前一日 50/100、100/200 及 200/400+ 级别公开牌局，并对 50/100 与 100/200 级别自动生成 GTO 框架深度复盘，支持一键导出至 GTO Wizard。</p>
+      <div class="hero-badges">
+        <span class="badge badge-blue">🤖 50/100 自动 AI 复盘</span>
+        <span class="badge badge-teal">🤖 100/200 自动 AI 复盘</span>
+        <span class="badge badge-purple">📋 一键复制 GTO Wizard HH</span>
+      </div>
+    </header>
+    <main>
+      {body_list}
+    </main>
+    <footer class="footer">最近更新：{esc(updated_at)}</footer>
+  </div>
+</body>
+</html>
+"""
+
+
+def build_table_page_html(
+    date_str: str,
+    stakes_key: str,
+    hands: list[dict[str, Any]],
+    private_skipped: int,
+) -> str:
+    cfg = STAKES_CONFIG[stakes_key]
+    show_blinds = cfg["show_blinds_prefix"]
+    rows: list[str] = []
+
+    for idx, h in enumerate(hands, start=1):
+        hid = h["hid"]
+        blinds_prefix = f"[{h['stakes_label']}] " if show_blinds else ""
+        g_desc = f"{blinds_prefix}{h['game_type']} · {h['seats']}人"
+        hero_sub = f'<div class="muted" style="font-size:11px">{esc(h["hero_label"])}</div>' if h.get("hero_label") else ""
+        hh_attr = esc(h.get("pokerstars_hh") or "")
+        rows.append(
+            f"""
+            <tr class="hand-row" data-hid="{hid}" data-url="{esc(h['url'])}">
+              <td class="mono muted">{idx}</td>
+              <td class="mono">{esc(h['time'])}</td>
+              <td class="mono"><strong>{hid}</strong></td>
+              <td>{esc(g_desc)}</td>
+              <td>{render_cards_html(h.get('hero_cards') or [])}{hero_sub}</td>
+              <td>{render_cards_html(h.get('board') or [])}</td>
+              <td class="pot-val mono">{h['pot']:,}<div class="muted" style="font-size:11px">{h['pot_bb']} BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hh="{hh_attr}">复制 HH</button>
+                </div>
+              </td>
+            </tr>
+            """
+        )
+
+    table_inner = (
+        f"""
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>时间 (UTC+8)</th><th>Hand-ID</th><th>游戏类型与人数</th>
+              <th>焦点底牌</th><th>公共牌</th><th>Pot 底池</th><th>已看</th><th>收藏</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>{''.join(rows)}</tbody>
+        </table>
+        """
+        if rows
+        else '<div class="empty-state">当日该级别暂无公开牌局。</div>'
+    )
+
+    storage_key = f"pbt_progress_{stakes_key}_{date_str}"
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokerBankrollTracker 公开牌局汇总 · {esc(cfg['title'])} ({esc(date_str)})</title>
+  <style>{BASE_CSS}{TABLE_EXTRA_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="index.html">← 返回每日汇总目录</a>
+    <header class="hero">
+      <h1>PokerBankrollTracker 公开牌局汇总 · {esc(cfg['title'])} ({esc(date_str)})</h1>
+      <p>日期：{esc(date_str)} (UTC+8) · {esc(cfg['subtitle'])} · 共 <strong>{len(hands)}</strong> 局公开牌局（当日跳过私密牌局 {private_skipped} 局）</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" id="btnNextUnseen">▶ 打开下一局未看</button>
+        <button type="button" class="btn btn-filter active" data-filter="all">全部</button>
+        <button type="button" class="btn btn-filter" data-filter="unseen">只看未看</button>
+        <button type="button" class="btn btn-filter" data-filter="fav">⭐ 只看收藏</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="progress-pill" id="progressPill">已看 0 / {len(hands)} · 收藏 0</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnReset">重置进度</button>
+      </div>
+    </div>
+
+    <div class="table-card">{table_inner}</div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+  (function() {{
+    const KEY = {json.dumps(storage_key)};
+    const rows = Array.from(document.querySelectorAll('.hand-row'));
+    let state = {{ seen: {{}}, fav: {{}} }};
+    try {{ state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{{}}')); }} catch (e) {{}}
+    let currentFilter = 'all';
+
+    function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(state)); }} catch (e) {{}} }}
+    function showToast(msg) {{
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 2200);
+    }}
+    function render() {{
+      let seenN = 0, favN = 0;
+      rows.forEach(r => {{
+        const id = r.dataset.hid;
+        const isSeen = !!state.seen[id];
+        const isFav = !!state.fav[id];
+        if (isSeen) seenN++;
+        if (isFav) favN++;
+        r.classList.toggle('seen', isSeen);
+        r.querySelector('.seen-cb').checked = isSeen;
+        const sb = r.querySelector('.star-btn');
+        sb.classList.toggle('fav', isFav);
+        sb.textContent = isFav ? '★' : '☆';
+        let show = true;
+        if (currentFilter === 'unseen') show = !isSeen;
+        else if (currentFilter === 'fav') show = isFav;
+        r.classList.toggle('hidden-row', !show);
+      }});
+      document.getElementById('progressPill').textContent = `已看 ${{seenN}} / ${{rows.length}} · 收藏 ${{favN}}`;
+    }}
+
+    rows.forEach(r => {{
+      const id = r.dataset.hid;
+      r.querySelector('.seen-cb').addEventListener('change', e => {{
+        state.seen[id] = e.target.checked; save(); render();
+      }});
+      r.querySelector('.star-btn').addEventListener('click', () => {{
+        state.fav[id] = !state.fav[id]; save(); render();
+      }});
+      r.querySelector('.open-link').addEventListener('click', () => {{
+        state.seen[id] = true; save(); render();
+      }});
+      r.querySelector('.copy-hh-btn').addEventListener('click', async e => {{
+        const hh = e.currentTarget.dataset.hh || '';
+        try {{
+          await navigator.clipboard.writeText(hh);
+          showToast(`已复制 Hand #${{id}} 标准 HH，可直接粘贴到 GTO Wizard`);
+        }} catch (_) {{ showToast('复制失败，请检查浏览器剪贴板权限'); }}
+      }});
+    }});
+
+    document.querySelectorAll('.btn-filter').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      }});
+    }});
+
+    document.getElementById('btnNextUnseen').addEventListener('click', () => {{
+      const next = rows.find(r => !state.seen[r.dataset.hid]);
+      if (!next) {{ alert('本页所有手牌都已经看完了！'); return; }}
+      state.seen[next.dataset.hid] = true; save(); render();
+      next.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+      window.open(next.dataset.url, '_blank', 'noopener');
+    }});
+
+    document.getElementById('btnReset').addEventListener('click', () => {{
+      if (!confirm('确定要重置本设备上的已看和收藏进度吗？')) return;
+      state = {{ seen: {{}}, fav: {{}} }}; save(); render();
+    }});
+
+    render();
+  }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def build_review_page_html(
+    date_str: str,
+    stakes_key: str,
+    hands: list[dict[str, Any]],
+    reviews: dict[str, dict[str, Any]],
+    private_skipped: int,
+) -> str:
+    cfg = STAKES_CONFIG[stakes_key]
+    stakes_lbl = cfg["short_label"]
+    reviewed_cnt = sum(1 for h in hands if str(h["hid"]) in reviews)
+    cards_html: list[str] = []
+
+    for idx, h in enumerate(hands, start=1):
+        hid = h["hid"]
+        rev = reviews.get(str(hid))
+        has_rev = bool(rev and rev.get("streets"))
+        pot_bb = float(h.get("pot_bb") or 0)
+        is_big_pot = pot_bb >= 50.0
+        hh_attr = esc(h.get("pokerstars_hh") or "")
+        expanded_cls = " expanded" if idx == 1 else ""
+
+        rating_html = render_rating_badge(rev["rating"]) if has_rev else (
+            render_rating_badge("决策点") if h.get("is_decision_point") else '<span class="rate-badge rate-std">待复盘</span>'
+        )
+
+        # Headline & tags strip
+        if has_rev:
+            tags_html = "".join(f'<span class="tag-chip">{esc(t)}</span>' for t in (rev.get("tags") or []))
+            headline_strip = f"""
+            <div class="headline-strip">
+              <span class="headline-text">🤖 {esc(rev.get('headline'))}</span>
+              {tags_html}
+            </div>
+            """
+        else:
+            headline_strip = ""
+
+        # Expandable body
+        if has_rev:
+            sp = rev.get("spot_profile") or {}
+            streets_blocks = []
+            for st in rev.get("streets") or []:
+                v_txt = st.get("verdict") or "标准"
+                v_cls = VERDICT_CLASS.get(v_txt, "v-std")
+                streets_blocks.append(
+                    f"""
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">{esc(st.get('street'))}</span>
+                        <span class="verdict-pill {v_cls}">{esc(v_txt)}</span>
+                      </div>
+                      <p class="street-analysis">{esc(st.get('analysis'))}</p>
+                    </div>
+                    """
+                )
+            takeaways_li = "".join(f"<li>{esc(k)}</li>" for k in (rev.get("key_takeaways") or []))
+            gtow_hint = rev.get("gto_wizard_hint") or "可复制标准 PokerStars HH 文本后直接粘贴到 GTO Wizard Hand Analyzer 查看精确 Solver 频率。"
+            expl_notes = rev.get("exploitative_notes") or ""
+            expl_box = (
+                f'<div class="side-box"><h3 class="sec-title">🦈 {esc(stakes_lbl)} 线下剥削建议</h3>'
+                f'<p style="margin:0;font-size:13px;color:#1e293b">{esc(expl_notes)}</p></div>'
+                if expl_notes
+                else ""
+            )
+            review_inner = f"""
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">{esc(sp.get('focus_player'))}</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">{esc(sp.get('effective_stack_bb'))}</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">{esc(sp.get('flop_spr'))}</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">{esc(sp.get('spot_type'))}</div></div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  {''.join(streets_blocks)}
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>{esc(gtow_hint)}</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="{hh_attr}">📋 复制 GTO Wizard HH</button>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul>{takeaways_li}</ul>
+                  </div>
+                  {expl_box}
+                </div>
+              </div>
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：{esc(rev.get('model') or 'AI')}）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">{esc(h.get('summary_text'))}</pre>
+              </details>
+            """
+        else:
+            review_inner = f"""
+              <div class="pending-ai">
+                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="{hh_attr}">📋 复制 GTO Wizard HH</button>
+                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+              </div>
+              <pre class="timeline-pre">{esc(h.get('summary_text'))}</pre>
+            """
+
+        hero_caption = f" ({h['hero_label']})" if h.get("hero_label") else ""
+        cards_html.append(
+            f"""
+            <article class="hand-card hand-row{expanded_cls}"
+              data-hid="{hid}"
+              data-url="{esc(h['url'])}"
+              data-has-ai="{'1' if has_rev else '0'}"
+              data-big-pot="{'1' if is_big_pot else '0'}">
+              <div class="hand-head">
+                <div class="hand-main">
+                  <span class="hand-idx">{idx}</span>
+                  <div class="hand-id-block">
+                    <div class="hand-id-line">
+                      <span class="mono">#{hid}</span>
+                      {rating_html}
+                      <span class="muted mono" style="font-size:12px">{esc(h['time'])}</span>
+                    </div>
+                    <div class="hand-sub-line">{esc(h['game_type'])} · {h['seats']}人桌</div>
+                  </div>
+                  <div class="hand-cards-zone">
+                    <div class="zone-item">
+                      <span class="zone-label">焦点底牌{esc(hero_caption)}</span>
+                      {render_cards_html(h.get('hero_cards') or [])}
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">公共牌</span>
+                      {render_cards_html(h.get('board') or [], '翻前结束')}
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">底池 Pot</span>
+                      <span class="pot-val mono">{h['pot']:,} <span class="muted" style="font-weight:500">({h['pot_bb']} BB)</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hand-actions">
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;margin-right:4px">
+                    <input type="checkbox" class="seen-cb" /> 已看
+                  </label>
+                  <button type="button" class="star-btn" aria-label="收藏">☆</button>
+                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起复盘</button>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hh="{hh_attr}">复制 HH</button>
+                  <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
+                </div>
+              </div>
+              {headline_strip}
+              <div class="review-body">{review_inner}</div>
+            </article>
+            """
+        )
+
+    main_content = "\n".join(cards_html) if cards_html else f'<div class="hero muted" style="text-align:center">当日 {esc(stakes_lbl)} 级别暂无公开牌局。</div>'
+    storage_key = f"pbt_progress_{stakes_key}_{date_str}"
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{esc(stakes_lbl)} 每日公开牌局 AI 复盘 ({esc(date_str)})</title>
+  <style>{BASE_CSS}{REVIEW_EXTRA_CSS}</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="index.html">← 返回每日汇总目录</a>
+    <header class="hero">
+      <h1>{esc(stakes_lbl)} 级别每日公开牌局 · AI 深度复盘 ({esc(date_str)})</h1>
+      <p>日期：{esc(date_str)} (UTC+8) · 共 <strong>{len(hands)}</strong> 局 {esc(stakes_lbl)} 公开牌局（已完成 AI 复盘 <strong>{reviewed_cnt}</strong> 局；当日跳过私密牌局 {private_skipped} 局）</p>
+      <div class="hero-badges">
+        <span class="badge badge-teal">🤖 逐街 GTO &amp; 实战复盘</span>
+        <span class="badge badge-blue">⚡ 一键复制 PokerStars HH 导入 GTO Wizard</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" id="btnNextUnseen">▶ 打开下一局未看</button>
+        <button type="button" class="btn btn-filter active" data-filter="all">全部</button>
+        <button type="button" class="btn btn-filter" data-filter="unseen">只看未看</button>
+        <button type="button" class="btn btn-filter" data-filter="fav">⭐ 只看收藏</button>
+        <button type="button" class="btn btn-filter" data-filter="bigpot">🔥 大底池 (≥50BB)</button>
+        <button type="button" class="btn btn-filter" data-filter="ai">🤖 已复盘</button>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-sm" id="btnToggleAll">全部展开 / 收起</button>
+        <span class="progress-pill" id="progressPill">已看 0 / {len(hands)} · 收藏 0</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnReset">重置进度</button>
+      </div>
+    </div>
+
+    <main>{main_content}</main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+  (function() {{
+    const KEY = {json.dumps(storage_key)};
+    const rows = Array.from(document.querySelectorAll('.hand-row'));
+    let state = {{ seen: {{}}, fav: {{}} }};
+    try {{ state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{{}}')); }} catch (e) {{}}
+    let currentFilter = 'all';
+
+    function save() {{ try {{ localStorage.setItem(KEY, JSON.stringify(state)); }} catch (e) {{}} }}
+    function showToast(msg) {{
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 2400);
+    }}
+    function render() {{
+      let seenN = 0, favN = 0;
+      rows.forEach(r => {{
+        const id = r.dataset.hid;
+        const isSeen = !!state.seen[id];
+        const isFav = !!state.fav[id];
+        if (isSeen) seenN++;
+        if (isFav) favN++;
+        r.classList.toggle('seen', isSeen);
+        r.querySelector('.seen-cb').checked = isSeen;
+        const sb = r.querySelector('.star-btn');
+        sb.classList.toggle('fav', isFav);
+        sb.textContent = isFav ? '★' : '☆';
+        let show = true;
+        if (currentFilter === 'unseen') show = !isSeen;
+        else if (currentFilter === 'fav') show = isFav;
+        else if (currentFilter === 'bigpot') show = r.dataset.bigPot === '1';
+        else if (currentFilter === 'ai') show = r.dataset.hasAi === '1';
+        r.classList.toggle('hidden-row', !show);
+      }});
+      document.getElementById('progressPill').textContent = `已看 ${{seenN}} / ${{rows.length}} · 收藏 ${{favN}}`;
+    }}
+
+    rows.forEach(r => {{
+      const id = r.dataset.hid;
+      r.querySelector('.seen-cb').addEventListener('change', e => {{
+        state.seen[id] = e.target.checked; save(); render();
+      }});
+      r.querySelector('.star-btn').addEventListener('click', () => {{
+        state.fav[id] = !state.fav[id]; save(); render();
+      }});
+      r.querySelector('.open-link').addEventListener('click', () => {{
+        state.seen[id] = true; save(); render();
+      }});
+      r.querySelector('.toggle-review-btn').addEventListener('click', () => {{
+        r.classList.toggle('expanded');
+      }});
+      r.querySelectorAll('.copy-hh-btn').forEach(btn => {{
+        btn.addEventListener('click', async () => {{
+          const hh = btn.dataset.hh || '';
+          try {{
+            await navigator.clipboard.writeText(hh);
+            showToast(`已复制 Hand #${{id}} PokerStars HH，可直接粘贴到 GTO Wizard Analyzer`);
+          }} catch (_) {{ showToast('复制失败，请手动允许剪贴板权限'); }}
+        }});
+      }});
+    }});
+
+    document.querySelectorAll('.btn-filter').forEach(btn => {{
+      btn.addEventListener('click', () => {{
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      }});
+    }});
+
+    document.getElementById('btnToggleAll').addEventListener('click', () => {{
+      const anyCollapsed = rows.some(r => !r.classList.contains('expanded'));
+      rows.forEach(r => r.classList.toggle('expanded', anyCollapsed));
+    }});
+
+    document.getElementById('btnNextUnseen').addEventListener('click', () => {{
+      const next = rows.find(r => !state.seen[r.dataset.hid]);
+      if (!next) {{ alert('本页所有 {stakes_lbl} 手牌都已经看完了！'); return; }}
+      state.seen[next.dataset.hid] = true;
+      next.classList.add('expanded');
+      save(); render();
+      next.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+      window.open(next.dataset.url, '_blank', 'noopener');
+    }});
+
+    document.getElementById('btnReset').addEventListener('click', () => {{
+      if (!confirm('确定要重置本设备上的已看和收藏进度吗？')) return;
+      state = {{ seen: {{}}, fav: {{}} }}; save(); render();
+    }});
+
+    render();
+  }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def build_all_pages(data_dir: Path, docs_dir: Path, manifest: dict[str, Any]) -> None:
+    docs_dir.mkdir(parents=True, exist_ok=True)
+    (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
+    (docs_dir / "index.html").write_text(build_index_html(manifest), encoding="utf-8")
+
+    for day_entry in manifest.get("days") or []:
+        date_str = day_entry["date"]
+        hands_path = data_dir / f"hands_{date_str}.json"
+        if not hands_path.exists():
+            continue
+        day_data = json.loads(hands_path.read_text(encoding="utf-8"))
+        hands_by_tier = day_data.get("hands") or {}
+        priv = int(day_data.get("private_skipped", 0))
+
+        # AI review pages for 50/100 and 100/200
+        for tier in ("50_100", "100_200"):
+            rev_path = data_dir / f"reviews_{tier}_{date_str}.json"
+            rev_map = json.loads(rev_path.read_text(encoding="utf-8")) if rev_path.exists() else {}
+            html_rev = build_review_page_html(
+                date_str,
+                tier,
+                hands_by_tier.get(tier) or [],
+                rev_map,
+                priv,
+            )
+            (docs_dir / f"poker_{tier}_{date_str}.html").write_text(html_rev, encoding="utf-8")
+
+        # Table page for 200/400+
+        html_200 = build_table_page_html(
+            date_str,
+            "200_400_plus",
+            hands_by_tier.get("200_400_plus") or [],
+            priv,
+        )
+        (docs_dir / f"poker_200_400_plus_{date_str}.html").write_text(html_200, encoding="utf-8")

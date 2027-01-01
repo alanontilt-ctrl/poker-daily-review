@@ -1,0 +1,347 @@
+"""Daily PokerBankrollTracker scraper + 50/100 & 100/200 AI reviewer + static site generator.
+
+Scrapes public hands for a target date (default: yesterday in UTC+8) across:
+  - 50/100 (with automatic AI deep review!)
+  - 100/200 (with automatic AI deep review!)
+  - 200/400+ (200/400, 300/600, 500/1000, 1000/2000+)
+
+Usage:
+  python3 -u scripts/daily_scrape.py
+  python3 -u scripts/daily_scrape.py --date 2026-12-31
+  python3 -u scripts/daily_scrape.py --date 2026-12-31 --rebuild-only
+  python3 -u scripts/daily_scrape.py --date 2026-12-31 --force-review
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import random
+import sys
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+from typing import Any
+
+# Support running either `python scripts/daily_scrape.py` or `python -m scripts.daily_scrape`
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+from scripts.ai_reviewer import review_tier_hands
+from scripts.hand_parser import TZ_CST, extract_rpstart, parse_hand
+from scripts.site_builder import build_all_pages
+
+DATA_DIR = ROOT_DIR / "data"
+DOCS_DIR = ROOT_DIR / "docs"
+STATE_FILE = DATA_DIR / "state.json"
+MANIFEST_FILE = DATA_DIR / "manifest.json"
+
+DEFAULT_ANCHOR_HID = 814086
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
+
+
+def load_json(path: Path, default: Any) -> Any:
+    if not path.exists():
+        return default
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def fetch_hand_page(hid: int, retries: int = 4) -> tuple[str, dict[str, Any] | None, int | None]:
+    """Fetch a single replayer page with polite rate limiting & backoff."""
+    url = f"https://pokerbankrolltracker.net/replayer/{hid}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+
+    for attempt in range(1, retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                html_text = resp.read().decode("utf-8", "ignore")
+            status, _hid, payload, ts_ms = extract_rpstart(html_text)
+            return (status, payload, ts_ms)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return ("not_found", None, None)
+            if e.code in {403, 429, 500, 502, 503, 504}:
+                wait_s = min(30.0, (2.0**attempt) + random.uniform(0.5, 1.5))
+                print(f"[HTTP {e.code}] hid={hid}, backoff {wait_s:.1f}s (attempt {attempt}/{retries})")
+                time.sleep(wait_s)
+                continue
+            return ("not_found", None, None)
+        except Exception as e:
+            wait_s = min(15.0, 1.5 * attempt)
+            print(f"[ERR] hid={hid}: {e}, retry in {wait_s:.1f}s")
+            time.sleep(wait_s)
+    return ("not_found", None, None)
+
+
+def find_nearby_public(hid: int, max_offset: int = 40) -> tuple[int | None, int | None]:
+    """Probe around `hid` to locate a nearby public hand and its timestamp."""
+    offsets = [0]
+    for d in range(1, max_offset + 1):
+        offsets.append(d)
+        offsets.append(-d)
+    for off in offsets:
+        cand = hid + off
+        if cand <= 0:
+            continue
+        status, _payload, ts_ms = fetch_hand_page(cand)
+        time.sleep(random.uniform(0.25, 0.38))
+        if status == "ok" and ts_ms is not None:
+            return (cand, ts_ms)
+    return (None, None)
+
+
+def find_scan_start(target_start_ms: int, anchor_hid: int) -> int:
+    """Locate a Hand-ID safely before `target_start_ms` using exponential stepping + binary search."""
+    cur_hid, cur_ts = find_nearby_public(anchor_hid)
+    if cur_hid is None or cur_ts is None:
+        print(f"[WARN] 无法在锚点 {anchor_hid} 附近找到公开手牌，直接从锚点开始扫描。")
+        return max(1, anchor_hid - 50)
+
+    print(f"[LOCATE] 锚点附近公开牌局 hid={cur_hid}, ts={dt.datetime.fromtimestamp(cur_ts/1000, TZ_CST)}")
+
+    lo_hid, hi_hid = cur_hid, cur_hid
+    step = 200
+
+    if cur_ts >= target_start_ms:
+        # Step backward until strictly before target_start_ms
+        hi_hid = cur_hid
+        while True:
+            probe = max(1, lo_hid - step)
+            p_hid, p_ts = find_nearby_public(probe)
+            if p_hid is None or p_ts is None:
+                lo_hid = probe
+                break
+            if p_ts < target_start_ms:
+                lo_hid = p_hid
+                break
+            hi_hid = p_hid
+            lo_hid = probe
+            step = min(2000, step * 2)
+            if probe == 1:
+                break
+    else:
+        # Step forward until >= target_start_ms
+        lo_hid = cur_hid
+        while True:
+            probe = hi_hid + step
+            p_hid, p_ts = find_nearby_public(probe)
+            if p_hid is None or p_ts is None:
+                # Reached end of existing IDs; hi_hid stays upper bound
+                hi_hid = probe
+                break
+            if p_ts >= target_start_ms:
+                hi_hid = p_hid
+                break
+            lo_hid = p_hid
+            hi_hid = probe
+            step = min(2000, step * 2)
+
+    # Binary search between lo_hid and hi_hid
+    while hi_hid - lo_hid > 40:
+        mid = (lo_hid + hi_hid) // 2
+        m_hid, m_ts = find_nearby_public(mid, max_offset=18)
+        if m_hid is None or m_ts is None:
+            hi_hid = mid
+            continue
+        if m_ts < target_start_ms:
+            lo_hid = m_hid
+        else:
+            hi_hid = m_hid
+
+    start_hid = max(1, lo_hid - 15)
+    print(f"[LOCATE] 锁定起始扫描 ID: {start_hid}")
+    return start_hid
+
+
+def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
+    """Scrape all public target-stakes hands for `target_date` (YYYY-MM-DD, UTC+8)."""
+    day_dt = dt.datetime.strptime(target_date, "%Y-%m-%d").replace(tzinfo=TZ_CST)
+    start_ms = int(day_dt.timestamp() * 1000)
+    end_ms = int((day_dt + dt.timedelta(days=1)).timestamp() * 1000)
+
+    state = load_json(STATE_FILE, {})
+    anchor_hid = int(state.get("last_hid") or DEFAULT_ANCHOR_HID)
+
+    start_hid = find_scan_start(start_ms, anchor_hid)
+    buckets: dict[str, list[dict[str, Any]]] = {
+        "50_100": [],
+        "100_200": [],
+        "200_400_plus": [],
+    }
+    private_skipped = 0
+    past_end_streak = 0
+    not_found_streak = 0
+    last_in_day_hid = anchor_hid
+    in_day_seen = False
+
+    hid = start_hid
+    scanned = 0
+    print(f"[SCRAPE] 开始扫描 {target_date} (UTC+8)，起始 hid={start_hid}...")
+
+    while True:
+        status, payload, ts_ms = fetch_hand_page(hid)
+        scanned += 1
+        time.sleep(random.uniform(0.32, 0.45))
+
+        if status == "not_found":
+            not_found_streak += 1
+            if not_found_streak >= 150:
+                print(f"[STOP] 连续 {not_found_streak} 个空页面，停止于 hid={hid}")
+                break
+            hid += 1
+            continue
+
+        not_found_streak = 0
+
+        if status == "private":
+            if in_day_seen:
+                private_skipped += 1
+            hid += 1
+            continue
+
+        assert payload is not None and ts_ms is not None
+        if ts_ms < start_ms:
+            hid += 1
+            continue
+
+        if ts_ms >= end_ms:
+            past_end_streak += 1
+            if past_end_streak >= 10:
+                print(f"[STOP] 连续 {past_end_streak} 手超过目标日期，停止于 hid={hid}")
+                break
+            hid += 1
+            continue
+
+        # Inside target_date!
+        in_day_seen = True
+        past_end_streak = 0
+        last_in_day_hid = hid
+
+        hand = parse_hand(hid, payload, ts_ms)
+        st_key = hand.get("stakes_key")
+        if st_key in buckets:
+            buckets[st_key].append(hand)
+            print(
+                f"[HIT] {target_date} {hand['time']} | hid={hid} | {hand['stakes_label']} "
+                f"| {hand['game_type']} | Pot {hand['pot']:,}"
+            )
+
+        if scanned % 100 == 0:
+            print(
+                f"[PROGRESS] 已扫 {scanned} 页 (当前 hid={hid}) | "
+                f"50/100={len(buckets['50_100'])}, 100/200={len(buckets['100_200'])}, "
+                f"200/400+={len(buckets['200_400_plus'])}, private={private_skipped}"
+            )
+        hid += 1
+
+    day_data = {
+        "date": target_date,
+        "private_skipped": private_skipped,
+        "scraped_at": dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8"),
+        "hands": buckets,
+    }
+    return (day_data, last_in_day_hid)
+
+
+def update_manifest(
+    day_data: dict[str, Any],
+    reviews_50_100: dict[str, Any],
+    reviews_100_200: dict[str, Any],
+) -> dict[str, Any]:
+    manifest = load_json(MANIFEST_FILE, {"days": [], "updated_at": ""})
+    days: list[dict[str, Any]] = [
+        d for d in manifest.get("days", []) if d.get("date") != day_data["date"]
+    ]
+    hands = day_data["hands"]
+    reviewed_50_count = sum(
+        1 for h in hands.get("50_100", []) if str(h["hid"]) in reviews_50_100
+    )
+    reviewed_100_count = sum(
+        1 for h in hands.get("100_200", []) if str(h["hid"]) in reviews_100_200
+    )
+    days.append(
+        {
+            "date": day_data["date"],
+            "count_50_100": len(hands.get("50_100", [])),
+            "count_100_200": len(hands.get("100_200", [])),
+            "count_200_400_plus": len(hands.get("200_400_plus", [])),
+            "reviewed_50_100": reviewed_50_count,
+            "reviewed_100_200": reviewed_100_count,
+            "private_skipped": int(day_data.get("private_skipped", 0)),
+        }
+    )
+    days.sort(key=lambda d: d["date"], reverse=True)
+    manifest["days"] = days
+    manifest["updated_at"] = dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8")
+    save_json(MANIFEST_FILE, manifest)
+    return manifest
+
+
+def main() -> None:
+    yesterday_cst = (dt.datetime.now(TZ_CST) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
+    parser = argparse.ArgumentParser(description="PokerBankrollTracker 每日手牌抓取与 50/100、100/200 AI 复盘")
+    parser.add_argument("--date", default=yesterday_cst, help="目标日期 YYYY-MM-DD (UTC+8)，默认昨天")
+    parser.add_argument("--rebuild-only", action="store_true", help="跳过网络抓取，仅基于本地 data/ 复盘并重建 HTML")
+    parser.add_argument("--force-review", action="store_true", help="强制重新调用 AI 复盘该日所有 50/100 与 100/200 手牌")
+    parser.add_argument("--skip-ai", action="store_true", help="跳过 AI 复盘调用")
+    args = parser.parse_args()
+
+    target_date = args.date.strip()
+    hands_file = DATA_DIR / f"hands_{target_date}.json"
+    reviews_50_file = DATA_DIR / f"reviews_50_100_{target_date}.json"
+    reviews_100_file = DATA_DIR / f"reviews_100_200_{target_date}.json"
+
+    if args.rebuild_only:
+        day_data = load_json(hands_file, None)
+        if not day_data:
+            raise SystemExit(f"找不到本地数据文件: {hands_file}")
+        print(f"[REBUILD] 加载本地数据 {hands_file}")
+    else:
+        day_data, last_hid = scrape_day(target_date)
+        save_json(hands_file, day_data)
+        state = load_json(STATE_FILE, {})
+        if not state.get("last_date") or target_date >= state.get("last_date", ""):
+            save_json(STATE_FILE, {"last_hid": last_hid, "last_date": target_date})
+
+    existing_reviews_50 = load_json(reviews_50_file, {})
+    existing_reviews_100 = load_json(reviews_100_file, {})
+    if not args.skip_ai:
+        reviews_50 = review_tier_hands(
+            day_data["hands"].get("50_100", []),
+            existing_reviews_50,
+            stakes_label="50/100",
+            force=args.force_review,
+        )
+        save_json(reviews_50_file, reviews_50)
+
+        reviews_100 = review_tier_hands(
+            day_data["hands"].get("100_200", []),
+            existing_reviews_100,
+            stakes_label="100/200",
+            force=args.force_review,
+        )
+        save_json(reviews_100_file, reviews_100)
+    else:
+        reviews_50 = existing_reviews_50
+        reviews_100 = existing_reviews_100
+
+    manifest = update_manifest(day_data, reviews_50, reviews_100)
+    build_all_pages(DATA_DIR, DOCS_DIR, manifest)
+    print(f"[DONE] {target_date} 处理完成！静态网页已生成至 {DOCS_DIR}")
+
+
+if __name__ == "__main__":
+    main()

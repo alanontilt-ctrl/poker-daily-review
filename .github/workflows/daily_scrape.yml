@@ -1,0 +1,70 @@
+name: Daily Poker Scrape & 50/100 + 100/200 AI Review
+
+on:
+  schedule:
+    # 每天 16:15 UTC = 北京时间 (UTC+8) 次日 00:15
+    - cron: "15 16 * * *"
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "目标日期 YYYY-MM-DD (UTC+8)，留空则默认抓昨天"
+        required: false
+        default: ""
+      force_review:
+        description: "是否强制重新调用 AI 复盘该日 50/100 与 100/200 手牌"
+        required: false
+        type: boolean
+        default: false
+      rebuild_only:
+        description: "仅基于本地 data/ 重跑复盘与页面生成（不重新抓网页）"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run daily scraper & 50/100 + 100/200 AI review
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'auto' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || 'https://api.openai.com/v1' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.date }}" ]; then
+            ARGS="$ARGS --date ${{ github.event.inputs.date }}"
+          fi
+          if [ "${{ github.event.inputs.force_review }}" = "true" ]; then
+            ARGS="$ARGS --force-review"
+          fi
+          if [ "${{ github.event.inputs.rebuild_only }}" = "true" ]; then
+            ARGS="$ARGS --rebuild-only"
+          fi
+          python3 -u scripts/daily_scrape.py $ARGS
+
+      - name: Commit and push updated data & docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: daily poker hands & 50/100 + 100/200 AI review ($(date -u +'%Y-%m-%d'))"
+          git push
