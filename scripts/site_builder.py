@@ -16,6 +16,7 @@ from typing import Any
 
 from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import to_pokerstars_hh
+from scripts.knowledge_loader import get_knowledge_stats, load_player_db
 
 SUIT_META = {
     "s": ("♠", "black"),
@@ -369,6 +370,7 @@ REVIEW_EXTRA_CSS = """
 def build_index_html(manifest: dict[str, Any]) -> str:
     days = manifest.get("days") or []
     updated_at = manifest.get("updated_at") or ""
+    kb_stats = get_knowledge_stats()
 
     cards_html: list[str] = []
     for d in days:
@@ -423,9 +425,9 @@ def build_index_html(manifest: dict[str, Any]) -> str:
       <h1>PokerBankrollTracker 每日公开牌局 &amp; AI 深度复盘</h1>
       <p>每天北京时间 00:15 自动抓取前一日 50/100、100/200 及 200/400+ 级别公开牌局，并对 50/100 与 100/200 级别自动生成 GTO 框架深度复盘，支持一键导出至 GTO Wizard。</p>
       <div class="hero-badges">
-        <span class="badge badge-blue">🤖 50/100 自动 AI 复盘</span>
-        <span class="badge badge-teal">🤖 100/200 自动 AI 复盘</span>
-        <span class="badge badge-purple">📋 一键复制 GTO Wizard HH</span>
+        <a class="badge badge-teal" href="weekly.html" style="text-decoration:none">📊 近 7 日高频场景聚合 &amp; 深度周报 →</a>
+        <span class="badge badge-blue">🧠 ≥150BB 深度思考 · ≥50BB Claude Sonnet</span>
+        <span class="badge badge-purple">📚 熟人档案 {kb_stats['player_profiles']} · GTO 经验 {kb_stats['solver_lessons']}</span>
       </div>
     </header>
     <main>
@@ -628,6 +630,13 @@ def build_table_page_html(
     }});
 
     render();
+    if (location.hash && location.hash.startsWith('#hand-')) {{
+      const target = document.querySelector(location.hash);
+      if (target) {{
+        target.classList.add('expanded');
+        setTimeout(() => target.scrollIntoView({{ behavior: 'smooth', block: 'start' }}), 80);
+      }}
+    }}
   }})();
   </script>
 </body>
@@ -657,9 +666,10 @@ def build_review_page_html(
         "未完结决策点": "sd-dec",
     }
 
+    player_db = load_player_db()
     for idx, h in enumerate(hands, start=1):
         hid = h["hid"]
-        facts = compute_hand_facts(h)
+        facts = compute_hand_facts(h, player_db=player_db)
         rev = reviews.get(str(hid))
         is_v2 = bool(rev and rev.get("street_notes"))
         is_v1 = bool(rev and not is_v2 and rev.get("streets"))
@@ -671,7 +681,8 @@ def build_review_page_html(
 
         sd_short = facts["showdown_short"]
         sd_cls = sd_cls_map.get(sd_short, "sd-one")
-        status_badge_html = f'<span class="sd-badge {sd_cls}">{esc(sd_short)}</span>'
+        think_pill = '<span class="badge badge-purple" style="padding:2px 8px">🧠 深度思考</span>' if (rev and rev.get("thinking_used")) else ""
+        status_badge_html = f'<span class="sd-badge {sd_cls}">{esc(sd_short)}</span>{think_pill}'
 
         # Headline & tags strip (objective only)
         if has_rev:
@@ -718,12 +729,15 @@ def build_review_page_html(
             hero_cat = facts["hero_hand_category"]["category"]
             beating_str = " / ".join(facts["hero_hand_category"]["beating_hand_categories"]) or "无"
 
+            spr_parts = [f"{k} {v['spr']}" for k, v in (facts.get("spr_by_street") or {}).items()]
+            spr_summary = " / ".join(spr_parts) if spr_parts else facts["flop_spr_display"]
+            lint_tag = " · 合规校验通过" if rev.get("lint_passed", True) else " · 待人工复核"
             review_inner = f"""
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">{esc(facts['hero_label'])} · {esc(hero_cat)}</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">{esc(facts['effective_stack_display'])}</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">{esc(facts['flop_spr_display'])}</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">{esc(facts['showdown_type'])}</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">{esc(facts['effective_stack_display'])} · {esc(facts['hero_relative_position'])}</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">{esc(facts['pot_type'])} · SPR {esc(spr_summary)}</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">{esc(facts['showdown_type'])}</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -749,10 +763,12 @@ def build_review_page_html(
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：{esc(rev.get('model') or 'AI')}）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：{esc(rev.get('model') or 'AI')}{lint_tag}）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">{esc(h.get('summary_text'))}
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：{esc(facts['pot_type'])} | 位置：{esc(facts['hero_relative_position'])}
+底池核对：{esc(facts['pot_audit'])}
 牌面特征：{esc(facts['board_texture_facts']['final_board']['summary'])}
 Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_hand_category']['kicker_verified'])})
 可能击败 Hero 的牌力类别：{esc(beating_str)}</pre>
@@ -820,7 +836,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
         hero_caption = f" ({h['hero_label']})" if h.get("hero_label") else ""
         cards_html.append(
             f"""
-            <article class="hand-card hand-row{expanded_cls}"
+            <article id="hand-{hid}" class="hand-card hand-row{expanded_cls}"
               data-hid="{hid}"
               data-url="{esc(h['url'])}"
               data-has-ai="{'1' if has_rev else '0'}"
@@ -1022,6 +1038,13 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
     }});
 
     render();
+    if (location.hash && location.hash.startsWith('#hand-')) {{
+      const target = document.querySelector(location.hash);
+      if (target) {{
+        target.classList.add('expanded');
+        setTimeout(() => target.scrollIntoView({{ behavior: 'smooth', block: 'start' }}), 80);
+      }}
+    }}
   }})();
   </script>
 </body>

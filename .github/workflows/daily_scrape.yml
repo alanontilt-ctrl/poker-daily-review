@@ -20,6 +20,11 @@ on:
         required: false
         type: boolean
         default: false
+      weekly_summary:
+        description: "强制刷新近 7 日 Claude Sonnet 高频场景周报"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -40,6 +45,7 @@ jobs:
         env:
           AI_PROVIDER: ${{ vars.AI_PROVIDER || 'auto' }}
           BIG_POT_BB_THRESHOLD: ${{ vars.BIG_POT_BB_THRESHOLD || '50' }}
+          DEEP_THINK_BB_THRESHOLD: ${{ vars.DEEP_THINK_BB_THRESHOLD || '150' }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.6' }}
           OPENROUTER_CHEAP_MODEL: ${{ vars.OPENROUTER_CHEAP_MODEL || 'deepseek/deepseek-chat' }}
@@ -58,6 +64,9 @@ jobs:
           fi
           if [ "${{ github.event.inputs.rebuild_only }}" = "true" ]; then
             ARGS="$ARGS --rebuild-only"
+          fi
+          if [ "${{ github.event.inputs.weekly_summary }}" = "true" ]; then
+            ARGS="$ARGS --weekly-summary"
           fi
           python3 -u scripts/daily_scrape.py $ARGS
 

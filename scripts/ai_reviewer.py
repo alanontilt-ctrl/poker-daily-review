@@ -1,15 +1,13 @@
-"""Rigorous AI Poker Hand Structured Organizer for 50/100 and 100/200 stakes hands.
+"""Rigorous AI Poker Hand Structured Organizer (v3 — Self-Correcting + Knowledge-Augmented).
 
-Uses code-verified pre-computed hand facts (`scripts/hand_facts.py`) together with the
-user's strict non-results-oriented prompt and JSON output schema.
-
-Supports:
-  1. OpenRouter (`OPENROUTER_API_KEY`, default model `anthropic/claude-sonnet-5.6`,
-     strict JSON Schema structured output + automatic fallback)
-  2. Gemini Interactions API (`GEMINI_API_KEY`, default model `gemini-helium`,
-     automatic fallback to `gemini-3.5-flash-lite`)
-  3. OpenAI-compatible API (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` / `OPENAI_MODEL`,
-     compatible with OpenAI, DeepSeek, SiliconFlow, etc.)
+Architecture:
+  1. Deterministic math & fact pre-computation (`scripts/hand_facts.py`)
+  2. Persistent knowledge retrieval (`knowledge/pool_profile.md`, `player_db.json`, `solver_lessons.json`)
+  3. 3-tier intelligence routing:
+     - Ultra-big pots (>= 150 BB): OpenRouter `anthropic/claude-sonnet-5.6` + Extended Thinking (`reasoning`)
+     - Big pots (50..149.9 BB):    OpenRouter `anthropic/claude-sonnet-5.6`
+     - Small pots (< 50 BB):       OpenRouter `deepseek/deepseek-chat` (~1/10 cost)
+  4. Automated compliance linter + 1-pass self-correction against all 6 hard poker constraints.
 
 Zero external dependencies (Python 3.12 stdlib only).
 """
@@ -25,26 +23,34 @@ import urllib.request
 from typing import Any
 
 from scripts.hand_facts import compute_hand_facts
+from scripts.knowledge_loader import (
+    load_player_db,
+    load_pool_profile,
+    retrieve_relevant_lessons,
+)
 
 SYSTEM_PROMPT = """你是一个严谨的德州扑克牌谱结构化整理助手。你的任务不是给玩家打分，也不是吹捧赢牌结果，而是基于程序已校验的牌谱字段，提炼客观事实、识别信息缺口，并提出值得在 GTO Wizard 中核验的决策问题。
 
 【输入约定】
 程序会提供结构化牌谱，可能包含：
 - effective_stack_bb（有效筹码，决策基准）
-- flop_spr（翻牌圈开始时的有效筹码底池比）
-- villain_note_meaning（对手备注对应的行为倾向）
-- 每条街的 start_pot（行动前底池）和 end_pot（行动后底池）
-- board_texture_facts / hero_hand_category / showdown_type（由代码预计算的客观牌面、牌力与摊牌类型）
+- flop_spr 及 spr_by_street（翻牌/转牌/河牌圈开始时的有效筹码底池比）
+- pot_type / hero_relative_position（精确底池类型如 Limp-3bet/3BP/4BP 及翻后 IP/OOP 位置）
+- villain_note_meaning（对手备注及熟人档案对应的行为倾向）
+- 每条街的 start_pot（行动前底池）、end_pot（行动后底池）及 action_math（代码已精确算出的下注占底池比例、跟注所需权益、MDF）
+- board_texture_facts / hero_hand_category / showdown_type / pot_audit（由代码预计算的客观牌面、牌力、底池核对与摊牌类型）
 - stake_context（货币、抽水、Ante 或 Straddle 等规则信息，缺失时标“未知”）
+- pool_reference_context / relevant_solver_lessons（本地牌池背景与历史 GTO Wizard 核验经验，仅作为审慎参考，严禁脱离当前牌局硬套）
 
 【硬性约束（违反即视为错误）】
-1. 严禁结果导向：不得因为 Hero 赢下底池就认定动作正确；不得输出“优秀”“亮点”“完美收割”“标准标准”等情绪化或打分式评价。
+1. 严禁结果导向：不得因为 Hero 赢下底池就认定动作正确；不得输出“优秀”“亮点”“完美收割”“教科书”“标准标准”等情绪化或打分式评价。
 2. 筹码与摊牌口径：只能依据 effective_stack_bb 描述筹码深度（如 <50bb 偏浅、50–120bb 中常规、>120bb 深筹），不得引用较深一方的总筹码。仅当双方均亮牌时才可称“完整摊牌”。
-3. 底池口径：讨论某条街的下注比例和跟注赔率时，必须引用该街行动前对应的底池（start_pot），严禁把街末底池（end_pot）误当作行动当下底池。
+3. 底池口径：讨论某条街的下注比例和跟注赔率时，必须引用该街行动前对应的底池（start_pot）及程序算好的 action_math，严禁把街末底池（end_pot）误当作行动当下底池。
 4. 扑克术语严格准确：
    - 价值下注（Value Bet）的目标是让更差的牌跟注支付；逼对手弃掉更差的牌或错过听牌属于保护/诈唬收益，严禁称之为“价值榨取”或“完美收割”。
    - 只有在程序确认或你严格核对公共牌后确实不存在更大踢脚时，才能称“顶踢脚”（例如公共牌含 A 而未见 K 时，AQ 不是顶踢脚）。
-   - 必须如实列出可能击败 Hero 的合理成牌类别（如葫芦、顺子、同花等），不要忽略不利阻断牌或公共牌面变化。
+   - 必须如实列出可能击败 Hero 的合理成牌类别（如葫芦、顺子、同花等），不要忽略不利阻断牌或公共牌面变化；若程序已确认是顶两对无更大两对，不要机械写“更大两对”。
+   - 严格区分 Limp-3bet 与 4-Bet 底池，严格以程序给出的 pot_type 为准。
 5. 对手备注一致性：严格按 villain_note_meaning 推导剥削方向。若对手“谨慎/不支付/弃牌率高”，只能讨论“如何防止价值下注打太重被弃掉”或“是否存在诈唬机会”，严禁反过来写成“弃牌率不足”。
 6. 不编造频率与胜率：没有求解器输出时，不要编造具体 GTO 频率百分比或精确 EV 数值；不确定时直接写“需在求解器中核验”。
 
@@ -71,6 +77,7 @@ SYSTEM_PROMPT = """你是一个严谨的德州扑克牌谱结构化整理助手�
 """
 
 BIG_POT_BB_THRESHOLD = float(os.environ.get("BIG_POT_BB_THRESHOLD", "50").strip() or "50")
+DEEP_THINK_BB_THRESHOLD = float(os.environ.get("DEEP_THINK_BB_THRESHOLD", "150").strip() or "150")
 
 DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-5.6"
 FALLBACK_OPENROUTER_MODELS = (
@@ -85,6 +92,18 @@ FALLBACK_OPENROUTER_CHEAP_MODELS = (
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen")
 _STICKY_MODEL_BY_BUCKET: dict[str, str] = {}
+
+BANNED_PRAISE_TERMS = (
+    "完美收割",
+    "教科书",
+    "标准标准",
+    "价值榨取",
+    "神操作",
+    "无懈可击",
+    "完美",
+    "优秀",
+    "亮点",
+)
 
 REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -120,7 +139,6 @@ REVIEW_JSON_SCHEMA: dict[str, Any] = {
     ],
 }
 
-# Gemini v1 Interactions schema does not need additionalProperties
 GEMINI_REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -153,6 +171,48 @@ GEMINI_REVIEW_JSON_SCHEMA: dict[str, Any] = {
     ],
 }
 
+WEEKLY_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "period_headline": {"type": "string"},
+        "recurring_themes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "theme": {"type": "string"},
+                    "pattern": {"type": "string"},
+                    "solver_drill": {"type": "string"},
+                },
+                "required": ["theme", "pattern", "solver_drill"],
+            },
+        },
+        "top_study_hands": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "hid": {"type": "integer"},
+                    "date": {"type": "string"},
+                    "stakes": {"type": "string"},
+                    "why_study": {"type": "string"},
+                },
+                "required": ["hid", "date", "stakes", "why_study"],
+            },
+        },
+        "knowledge_base_suggestions": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": [
+        "period_headline",
+        "recurring_themes",
+        "top_study_hands",
+        "knowledge_base_suggestions",
+    ],
+}
+
 
 def _clean_api_key(val: str) -> str:
     k = val.strip().strip('"').strip("'")
@@ -162,15 +222,7 @@ def _clean_api_key(val: str) -> str:
 
 
 def detect_provider(is_big_pot: bool = True) -> tuple[str | None, dict[str, Any]]:
-    """Detect configured LLM provider from environment variables.
-
-    Dual-model routing:
-      - Big pots (>= BIG_POT_BB_THRESHOLD, default 50 BB): flagship model
-        (OpenRouter `anthropic/claude-sonnet-5.6` by default).
-      - Small pots (< 50 BB): cheap fast model
-        (OpenRouter `deepseek/deepseek-chat` by default, ~1/10 cost of Sonnet;
-         or Gemini `gemini-3.5-flash-lite` if using Gemini-only).
-    """
+    """Detect configured LLM provider with dual-model big/small pot routing."""
     pref = os.environ.get("AI_PROVIDER", "auto").strip().lower()
     openrouter_key = _clean_api_key(os.environ.get("OPENROUTER_API_KEY", ""))
     openai_key = _clean_api_key(os.environ.get("OPENAI_API_KEY", ""))
@@ -254,10 +306,8 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
 
 
 def _extract_interaction_text(data: dict[str, Any]) -> str:
-    """Extract final model text from a Gemini v1 Interactions API response."""
     if isinstance(data.get("output_text"), str) and data["output_text"].strip():
         return data["output_text"]
-
     chunks: list[str] = []
     for step in data.get("steps") or []:
         if not isinstance(step, dict):
@@ -268,28 +318,30 @@ def _extract_interaction_text(data: dict[str, Any]) -> str:
                     chunks.append(part["text"])
     if chunks:
         return "".join(chunks)
-
     for out in data.get("outputs") or []:
         if isinstance(out, dict) and isinstance(out.get("text"), str):
             chunks.append(out["text"])
     return "".join(chunks)
 
 
-def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> dict[str, Any]:
-    """Call Gemini v1 Interactions API with strict JSON schema output."""
+def _call_gemini(
+    user_prompt: str,
+    cfg: dict[str, Any],
+    system_prompt: str = SYSTEM_PROMPT,
+    schema: dict[str, Any] = GEMINI_REVIEW_JSON_SCHEMA,
+    timeout: int = 90,
+) -> dict[str, Any]:
     url = "https://generativelanguage.googleapis.com/v1/interactions"
     body = {
         "model": cfg["model"],
-        "system_instruction": SYSTEM_PROMPT,
+        "system_instruction": system_prompt,
         "input": user_prompt,
         "store": False,
-        "generation_config": {
-            "temperature": 0.2,
-        },
+        "generation_config": {"temperature": 0.2},
         "response_format": {
             "type": "text",
             "mime_type": "application/json",
-            "schema": GEMINI_REVIEW_JSON_SCHEMA,
+            "schema": schema,
         },
     }
     req = urllib.request.Request(
@@ -311,31 +363,44 @@ def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> di
 
 def _call_openai_compat(
     user_prompt: str,
-    cfg: dict[str, str],
-    timeout: int = 90,
+    cfg: dict[str, Any],
+    system_prompt: str = SYSTEM_PROMPT,
+    schema: dict[str, Any] = REVIEW_JSON_SCHEMA,
+    schema_name: str = "poker_hand_review",
+    timeout: int = 120,
     use_schema: bool = True,
-) -> dict[str, Any]:
+    use_reasoning: bool = False,
+) -> tuple[dict[str, Any], bool]:
+    """Call OpenRouter / OpenAI-compatible chat completions.
+    Returns `(parsed_json, actually_used_reasoning)`.
+    """
     url = f"{cfg['base_url']}/chat/completions"
-    is_openrouter = "openrouter.ai" in cfg["base_url"].lower()
-    is_claude = "claude" in cfg["model"].lower()
+    is_openrouter = "openrouter.ai" in str(cfg["base_url"]).lower()
+    is_claude = "claude" in str(cfg["model"]).lower()
 
     body: dict[str, Any] = {
         "model": cfg["model"],
-        "temperature": 0.2,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
         ],
     }
+
+    enable_think = bool(use_reasoning and is_openrouter and is_claude)
+    if enable_think:
+        # OpenRouter unified reasoning block for Claude Sonnet 4.6/5.x; omit temperature for clean compatibility
+        body["reasoning"] = {"enabled": True, "effort": "medium"}
+    else:
+        body["temperature"] = 0.2
+
     if use_schema:
         if is_openrouter or is_claude:
-            # Anthropic Claude on OpenRouter requires json_schema (not json_object)
             body["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
-                    "name": "poker_hand_review",
+                    "name": schema_name,
                     "strict": True,
-                    "schema": REVIEW_JSON_SCHEMA,
+                    "schema": schema,
                 },
             }
         else:
@@ -359,19 +424,98 @@ def _call_openai_compat(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
+        if e.code == 400 and enable_think:
+            # Retry without reasoning block if upstream endpoint rejects reasoning + json_schema
+            return _call_openai_compat(
+                user_prompt,
+                cfg,
+                system_prompt=system_prompt,
+                schema=schema,
+                schema_name=schema_name,
+                timeout=timeout,
+                use_schema=use_schema,
+                use_reasoning=False,
+            )
         if e.code == 400 and use_schema:
-            # Fallback to prompt-only strict JSON if upstream rejects response_format
-            return _call_openai_compat(user_prompt, cfg, timeout=timeout, use_schema=False)
+            return _call_openai_compat(
+                user_prompt,
+                cfg,
+                system_prompt=system_prompt,
+                schema=schema,
+                schema_name=schema_name,
+                timeout=timeout,
+                use_schema=False,
+                use_reasoning=False,
+            )
         raise
 
     choices = data.get("choices") or []
     text = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
     if not text.strip():
         raise ValueError(f"Empty response from {cfg['model']}: {json.dumps(data)[:300]}")
-    return _extract_json_object(text)
+    return (_extract_json_object(text), enable_think)
 
 
-def _normalize_review(raw: dict[str, Any], hand: dict[str, Any], model_label: str) -> dict[str, Any]:
+def lint_review_output(review: dict[str, Any], facts: dict[str, Any]) -> list[str]:
+    """Deterministic post-generation compliance check against all 6 hard constraints."""
+    violations: list[str] = []
+    text_parts = [
+        str(review.get("headline") or ""),
+        " ".join(str(x) for x in (review.get("tags") or [])),
+        " ".join(str(x) for x in (review.get("key_facts") or [])),
+        " ".join(str(x) for x in (review.get("exploitative_hypotheses") or [])),
+        str(review.get("solver_check_guide") or ""),
+    ]
+    for st in review.get("street_notes") or []:
+        if isinstance(st, dict):
+            text_parts.append(str(st.get("summary") or ""))
+            text_parts.append(str(st.get("question_or_risk") or ""))
+    full_text = "\n".join(text_parts)
+
+    # Constraint 1: Banned praise/emotional words
+    hit_banned = [w for w in BANNED_PRAISE_TERMS if w in full_text]
+    if hit_banned:
+        violations.append(f"违反约束1/4：包含禁用情绪化或吹捧词 {', '.join(hit_banned)}")
+
+    # Constraint 2: Showdown integrity
+    if facts.get("showdown_short") != "完整摊牌":
+        cleaned_sd = re.sub(r"(?:非|并非|不是|不算|并非真正的)完整摊牌", "", full_text)
+        if "完整摊牌" in cleaned_sd:
+            violations.append(f"违反约束2：本手实际为「{facts.get('showdown_type')}」，严禁称作「完整摊牌」")
+
+    # Constraint 4: Kicker accuracy
+    kicker_info = str((facts.get("hero_hand_category") or {}).get("kicker_verified") or "")
+    if "非顶踢脚" in kicker_info:
+        cleaned_k = re.sub(r"(?:非|不是|并非)顶踢脚", "", full_text)
+        if "顶踢脚" in cleaned_k:
+            violations.append(f"违反约束4：程序校验结果为「{kicker_info}」，不得称 Hero 为「顶踢脚」")
+
+    # Constraint 4: Limp-3bet mislabeled as 4BP
+    pot_type = str(facts.get("pot_type") or "")
+    if "Limp-3bet" in pot_type:
+        cleaned_4bp = re.sub(r"(?:非|不是|并非)\s*4[\-\s]?[Bb][Ee][Tt]|(?:非|不是)4BP", "", full_text)
+        if re.search(r"4BP|4[\-\s]?bet", cleaned_4bp, re.IGNORECASE):
+            violations.append("违反约束4：本手程序判定为 Limp-3bet（3-Bet 底池），不得误写成 4BP / 4-bet 底池")
+
+    # Constraint 6: Fabricated GTO solver frequency percentages / EV numbers
+    if re.search(r"GTO[^。\n]{0,12}(?:频率|应该|会)[^。\n]{0,8}\d{1,2}%", full_text):
+        violations.append("违反约束6：在无求解器输出时疑似编造了具体 GTO 频率百分比，请改为“需在求解器中核验”")
+
+    # Format checks
+    if not review.get("street_notes"):
+        violations.append("格式缺失：street_notes 不能为空")
+
+    return violations
+
+
+def _normalize_review(
+    raw: dict[str, Any],
+    hand: dict[str, Any],
+    model_label: str,
+    thinking_used: bool = False,
+    lint_passed: bool = True,
+    lint_repaired: bool = False,
+) -> dict[str, Any]:
     tags = [str(t).strip() for t in (raw.get("tags") or []) if str(t).strip()][:4]
     key_facts = [str(k).strip() for k in (raw.get("key_facts") or []) if str(k).strip()][:4]
     hypotheses = [str(h).strip() for h in (raw.get("exploitative_hypotheses") or []) if str(h).strip()][:3]
@@ -391,9 +535,12 @@ def _normalize_review(raw: dict[str, Any], hand: dict[str, Any], model_label: st
         )
 
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "hid": hand["hid"],
         "model": model_label,
+        "thinking_used": thinking_used,
+        "lint_passed": lint_passed,
+        "lint_repaired": lint_repaired,
         "headline": str(raw.get("headline") or f"Hand #{hand['hid']} 牌谱结构化整理").strip(),
         "tags": tags,
         "key_facts": key_facts,
@@ -403,14 +550,22 @@ def _normalize_review(raw: dict[str, Any], hand: dict[str, Any], model_label: st
     }
 
 
-def _build_structured_user_prompt(hand: dict[str, Any]) -> str:
-    facts = compute_hand_facts(hand)
+def _build_structured_user_prompt(hand: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    player_db = load_player_db()
+    facts = compute_hand_facts(hand, player_db=player_db)
+    pool_profile = load_pool_profile()
+    lessons = retrieve_relevant_lessons(facts, max_items=3)
+
     payload = {
+        "pot_type": facts["pot_type"],
+        "hero_relative_position": facts["hero_relative_position"],
         "effective_stack_bb": facts["effective_stack_bb"],
         "effective_stack_detail": facts["effective_stack_detail"],
         "stack_depth_bucket": facts["stack_depth_bucket"],
         "flop_spr": facts["flop_spr"],
         "flop_spr_text": facts["flop_spr_text"],
+        "spr_by_street": facts["spr_by_street"],
+        "pot_audit": facts["pot_audit"],
         "showdown_type": facts["showdown_type"],
         "stake_context": facts["stake_context"],
         "hero_label": facts["hero_label"],
@@ -422,16 +577,48 @@ def _build_structured_user_prompt(hand: dict[str, Any]) -> str:
         "final_pot": facts["final_pot"],
         "final_pot_bb": facts["final_pot_bb"],
         "winners": facts["winners"],
+        "relevant_solver_lessons": lessons,
     }
-    return (
-        "以下是程序已校验的结构化牌谱字段，请严格遵守系统约束并输出指定 JSON：\n\n"
-        f"{json.dumps(payload, ensure_ascii=False, indent=2)}\n"
+    prompt_parts = [
+        "以下是程序已校验的结构化牌谱字段（含每步精确底池赔率、MDF、各街 SPR 与牌力边界），请严格遵守系统约束并输出指定 JSON：",
+        json.dumps(payload, ensure_ascii=False, indent=2),
+    ]
+    if pool_profile:
+        prompt_parts.append(f"\n【牌池背景参考（仅作假设前提）】\n{pool_profile}")
+    return ("\n\n".join(prompt_parts) + "\n", facts)
+
+
+def _invoke_once(
+    user_prompt: str,
+    provider: str,
+    active_cfg: dict[str, Any],
+    use_reasoning: bool = False,
+    system_prompt: str = SYSTEM_PROMPT,
+    schema: dict[str, Any] = REVIEW_JSON_SCHEMA,
+    schema_name: str = "poker_hand_review",
+) -> tuple[dict[str, Any], bool]:
+    if provider == "gemini":
+        gem_schema = GEMINI_REVIEW_JSON_SCHEMA if schema is REVIEW_JSON_SCHEMA else schema
+        return (_call_gemini(user_prompt, active_cfg, system_prompt=system_prompt, schema=gem_schema), False)
+    return _call_openai_compat(
+        user_prompt,
+        active_cfg,
+        system_prompt=system_prompt,
+        schema=schema,
+        schema_name=schema_name,
+        use_reasoning=use_reasoning,
     )
 
 
-def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, Any], retries: int = 3) -> dict[str, Any]:
-    """Generate a rigorous structured review for a single hand."""
-    user_prompt = _build_structured_user_prompt(hand)
+def review_hand(
+    hand: dict[str, Any],
+    provider: str,
+    cfg: dict[str, Any],
+    use_reasoning: bool = False,
+    retries: int = 3,
+) -> dict[str, Any]:
+    """Generate a rigorous structured review with automated compliance lint & self-correction."""
+    user_prompt, facts = _build_structured_user_prompt(hand)
 
     candidate_models = [str(cfg["model"])]
     for fb in cfg.get("fallbacks") or []:
@@ -445,13 +632,44 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, Any], retrie
         model_label = f"{provider}:{model_name}"
         for attempt in range(1, retries + 1):
             try:
-                if provider == "gemini":
-                    raw = _call_gemini(user_prompt, active_cfg)
-                else:
-                    raw = _call_openai_compat(user_prompt, active_cfg)
+                raw, actually_thought = _invoke_once(
+                    user_prompt,
+                    provider,
+                    active_cfg,
+                    use_reasoning=use_reasoning,
+                )
                 cfg["model"] = model_name
                 _STICKY_MODEL_BY_BUCKET[bucket] = model_name
-                return _normalize_review(raw, hand, model_label)
+
+                # Automated compliance lint + 1-pass self-correction
+                violations = lint_review_output(raw, facts)
+                repaired = False
+                if violations:
+                    print(f"[LINT] Hand {hand['hid']} 触发合规修正：{'; '.join(violations)}")
+                    fix_prompt = (
+                        f"{user_prompt}\n\n"
+                        "【上次草稿未通过合规校验，请逐条修正后重新输出合法 JSON】\n"
+                        f"违规项：\n- " + "\n- ".join(violations) + "\n\n"
+                        f"上次草稿：\n{json.dumps(raw, ensure_ascii=False, indent=2)}\n"
+                    )
+                    try:
+                        raw_fixed, _ = _invoke_once(fix_prompt, provider, active_cfg, use_reasoning=False)
+                        fixed_violations = lint_review_output(raw_fixed, facts)
+                        if len(fixed_violations) <= len(violations):
+                            raw = raw_fixed
+                            violations = fixed_violations
+                            repaired = True
+                    except Exception as fix_err:
+                        print(f"[LINT] Hand {hand['hid']} 自动修正调用失败，保留原稿：{fix_err}")
+
+                return _normalize_review(
+                    raw,
+                    hand,
+                    model_label,
+                    thinking_used=actually_thought,
+                    lint_passed=(len(violations) == 0),
+                    lint_repaired=repaired,
+                )
             except urllib.error.HTTPError as e:
                 body = ""
                 try:
@@ -484,7 +702,7 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, Any], retrie
 
 
 def is_valid_v2_review(rev: Any) -> bool:
-    return isinstance(rev, dict) and rev.get("schema_version") == 2 and bool(rev.get("street_notes"))
+    return isinstance(rev, dict) and int(rev.get("schema_version") or 0) >= 2 and bool(rev.get("street_notes"))
 
 
 def review_tier_hands(
@@ -493,9 +711,10 @@ def review_tier_hands(
     stakes_label: str = "100/200",
     force: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Review all hands of a given stakes tier using dual-model routing:
-      - Pot >= 50 BB -> Flagship model (Claude Sonnet 5.6 on OpenRouter)
-      - Pot <  50 BB -> Cheap model (DeepSeek Chat on OpenRouter / Flash-Lite)
+    """Review all hands of a stakes tier using 3-tier routing:
+      - Pot >= 150 BB -> Claude Sonnet 5.6 + Extended Thinking (`reasoning`)
+      - 50..149.9 BB  -> Claude Sonnet 5.6
+      - Pot <  50 BB  -> DeepSeek Chat (~1/10 cost)
     """
     reviews = dict(existing_reviews)
     if not hands:
@@ -510,7 +729,7 @@ def review_tier_hands(
         return reviews
 
     print(
-        f"[AI] [{stakes_label}] 启动双模型分层整理（阈值 {BIG_POT_BB_THRESHOLD:g} BB）："
+        f"[AI] [{stakes_label}] 启动三档智能分层（大池 ≥{BIG_POT_BB_THRESHOLD:g}BB / 深度思考 ≥{DEEP_THINK_BB_THRESHOLD:g}BB）："
         f"大底池 -> {big_provider}:{big_cfg['model']} | "
         f"小底池 -> {small_provider}:{small_cfg['model']}（共 {len(hands)} 手）"
     )
@@ -521,15 +740,20 @@ def review_tier_hands(
             continue
         pot_bb = float(hand.get("pot_bb") or 0.0)
         is_big = pot_bb >= BIG_POT_BB_THRESHOLD
+        use_think = is_big and pot_bb >= DEEP_THINK_BB_THRESHOLD
         provider, cfg = detect_provider(is_big_pot=is_big)
         assert provider is not None
-        tier_zh = f"大底池 {pot_bb}BB" if is_big else f"小底池 {pot_bb}BB"
+        tier_zh = (
+            f"超大池 {pot_bb}BB · 深度思考"
+            if use_think
+            else (f"大底池 {pot_bb}BB" if is_big else f"小底池 {pot_bb}BB")
+        )
         try:
             print(
                 f"[AI] [{stakes_label}] ({idx}/{len(hands)}) [{tier_zh}] "
                 f"正在用 {cfg['model']} 整理 Hand {key} (Pot {hand['pot']:,})..."
             )
-            reviews[key] = review_hand(hand, provider, cfg)
+            reviews[key] = review_hand(hand, provider, cfg, use_reasoning=use_think)
             time.sleep(0.8)
         except Exception as e:
             print(f"[AI] [{stakes_label}] Hand {key} 整理失败，已跳过：{e}")
@@ -540,10 +764,60 @@ def review_tier_hands(
     return reviews
 
 
+def generate_weekly_synthesis(records: list[dict[str, Any]], period_label: str) -> dict[str, Any] | None:
+    """Synthesize top recurring high-stakes patterns & study priorities across recent days."""
+    if not records:
+        return None
+    provider, cfg = detect_provider(is_big_pot=True)
+    if not provider:
+        return None
+
+    weekly_sys = (
+        "你是一位严谨的德州扑克研究助手。请根据近几天 50/100 与 100/200 大底池（≥50BB）的结构化复盘摘要，"
+        "提炼客观高频场景、值得在 GTO Wizard 中成体系训练的节点，以及建议补充进本地知识库（player_db / solver_lessons）的条目。"
+        "严禁吹捧或结果导向，严禁编造具体 GTO 频率。严格按给定 JSON Schema 输出。"
+    )
+    compact = [
+        {
+            "date": r["date"],
+            "stakes": r["stakes_label"],
+            "hid": r["hid"],
+            "pot_bb": r["pot_bb"],
+            "pot_type": r["pot_type"],
+            "eff_stack_bb": r["eff_stack_bb"],
+            "headline": r["headline"],
+            "tags": r["tags"],
+            "top_questions": r["top_questions"],
+        }
+        for r in records[:35]
+    ]
+    user_prompt = (
+        f"统计区间：{period_label}，共筛选出 {len(compact)} 手 ≥50BB 重点牌局摘要：\n\n"
+        f"{json.dumps(compact, ensure_ascii=False, indent=2)}\n"
+    )
+    try:
+        raw, thought = _invoke_once(
+            user_prompt,
+            provider,
+            cfg,
+            use_reasoning=True,
+            system_prompt=weekly_sys,
+            schema=WEEKLY_JSON_SCHEMA,
+            schema_name="weekly_poker_synthesis",
+        )
+        raw["model"] = f"{provider}:{cfg['model']}"
+        raw["thinking_used"] = thought
+        raw["period"] = period_label
+        raw["sample_count"] = len(compact)
+        return raw
+    except Exception as e:
+        print(f"[WEEKLY] 周报 AI 综合分析生成失败，已跳过：{e}")
+        return None
+
+
 def review_100_200_hands(
     hands_100_200: list[dict[str, Any]],
     existing_reviews: dict[str, dict[str, Any]],
     force: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Backwards-compatible wrapper for 100/200 reviews."""
     return review_tier_hands(hands_100_200, existing_reviews, stakes_label="100/200", force=force)

@@ -33,6 +33,7 @@ if str(ROOT_DIR) not in sys.path:
 from scripts.ai_reviewer import review_tier_hands
 from scripts.hand_parser import TZ_CST, extract_rpstart, parse_hand
 from scripts.site_builder import build_all_pages
+from scripts.weekly_report import build_weekly_report
 
 DATA_DIR = ROOT_DIR / "data"
 DOCS_DIR = ROOT_DIR / "docs"
@@ -302,6 +303,7 @@ def main() -> None:
     parser.add_argument("--rebuild-only", action="store_true", help="跳过网络抓取，仅基于本地 data/ 复盘并重建 HTML")
     parser.add_argument("--force-review", action="store_true", help="强制重新调用 AI 复盘该日所有 50/100 与 100/200 手牌")
     parser.add_argument("--skip-ai", action="store_true", help="跳过 AI 复盘调用")
+    parser.add_argument("--weekly-summary", action="store_true", help="强制生成/刷新近 7 日 AI 综合周报")
     args = parser.parse_args()
 
     target_date = args.date.strip()
@@ -345,7 +347,8 @@ def main() -> None:
 
     manifest = update_manifest(day_data, reviews_50, reviews_100)
     build_all_pages(DATA_DIR, DOCS_DIR, manifest)
-    print(f"[DONE] {target_date} 处理完成！静态网页已生成至 {DOCS_DIR}")
+    build_weekly_report(DATA_DIR, DOCS_DIR, manifest, force_summary=args.weekly_summary)
+    print(f"[DONE] {target_date} 处理完成！静态网页与近7日周报已生成至 {DOCS_DIR}")
 
 
 if __name__ == "__main__":
