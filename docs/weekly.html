@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>每周 100–1200BB 大底池 &amp; 小底池玩家池周报 (2026-12-31 ~ 2027-01-01)</title>
+  <title>每周 100–1200BB 大底池深度周报 (2026-12-31 ~ 2027-01-01)</title>
   <style>
     :root { --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --teal:#0f766e; --blue:#2563eb; --purple:#7c3aed; --shadow:0 1px 3px rgba(15,23,42,.06); }
     * { box-sizing:border-box; }
@@ -12,7 +12,7 @@
     a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
     .wrap { max-width:1160px; margin:0 auto; }
     .top-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:13px; }
-    .quick-nav { display:flex; gap:12px; flex-wrap:wrap; }
+    .quick-nav { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
     .hero { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); color:#fff; border-radius:18px; padding:26px 28px; margin-bottom:18px; box-shadow:0 8px 24px rgba(15,23,42,.12); }
     .hero h1 { margin:0 0 6px; font-size:24px; letter-spacing:-.01em; }
     .hero p { margin:0; color:#cbd5e1; font-size:14px; }
@@ -22,7 +22,6 @@
     .stat-v { font-size:21px; font-weight:800; margin-top:2px; color:#fff; }
     .section-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px 24px; box-shadow:var(--shadow); margin-bottom:18px; }
     .lead-card { border-left:4px solid var(--teal); }
-    .pool-card { border-top:4px solid var(--blue); }
     .lead-text { font-size:15px; color:#0f172a; margin:10px 0 0; line-height:1.75; }
     .section-wrap { margin-bottom:24px; }
     .sec-head, .sec-title-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
@@ -30,7 +29,6 @@
     .badge { display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; background:#f1f5f9; color:#334155; }
     .badge-dark { background:#0f172a; color:#fff; }
     .badge-teal { background:#ccfbf1; color:#115e59; }
-    .badge-blue { background:#dbeafe; color:#1d4ed8; }
     .ref-pill {
       display:inline-flex; align-items:center; gap:3px; padding:1px 7px; margin:0 2px;
       border-radius:6px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;
@@ -38,8 +36,6 @@
       vertical-align:baseline;
     }
     .ref-pill:hover { background:#dbeafe; text-decoration:none; }
-    .ref-pill.small-ref { background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; }
-    .ref-pill.small-ref:hover { background:#ede9fe; }
     .ref-hid { font-weight:500; opacity:.82; font-size:11px; }
     .num-badge {
       display:inline-flex; align-items:center; justify-content:center;
@@ -48,26 +44,6 @@
       flex-shrink:0;
     }
     .num-badge:hover { background:#115e59; text-decoration:none; }
-    .pool-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-bottom:12px; }
-    .pool-kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
-    .pool-kpi-k { font-size:11.5px; color:var(--muted); font-weight:700; }
-    .pool-kpi-v { font-size:19px; font-weight:800; color:#0f172a; margin:2px 0; }
-    .pool-kpi-sub { font-size:11.5px; color:#475569; }
-    .pool-endings-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #f1f5f9; }
-    .pool-summary-box { background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px 14px; margin-bottom:14px; }
-    .pool-summary-box p { margin:4px 0 0; font-size:13.5px; color:#0f172a; }
-    .pool-tend-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; margin-bottom:14px; }
-    .pool-tend-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:8px; }
-    .pool-tend-head { display:flex; align-items:center; gap:6px; }
-    .pool-tend-obs { margin:0; font-size:13px; color:#1e293b; }
-    .pool-caveat { font-size:12px; color:#64748b; background:#f8fafc; border-left:3px solid #cbd5e1; padding:6px 9px; border-radius:6px; }
-    .pool-details { margin-top:8px; }
-    .pool-details summary { cursor:pointer; font-size:13px; font-weight:700; color:#334155; }
-    .pool-table-wrap { overflow-x:auto; margin-top:10px; }
-    .pool-table { width:100%; border-collapse:collapse; font-size:12.5px; }
-    .pool-table th { text-align:left; background:#f8fafc; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border); font-size:11.5px; }
-    .pool-table td { padding:8px 10px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }
-    .mini-tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:5px; background:#f1f5f9; color:#334155; margin:1px 3px 1px 0; font-weight:600; }
     .top-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(460px,1fr)); gap:14px; }
     @media (max-width:600px) { .top-grid { grid-template-columns:1fr; } }
     .top-hand-card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:var(--shadow); display:flex; gap:14px; }
@@ -130,21 +106,21 @@
     <nav class="top-nav">
       <a href="index.html">← 返回每日牌谱目录</a>
       <div class="quick-nav">
-        <a href="#sec-pool">🌊 小底池玩家池规律</a>
         <a href="#sec-top">🎯 重点大底池</a>
         <a href="#sec-themes">🧩 高频专题</a>
         <a href="#sec-index">📑 全部 21 手编号索引</a>
+        <a class="btn btn-sm btn-blue" href="pool_2026.html">🌊 2026 分级别玩家池倾向 →</a>
       </div>
     </nav>
 
     <header class="hero">
-      <h1>📊 每周 100–1200BB 大底池 &amp; 小底池玩家池周报</h1>
-      <p>统计区间：<strong>2026-12-31 ~ 2027-01-01</strong>（近 2 天） · 聚焦 <strong>50/100</strong> 与 <strong>100/200</strong> 正常筹码区间（已自动剔除 <strong>&gt;1200 BB</strong> 异常超大底池），大底池按底池从大到小编号为 <strong>[01] ~ [21]</strong>，并汇总全部 <strong>&lt;100 BB</strong> 小底池玩家池行为倾向。</p>
+      <h1>📊 每周 100–1200BB 大底池深度周报</h1>
+      <p>统计区间：<strong>2026-12-31 ~ 2027-01-01</strong>（近 2 天） · 自动汇总全部 <strong>50/100</strong> 与 <strong>100/200</strong> 中底池 <strong>100–1200 BB</strong> 的大底池牌谱，按底池从大到小编号为 <strong>[01] ~ [21]</strong></p>
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-k">100–1200BB 大底池</div><div class="stat-v">21</div></div>
-        <div class="stat-box"><div class="stat-k">50/100 · 100/200</div><div class="stat-v">10 · 11</div></div>
-        <div class="stat-box"><div class="stat-k">&lt;100BB 小底池样本</div><div class="stat-v">22</div></div>
-        <div class="stat-box"><div class="stat-k">本期最大入库底池</div><div class="stat-v">1106 BB</div></div>
+        <div class="stat-box"><div class="stat-k">100–1200BB 总手数</div><div class="stat-v">21</div></div>
+        <div class="stat-box"><div class="stat-k">50/100 大底池</div><div class="stat-v">10</div></div>
+        <div class="stat-box"><div class="stat-k">100/200 大底池</div><div class="stat-v">11</div></div>
+        <div class="stat-box"><div class="stat-k">本期最大底池</div><div class="stat-v">1106 BB</div></div>
       </div>
     </header>
 
@@ -155,415 +131,8 @@
             <span class="badge badge-teal">openrouter:anthropic/claude-sonnet-5.6 · 🧠 深度思考</span>
           </div>
           <p class="lead-text">2026-12-31 至 2027-01-01：深筹加注底池的翻前结构、转河牌承诺决策与下注尺度复核（21 条大底池记录中 <a class="ref-pill" href="#idx-20" data-jump="20" title="定位至 [20] #814206 · 100/200 · 110.5BB">[20] <span class="ref-hid">#814206</span></a> 与 <a class="ref-pill" href="#idx-03" data-jump="03" title="定位至 [03] #814247 · 100/200 · 420.5BB">[03] <span class="ref-hid">#814247</span></a> 疑为同一手；另有 22 手小底池样本）</p>
-          <div class="muted" style="font-size:12px;margin-top:8px">周报生成时间：2027-01-02 02:22:24 UTC+8 · 范围：100–1200 BB 大底池（已剔除 &gt;1200BB）+ &lt;100BB 玩家池倾向 · 点击任意 <span class="ref-pill" style="pointer-events:none">[编号]</span> 直达下方完整牌谱</div>
+          <div class="muted" style="font-size:12px;margin-top:8px">周报生成时间：2027-01-02 02:22:24 UTC+8 · 范围：100–1200 BB 大底池 · 点击任意 <span class="ref-pill" style="pointer-events:none">[编号]</span> 直达下方完整牌谱与官方回放</div>
         </section>
-
-        
-    <section id="sec-pool" class="section-wrap">
-      <div class="sec-title-bar">
-        <h2>🌊 本周小底池 (&lt;100BB) 玩家池倾向规律</h2>
-        <span class="muted" style="font-size:13px">每日零成本抓牌自动提取 · 周报汇总 22 手小底池</span>
-      </div>
-      <div class="section-card pool-card">
-        
-      <div class="pool-kpi-grid">
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">小底池样本（&lt;100BB）</div>
-          <div class="pool-kpi-v">22 手</div>
-          <div class="pool-kpi-sub">50/100: 16手 · 100/200: 6手 · 均池 50.5 BB</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">翻前开池尺度 / Limp / 冷跟</div>
-          <div class="pool-kpi-v">3.0 BB</div>
-          <div class="pool-kpi-sub">Limp 27.3% · 冷跟 54.5%</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">翻牌多人底池率</div>
-          <div class="pool-kpi-v">35.0%</div>
-          <div class="pool-kpi-sub">见翻牌 20 手 · 均 2.55 人入翻</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">翻牌 C-bet 频率</div>
-          <div class="pool-kpi-v">55.6%</div>
-          <div class="pool-kpi-sub">10/18 次 · 中位 30.9% 池</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">面对 C-bet 池子反应</div>
-          <div class="pool-kpi-v" style="font-size:14.5px">弃 8.3% / 跟 83.3% / 加 8.3%</div>
-          <div class="pool-kpi-sub">基于 12 次直接面对 C-bet 决策</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">过牌加注 / 领打 / 控池</div>
-          <div class="pool-kpi-v" style="font-size:15px">XR 10.0% · Donk 0.0%</div>
-          <div class="pool-kpi-sub">≥2条街过牌控池 25.0%</div>
-        </div>
-      </div>
-      <div class="pool-endings-bar">
-        <span class="muted" style="font-size:12px;font-weight:700">终局分布：</span>
-        <span class="badge">单方亮牌: 8</span><span class="badge">Turn弃牌结束: 8</span><span class="badge">River弃牌结束: 4</span><span class="badge">Preflop弃牌结束: 2</span>
-      </div>
-    
-        
-          <div class="pool-summary-box">
-            <div class="theme-lbl" style="color:#1d4ed8">🧠 Claude 玩家池倾向提炼</div>
-            <p>22 手小底池样本（50/100 共 16 手，100/200 共 6 手）中，开池中位数 3bb，Limp 占 27.3%，冷跟占 54.5%，见翻牌的 20 手中多人池占 35%。翻牌 C-bet 偏小尺度且跟注占比高，转牌尺度明显增大、弃牌占比上升。样本量小且来自主动上传的牌，以下均为待验证假设。</p>
-          </div>
-          <div class="pool-tend-grid">
-                <div class="pool-tend-card">
-                  <div class="pool-tend-head">
-                    <span class="badge badge-blue">翻前结构与多人池</span>
-                  </div>
-                  <p class="pool-tend-obs">开池 20 个样本中 16 个在 2.5–3.5bb，4 个在 3.5–5bb。22 手中 6 手出现 Limp，12 手出现冷跟；20 手见翻牌牌局中有 7 手为多人池。</p>
-                  <div class="theme-refs"><span class="muted" style="font-size:12px">证据样本：</span><a class="ref-pill small-ref" href="poker_100_200_2027-01-01.html#hand-814857" title="打开 2027-01-01 100/200 #814857 (59.0BB)">#814857 <span class="ref-hid">100/200 · 59.0BB</span></a> <a class="ref-pill small-ref" href="poker_100_200_2027-01-01.html#hand-814852" title="打开 2027-01-01 100/200 #814852 (47.5BB)">#814852 <span class="ref-hid">100/200 · 47.5BB</span></a> <a class="ref-pill small-ref" href="poker_100_200_2027-01-01.html#hand-814769" title="打开 2027-01-01 100/200 #814769 (36.0BB)">#814769 <span class="ref-hid">100/200 · 36.0BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814121" title="打开 2026-12-31 50/100 #814121 (49.0BB)">#814121 <span class="ref-hid">50/100 · 49.0BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814493" title="打开 2026-12-31 50/100 #814493 (43.5BB)">#814493 <span class="ref-hid">50/100 · 43.5BB</span></a></div>
-                  <div class="theme-sec drill-sec">
-                    <div class="theme-lbl">🎯 待验证剥削思路</div>
-                    <p>可测试在有位置时对 Limp 者用偏重可成强牌的范围隔离，并视跟注人数放大尺度。前提是同桌确有高频 Limp-call，且抽水结构支持。</p>
-                  </div>
-                  <div class="pool-caveat"><strong>样本与偏差边界：</strong>仅 22 手且混合两个级别；冷跟占比按手数统计，不等于单个玩家的冷跟频率。</div>
-                </div>
-                
-                <div class="pool-tend-card">
-                  <div class="pool-tend-head">
-                    <span class="badge badge-blue">翻牌 C-bet 与应对</span>
-                  </div>
-                  <p class="pool-tend-obs">18 次 C-bet 机会执行 10 次（55.6%），尺度中位数 30.9% 底池，其中小于 40% 的有 6 次。12 次面对 C-bet 的决策中，跟注 83.3%，弃牌 8.3%，加注 8.3%。</p>
-                  <div class="theme-refs"><span class="muted" style="font-size:12px">证据样本：</span><a class="ref-pill small-ref" href="poker_100_200_2027-01-01.html#hand-814852" title="打开 2027-01-01 100/200 #814852 (47.5BB)">#814852 <span class="ref-hid">100/200 · 47.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814522" title="打开 2026-12-31 50/100 #814522 (87.5BB)">#814522 <span class="ref-hid">50/100 · 87.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814157" title="打开 2026-12-31 50/100 #814157 (66.5BB)">#814157 <span class="ref-hid">50/100 · 66.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814100" title="打开 2026-12-31 50/100 #814100 (22.5BB)">#814100 <span class="ref-hid">50/100 · 22.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814108" title="打开 2026-12-31 50/100 #814108 (36.5BB)">#814108 <span class="ref-hid">50/100 · 36.5BB</span></a></div>
-                  <div class="theme-sec drill-sec">
-                    <div class="theme-lbl">🎯 待验证剥削思路</div>
-                    <p>可测试减少无权益、无后续计划的空气 C-bet，让价值牌和有改进空间的听牌承担更多下注。前提是对手在同类牌面上确实少弃牌。</p>
-                  </div>
-                  <div class="pool-caveat"><strong>样本与偏差边界：</strong>面对 C-bet 仅 12 次决策，未按牌面、位置和人数分层。它与整体翻牌下注应对（19 次决策，弃牌 21.1%）口径不同，不应混用。</div>
-                </div>
-                
-                <div class="pool-tend-card">
-                  <div class="pool-tend-head">
-                    <span class="badge badge-blue">转牌持续施压</span>
-                  </div>
-                  <p class="pool-tend-obs">10 次第二枪机会执行 6 次（60%）。15 次转牌下注的尺度中位数为 95.7% 底池；25 次面对转牌下注的决策中，弃牌 52%，跟注 28%，加注 20%。</p>
-                  <div class="theme-refs"><span class="muted" style="font-size:12px">证据样本：</span><a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814522" title="打开 2026-12-31 50/100 #814522 (87.5BB)">#814522 <span class="ref-hid">50/100 · 87.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814157" title="打开 2026-12-31 50/100 #814157 (66.5BB)">#814157 <span class="ref-hid">50/100 · 66.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814535" title="打开 2026-12-31 50/100 #814535 (37.5BB)">#814535 <span class="ref-hid">50/100 · 37.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814108" title="打开 2026-12-31 50/100 #814108 (36.5BB)">#814108 <span class="ref-hid">50/100 · 36.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814100" title="打开 2026-12-31 50/100 #814100 (22.5BB)">#814100 <span class="ref-hid">50/100 · 22.5BB</span></a></div>
-                  <div class="theme-sec drill-sec">
-                    <div class="theme-lbl">🎯 待验证剥削思路</div>
-                    <p>可测试对翻牌宽跟的对手，在有利转牌上用带权益的牌继续施压。面对转牌大注，边缘抓诈牌应结合对手画像收紧；前提是确认其大注偏价值。</p>
-                  </div>
-                  <div class="pool-caveat"><strong>样本与偏差边界：</strong>所列 hid 是翻牌 C-bet 后在转牌弃牌结束的样本，汇总摘要不足以逐手确认转牌下注者与尺度。转牌加注占比不低，不能假定对手只会弃跟。</div>
-                </div>
-                
-                <div class="pool-tend-card">
-                  <div class="pool-tend-head">
-                    <span class="badge badge-blue">过牌控池与主动进攻结构</span>
-                  </div>
-                  <p class="pool-tend-obs">20 手见翻牌牌局中，5 手出现两街以上过牌到底（25%），Donk 下注为 0，过牌加注出现 2 手（翻牌、转牌各 1 手）。</p>
-                  <div class="theme-refs"><span class="muted" style="font-size:12px">证据样本：</span><a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814091" title="打开 2026-12-31 50/100 #814091 (97.5BB)">#814091 <span class="ref-hid">50/100 · 97.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814173" title="打开 2026-12-31 50/100 #814173 (48.5BB)">#814173 <span class="ref-hid">50/100 · 48.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814121" title="打开 2026-12-31 50/100 #814121 (49.0BB)">#814121 <span class="ref-hid">50/100 · 49.0BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2027-01-01.html#hand-814648" title="打开 2027-01-01 50/100 #814648 (64.5BB)">#814648 <span class="ref-hid">50/100 · 64.5BB</span></a> <a class="ref-pill small-ref" href="poker_50_100_2026-12-31.html#hand-814458" title="打开 2026-12-31 50/100 #814458 (80.5BB)">#814458 <span class="ref-hid">50/100 · 80.5BB</span></a></div>
-                  <div class="theme-sec drill-sec">
-                    <div class="theme-lbl">🎯 待验证剥削思路</div>
-                    <p>对手连续过牌后，可测试在河牌增加小到中尺度的薄价值下注，或攻击缺少摊牌价值的节点。前提是该对手过牌范围确实封顶，且过牌加注倾向低。</p>
-                  </div>
-                  <div class="pool-caveat"><strong>样本与偏差边界：</strong>过牌到底样本仅 5 手，部分为强牌慢打场景，不能据此认定过牌范围偏弱。河牌应对仅 7 次决策，第三枪仅 1 次机会，暂不单独推断。</div>
-                </div>
-                </div>
-        
-        
-      <details class="pool-details">
-        <summary>展开全部 22 手小底池 (&lt;100BB) 原始统计样本清单</summary>
-        <div class="pool-table-wrap">
-          <table class="pool-table">
-            <thead>
-              <tr><th>日期</th><th>级别</th><th>Hand-ID</th><th>底池</th><th>底池结构</th><th>行动特征标签</th><th>链接</th></tr>
-            </thead>
-            <tbody>
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">100/200</span></td>
-              <td class="mono"><strong>#814730</strong></td>
-              <td class="mono">75.0 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">Flop C-bet 50%</span><span class="mini-tag">单方亮牌</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_100_200_2027-01-01.html#hand-814730">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814730" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814648</strong></td>
-              <td class="mono">64.5 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">Flop C-bet 27%</span><span class="mini-tag">Turn过牌加注</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2027-01-01.html#hand-814648">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814648" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">100/200</span></td>
-              <td class="mono"><strong>#814807</strong></td>
-              <td class="mono">61.5 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">Flop放弃C-bet</span><span class="mini-tag">River弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_100_200_2027-01-01.html#hand-814807">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814807" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">100/200</span></td>
-              <td class="mono"><strong>#814857</strong></td>
-              <td class="mono">59.0 BB</td>
-              <td>Limped Pot (平跟底池) · 6人多人底池</td>
-              <td><span class="mini-tag">翻前Limp</span><span class="mini-tag">6人多人池</span><span class="mini-tag">单方亮牌</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_100_200_2027-01-01.html#hand-814857">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814857" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">100/200</span></td>
-              <td class="mono"><strong>#814852</strong></td>
-              <td class="mono">47.5 BB</td>
-              <td>ISO Pot (隔离加注底池) · 3人多人底池</td>
-              <td><span class="mini-tag">翻前Limp</span><span class="mini-tag">翻前冷跟</span><span class="mini-tag">3人多人池</span><span class="mini-tag">Flop C-bet 33%</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_100_200_2027-01-01.html#hand-814852">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814852" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">100/200</span></td>
-              <td class="mono"><strong>#814821</strong></td>
-              <td class="mono">40.0 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">Flop放弃C-bet</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_100_200_2027-01-01.html#hand-814821">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814821" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2027-01-01</td>
-              <td><span class="badge badge-dark">100/200</span></td>
-              <td class="mono"><strong>#814769</strong></td>
-              <td class="mono">36.0 BB</td>
-              <td>ISO Pot (隔离加注底池) · 4人多人底池</td>
-              <td><span class="mini-tag">翻前Limp</span><span class="mini-tag">翻前冷跟</span><span class="mini-tag">4人多人池</span><span class="mini-tag">Flop放弃C-bet</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_100_200_2027-01-01.html#hand-814769">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814769" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814091</strong></td>
-              <td class="mono">97.5 BB</td>
-              <td>5BP (5-Bet底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">Flop放弃C-bet</span><span class="mini-tag">多街过牌控池</span><span class="mini-tag">单方亮牌</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814091">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814091" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814522</strong></td>
-              <td class="mono">87.5 BB</td>
-              <td>3BP (3-Bet底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">Flop C-bet 25%</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814522">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814522" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814458</strong></td>
-              <td class="mono">80.5 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">Flop C-bet 62%</span><span class="mini-tag">Flop过牌加注</span><span class="mini-tag">多街过牌控池</span><span class="mini-tag">River弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814458">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814458" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814157</strong></td>
-              <td class="mono">66.5 BB</td>
-              <td>3BP (3-Bet底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">Flop C-bet 26%</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814157">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814157" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814106</strong></td>
-              <td class="mono">62.5 BB</td>
-              <td>4BP (4-Bet底池)</td>
-              <td><span class="mini-tag">Preflop弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814106">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814106" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814121</strong></td>
-              <td class="mono">49.0 BB</td>
-              <td>ISO Pot (隔离加注底池) · 3人多人底池</td>
-              <td><span class="mini-tag">翻前Limp</span><span class="mini-tag">翻前冷跟</span><span class="mini-tag">3人多人池</span><span class="mini-tag">Flop放弃C-bet</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814121">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814121" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814173</strong></td>
-              <td class="mono">48.5 BB</td>
-              <td>4BP (4-Bet底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">Flop放弃C-bet</span><span class="mini-tag">多街过牌控池</span><span class="mini-tag">单方亮牌</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814173">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814173" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814493</strong></td>
-              <td class="mono">43.5 BB</td>
-              <td>ISO Pot (隔离加注底池) · 3人多人底池</td>
-              <td><span class="mini-tag">翻前Limp</span><span class="mini-tag">翻前冷跟</span><span class="mini-tag">3人多人池</span><span class="mini-tag">Flop放弃C-bet</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814493">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814493" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814535</strong></td>
-              <td class="mono">37.5 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">Flop C-bet 62%</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814535">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814535" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814108</strong></td>
-              <td class="mono">36.5 BB</td>
-              <td>SRP (单次加注底池) · 3人多人底池</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">3人多人池</span><span class="mini-tag">Flop C-bet 42%</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814108">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814108" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814133</strong></td>
-              <td class="mono">30.0 BB</td>
-              <td>Limped Pot (平跟底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前Limp</span><span class="mini-tag">单方亮牌</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814133">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814133" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814107</strong></td>
-              <td class="mono">30.0 BB</td>
-              <td>SRP (单次加注底池) · 3人多人底池</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">3人多人池</span><span class="mini-tag">Flop放弃C-bet</span><span class="mini-tag">多街过牌控池</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814107">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814107" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814100</strong></td>
-              <td class="mono">22.5 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">Flop C-bet 27%</span><span class="mini-tag">Turn弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814100">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814100" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814318</strong></td>
-              <td class="mono">21.0 BB</td>
-              <td>SRP (单次加注底池) · 单挑(HU)</td>
-              <td><span class="mini-tag">翻前冷跟</span><span class="mini-tag">Flop C-bet 29%</span><span class="mini-tag">River弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814318">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814318" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            
-            <tr>
-              <td class="mono">2026-12-31</td>
-              <td><span class="badge badge-dark">50/100</span></td>
-              <td class="mono"><strong>#814134</strong></td>
-              <td class="mono">15.5 BB</td>
-              <td>3BP (3-Bet底池)</td>
-              <td><span class="mini-tag">Preflop弃牌结束</span></td>
-              <td>
-                <a class="btn btn-sm" href="poker_50_100_2026-12-31.html#hand-814134">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="https://pokerbankrolltracker.net/replayer/814134" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-      </details>
-    
-      </div>
-    </section>
-    
 
         <section id="sec-top" class="section-wrap">
           <div class="sec-title-bar">

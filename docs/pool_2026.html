@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 分级别玩家池倾向规律（50/100 · 100/200）</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --blue:#2563eb; --teal:#0f766e; --purple:#7c3aed; --shadow:0 1px 3px rgba(15,23,42,.06); }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; padding:24px 16px 72px; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; line-height:1.6; }
+    a { color:var(--blue); text-decoration:none; } a:hover { text-decoration:underline; }
+    .wrap { max-width:1180px; margin:0 auto; }
+    .top-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:13px; }
+    .quick-nav { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    .hero { background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 52%,#115e59 100%); color:#fff; border-radius:18px; padding:26px 28px; margin-bottom:18px; box-shadow:0 8px 24px rgba(15,23,42,.12); }
+    .hero h1 { margin:0 0 6px; font-size:24px; }
+    .hero p { margin:0; color:#cbd5e1; font-size:14px; }
+    .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-top:16px; }
+    .stat-box { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.16); border-radius:12px; padding:10px 14px; }
+    .stat-k { font-size:11.5px; color:#cbd5e1; font-weight:600; }
+    .stat-v { font-size:21px; font-weight:800; margin-top:2px; color:#fff; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px 24px; box-shadow:var(--shadow); margin-bottom:20px; }
+    .lead-card { border-left:4px solid var(--blue); }
+    .lead-text { font-size:15px; margin:8px 0 0; color:#0f172a; line-height:1.75; }
+    .section-wrap { margin-bottom:26px; }
+    .sec-head, .sec-title-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .sec-head h2, .sec-title-bar h2 { margin:0; font-size:19px; }
+    .sub-h { margin:20px 0 10px; font-size:14.5px; color:#334155; }
+    .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; background:#f1f5f9; color:#334155; }
+    .badge-blue { background:#dbeafe; color:#1d4ed8; }
+    .badge-teal { background:#ccfbf1; color:#115e59; }
+    .badge-purple { background:#ede9fe; color:#6d28d9; }
+    .btn { border:1px solid var(--border); background:#fff; color:var(--text); border-radius:8px; padding:4px 10px; font-size:12px; font-weight:600; display:inline-flex; align-items:center; gap:4px; }
+    .btn:hover { background:#f8fafc; text-decoration:none; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-bottom:16px; }
+    .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px 13px; }
+    .kpi-k { font-size:11.5px; color:var(--muted); font-weight:700; }
+    .kpi-v { font-size:19px; font-weight:800; color:#0f172a; margin:3px 0 2px; }
+    .kpi-sub { font-size:11.5px; color:#475569; }
+    .ai-lead { background:#f8fafc; border:1px solid var(--border); border-left:4px solid var(--blue); border-radius:12px; padding:12px 14px; margin:12px 0; }
+    .ai-lead p { margin:4px 0 0; font-size:14px; color:#0f172a; }
+    .tend-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:12px; margin:12px 0 16px; }
+    .tend-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:8px; }
+    .tend-head { display:flex; align-items:center; gap:6px; }
+    .tend-sec { background:#f8fafc; border-radius:9px; padding:9px 11px; }
+    .strat-sec { background:#f0fdfa; border:1px solid #ccfbf1; }
+    .tend-lbl { font-size:11.5px; font-weight:700; color:#475569; margin-bottom:3px; }
+    .strat-sec .tend-lbl { color:#0f766e; }
+    .tend-sec p { margin:0; font-size:13px; color:#1e293b; }
+    .caveat-line { font-size:11.5px; color:#64748b; background:#f8fafc; border-left:3px solid #cbd5e1; padding:5px 8px; border-radius:6px; }
+    .tbl-wrap { overflow-x:auto; }
+    .stat-tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .stat-tbl th { text-align:left; background:#f8fafc; color:var(--muted); padding:9px 10px; border-bottom:1px solid var(--border); font-size:11.5px; }
+    .stat-tbl td { padding:9px 10px; border-bottom:1px solid #f1f5f9; }
+    .dist-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; margin:14px 0; }
+    .dist-box { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+    .dist-box h4 { margin:0 0 8px; font-size:13px; color:#334155; }
+    .bar-row { display:grid; grid-template-columns:130px 1fr 84px; gap:8px; align-items:center; margin-bottom:6px; font-size:12px; }
+    .bar-lbl { color:#334155; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .bar-track { height:8px; background:#e2e8f0; border-radius:999px; overflow:hidden; }
+    .bar-fill { height:100%; border-radius:999px; }
+    .bar-val { text-align:right; font-size:11.5px; color:#0f172a; }
+    .m-chart { display:grid; grid-template-columns:repeat(12,1fr); gap:6px; align-items:end; height:128px; padding:12px 10px 6px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; }
+    .m-col { display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:3px; }
+    .m-num { font-size:10.5px; color:#334155; min-height:14px; }
+    .m-bar-wrap { flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; }
+    .m-bar { width:72%; max-width:34px; border-radius:5px 5px 0 0; min-height:3px; }
+    .m-lbl { font-size:11px; color:var(--muted); }
+    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .muted { color:var(--muted); }
+    .footer { text-align:center; color:var(--muted); font-size:12.5px; margin-top:20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="top-nav">
+      <a href="index.html">← 返回每日牌谱目录</a>
+      <div class="quick-nav">
+        <a href="#sec-50-100">🔵 50/100 玩家池</a>
+        <a href="#sec-100-200">🟢 100/200 玩家池</a>
+        <a href="#sec-compare">⚖️ 跨级别对比</a>
+        <a class="btn" href="weekly.html">📊 每周 100–1200BB 周报 →</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <h1>🌊 2026 年度分级别玩家池倾向规律（50/100 · 100/200）</h1>
+      <p>纯宏观玩家池行为统计（<strong>严格不分析任何单一手牌</strong>，自动剔除 <strong>&gt;1200 BB</strong> 异常底池） · 当前已收录月份：2026-12 ~ 2026-12（已覆盖 1/12 个月）</p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-k">50/100 样本手数</div><div class="stat-v">23</div></div>
+        <div class="stat-box"><div class="stat-k">100/200 样本手数</div><div class="stat-v">5</div></div>
+        <div class="stat-box"><div class="stat-k">已覆盖 2026 月份</div><div class="stat-v">1 / 12</div></div>
+        <div class="stat-box"><div class="stat-k">已过滤 &gt;1200BB</div><div class="stat-v">0</div></div>
+      </div>
+    </header>
+
+    
+    
+    <section id="sec-50-100" class="section-wrap">
+      <div class="sec-title-bar">
+        <h2>📌 50/100 级别 玩家池倾向规律（2026 全年 · ≤1200BB）</h2>
+        <span class="badge badge-blue">总样本 23 手 · 小底池(&lt;100BB) 15 · 大底池(100-1200BB) 8</span>
+      </div>
+
+      <div class="card" style="border-top:4px solid #2563eb">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-k">总样本量</div><div class="kpi-v">23 手</div><div class="kpi-sub">中位底池 66.5 BB · 均值 105.7 BB</div></div>
+          <div class="kpi"><div class="kpi-k">中位有效筹码</div><div class="kpi-v">147.5 BB</div><div class="kpi-sub">均值 188.8 BB</div></div>
+          <div class="kpi"><div class="kpi-k">翻前开池中位尺度</div><div class="kpi-v">3.0 BB</div><div class="kpi-sub">均值 3.33 BB（21 手）</div></div>
+          <div class="kpi"><div class="kpi-k">Limp / 冷跟 / 3BP+</div><div class="kpi-v" style="font-size:16px">26.1% / 39.1% / 43.5%</div><div class="kpi-sub">Straddle 0.0% · 4BP+ 17.4%</div></div>
+          <div class="kpi"><div class="kpi-k">翻牌多人底池率</div><div class="kpi-v">38.1%</div><div class="kpi-sub">见翻牌 21 手 · 均 2.38 人</div></div>
+          <div class="kpi"><div class="kpi-k">Flop C-bet 频率 &amp; 尺度</div><div class="kpi-v">57.9%</div><div class="kpi-sub">中位 29.6% 池（11/19）</div></div>
+          <div class="kpi"><div class="kpi-k">面对 C-bet 弃 / 跟 / 加</div><div class="kpi-v" style="font-size:15px">7.7% / 76.9% / 15.4%</div><div class="kpi-sub">13 次面对 C-bet 决策</div></div>
+          <div class="kpi"><div class="kpi-k">二枪 / 三枪 / XR / Donk</div><div class="kpi-v" style="font-size:14.5px">72.7% / 33.3% / 19.0% / 4.8%</div><div class="kpi-sub">≥2街过牌控池 23.8%</div></div>
+        </div>
+
+        
+
+        <h3 class="sub-h">📊 逐街下注尺度 &amp; 面对下注群体反应</h3>
+        
+      <div class="tbl-wrap">
+        <table class="stat-tbl">
+          <thead>
+            <tr>
+              <th>街道</th><th>首注次数</th><th>中位尺度</th><th>均值尺度</th><th>尺度分档 (&lt;40 / 40-75 / 75-105 / &gt;105%)</th>
+              <th>面对下注决策</th><th>弃牌率</th><th>跟注率</th><th>加注率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>翻牌 Flop</strong></td>
+              <td class="mono">13</td>
+              <td class="mono">42.1%</td>
+              <td class="mono">45.9%</td>
+              <td class="mono" style="font-size:11.5px">&lt;40%:6 / 40-75%:6 / 75-105%:1</td>
+              <td class="mono">21</td>
+              <td class="mono">9.5%</td>
+              <td class="mono">66.7%</td>
+              <td class="mono">23.8%</td>
+            </tr>
+            
+            <tr>
+              <td><strong>转牌 Turn</strong></td>
+              <td class="mono">17</td>
+              <td class="mono">84.6%</td>
+              <td class="mono">94.3%</td>
+              <td class="mono" style="font-size:11.5px">&lt;40%:1 / 40-75%:6 / 75-105%:6 / &gt;105%:4</td>
+              <td class="mono">26</td>
+              <td class="mono">46.2%</td>
+              <td class="mono">42.3%</td>
+              <td class="mono">11.5%</td>
+            </tr>
+            
+            <tr>
+              <td><strong>河牌 River</strong></td>
+              <td class="mono">6</td>
+              <td class="mono">57.8%</td>
+              <td class="mono">79.5%</td>
+              <td class="mono" style="font-size:11.5px">&lt;40%:1 / 40-75%:3 / 75-105%:1 / &gt;105%:1</td>
+              <td class="mono">10</td>
+              <td class="mono">20.0%</td>
+              <td class="mono">40.0%</td>
+              <td class="mono">40.0%</td>
+            </tr>
+            </tbody>
+        </table>
+      </div>
+    
+
+        <div class="dist-grid">
+          <div class="dist-box">
+            <h4>翻前底池类型结构</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">SRP (单次加注底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:30.4%;background:#2563eb"></div></div>
+              <div class="bar-val mono">7 <span class="muted">(30.4%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">3BP (3-Bet底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:21.7%;background:#2563eb"></div></div>
+              <div class="bar-val mono">5 <span class="muted">(21.7%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">ISO Pot (隔离加注底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:17.4%;background:#2563eb"></div></div>
+              <div class="bar-val mono">4 <span class="muted">(17.4%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">4BP (4-Bet底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:13.0%;background:#2563eb"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(13.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">Limped Pot (平跟底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:8.7%;background:#2563eb"></div></div>
+              <div class="bar-val mono">2 <span class="muted">(8.7%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">5BP (5-Bet底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:4.3%;background:#2563eb"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(4.3%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">Squeeze 3BP (挤压3-Bet底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:4.3%;background:#2563eb"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(4.3%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>底池规模分布（BB）</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">&lt;30BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:13.0%;background:#2563eb"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(13.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">30-60BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:30.4%;background:#2563eb"></div></div>
+              <div class="bar-val mono">7 <span class="muted">(30.4%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">60-100BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:21.7%;background:#2563eb"></div></div>
+              <div class="bar-val mono">5 <span class="muted">(21.7%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">100-300BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:26.1%;background:#2563eb"></div></div>
+              <div class="bar-val mono">6 <span class="muted">(26.1%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">300-1200BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:8.7%;background:#2563eb"></div></div>
+              <div class="bar-val mono">2 <span class="muted">(8.7%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>翻前开池尺度分布</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">2.5-3.5bb</div>
+              <div class="bar-track"><div class="bar-fill" style="width:81.0%;background:#2563eb"></div></div>
+              <div class="bar-val mono">17 <span class="muted">(81.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">3.5-5bb</div>
+              <div class="bar-track"><div class="bar-fill" style="width:14.3%;background:#2563eb"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(14.3%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">&gt;5bb</div>
+              <div class="bar-track"><div class="bar-fill" style="width:4.8%;background:#2563eb"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(4.8%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>翻牌 C-bet 尺度分档</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">&lt;40%</div>
+              <div class="bar-track"><div class="bar-fill" style="width:54.5%;background:#2563eb"></div></div>
+              <div class="bar-val mono">6 <span class="muted">(54.5%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">40-75%</div>
+              <div class="bar-track"><div class="bar-fill" style="width:36.4%;background:#2563eb"></div></div>
+              <div class="bar-val mono">4 <span class="muted">(36.4%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">75-105%</div>
+              <div class="bar-track"><div class="bar-fill" style="width:9.1%;background:#2563eb"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(9.1%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>终局分布（弃牌街道 vs 摊牌）</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">单方亮牌</div>
+              <div class="bar-track"><div class="bar-fill" style="width:47.8%;background:#2563eb"></div></div>
+              <div class="bar-val mono">11 <span class="muted">(47.8%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">Turn弃牌结束</div>
+              <div class="bar-track"><div class="bar-fill" style="width:26.1%;background:#2563eb"></div></div>
+              <div class="bar-val mono">6 <span class="muted">(26.1%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">River弃牌结束</div>
+              <div class="bar-track"><div class="bar-fill" style="width:13.0%;background:#2563eb"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(13.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">Preflop弃牌结束</div>
+              <div class="bar-track"><div class="bar-fill" style="width:8.7%;background:#2563eb"></div></div>
+              <div class="bar-val mono">2 <span class="muted">(8.7%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">完整摊牌</div>
+              <div class="bar-track"><div class="bar-fill" style="width:4.3%;background:#2563eb"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(4.3%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>有效筹码深度分布</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">中常规 (50-120bb)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:13.0%;background:#2563eb"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(13.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">深筹 (&gt;120bb)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:21.7%;background:#2563eb"></div></div>
+              <div class="bar-val mono">5 <span class="muted">(21.7%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">未知</div>
+              <div class="bar-track"><div class="bar-fill" style="width:65.2%;background:#2563eb"></div></div>
+              <div class="bar-val mono">15 <span class="muted">(65.2%)</span></div>
+            </div>
+            
+          </div>
+        </div>
+
+        <h3 class="sub-h">⚖️ 同级别小底池 (&lt;100BB) vs 大底池 (100–1200BB) 群体行为对照</h3>
+        <div class="tbl-wrap">
+          <table class="stat-tbl">
+            <thead>
+              <tr><th>指标</th><th>全部 (23 手)</th><th>小底池 &lt;100BB (15 手)</th><th>大底池 100–1200BB (8 手)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>翻前 Limp 率</td><td class="mono">26.1%</td><td class="mono">20.0%</td><td class="mono">37.5%</td></tr>
+              <tr><td>翻前冷跟率 / 3BP+ 率</td><td class="mono">39.1% / 43.5%</td><td class="mono">46.7% / 40.0%</td><td class="mono">25.0% / 50.0%</td></tr>
+              <tr><td>翻牌多人底池率</td><td class="mono">38.1%</td><td class="mono">30.8%</td><td class="mono">50.0%</td></tr>
+              <tr><td>Flop C-bet 率 / 中位尺度</td><td class="mono">57.9% / 29.6%</td><td class="mono">58.3% / 28.6%</td><td class="mono">57.1% / 51.3%</td></tr>
+              <tr><td>面对 C-bet 弃 / 跟 / 加</td><td class="mono">7.7% / 76.9% / 15.4%</td><td class="mono">0.0% / 87.5% / 12.5%</td><td class="mono">20.0% / 60.0% / 20.0%</td></tr>
+              <tr><td>Turn 二枪率 / 中位尺度</td><td class="mono">72.7% / 84.6%</td><td class="mono">71.4% / 95.7%</td><td class="mono">75.0% / 59.4%</td></tr>
+              <tr><td>过牌加注 / Donk / ≥2街过牌</td><td class="mono">19.0% / 4.8% / 23.8%</td><td class="mono">7.7% / 0.0% / 38.5%</td><td class="mono">37.5% / 12.5% / 0.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">📅 2026 按月采样手数分布（50/100 级别）</h3>
+        <div class="m-chart">
+            <div class="m-col" title="2026-01: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">01月</div>
+            </div>
+            
+            <div class="m-col" title="2026-02: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">02月</div>
+            </div>
+            
+            <div class="m-col" title="2026-03: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">03月</div>
+            </div>
+            
+            <div class="m-col" title="2026-04: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">04月</div>
+            </div>
+            
+            <div class="m-col" title="2026-05: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">05月</div>
+            </div>
+            
+            <div class="m-col" title="2026-06: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">06月</div>
+            </div>
+            
+            <div class="m-col" title="2026-07: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">07月</div>
+            </div>
+            
+            <div class="m-col" title="2026-08: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">08月</div>
+            </div>
+            
+            <div class="m-col" title="2026-09: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">09月</div>
+            </div>
+            
+            <div class="m-col" title="2026-10: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">10月</div>
+            </div>
+            
+            <div class="m-col" title="2026-11: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#2563eb;opacity:0.22"></div></div>
+              <div class="m-lbl mono">11月</div>
+            </div>
+            
+            <div class="m-col" title="2026-12: 23 手">
+              <div class="m-num mono">23</div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:100%;background:#2563eb;opacity:1"></div></div>
+              <div class="m-lbl mono">12月</div>
+            </div>
+            </div>
+      </div>
+    </section>
+    
+    
+    <section id="sec-100-200" class="section-wrap">
+      <div class="sec-title-bar">
+        <h2>📌 100/200 级别 玩家池倾向规律（2026 全年 · ≤1200BB）</h2>
+        <span class="badge badge-teal">总样本 5 手 · 小底池(&lt;100BB) 0 · 大底池(100-1200BB) 5</span>
+      </div>
+
+      <div class="card" style="border-top:4px solid #0f766e">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-k">总样本量</div><div class="kpi-v">5 手</div><div class="kpi-sub">中位底池 140.8 BB · 均值 381.6 BB</div></div>
+          <div class="kpi"><div class="kpi-k">中位有效筹码</div><div class="kpi-v">190.0 BB</div><div class="kpi-sub">均值 504.4 BB</div></div>
+          <div class="kpi"><div class="kpi-k">翻前开池中位尺度</div><div class="kpi-v">2.75 BB</div><div class="kpi-sub">均值 4.12 BB（4 手）</div></div>
+          <div class="kpi"><div class="kpi-k">Limp / 冷跟 / 3BP+</div><div class="kpi-v" style="font-size:16px">40.0% / 80.0% / 80.0%</div><div class="kpi-sub">Straddle 0.0% · 4BP+ 20.0%</div></div>
+          <div class="kpi"><div class="kpi-k">翻牌多人底池率</div><div class="kpi-v">60.0%</div><div class="kpi-sub">见翻牌 5 手 · 均 3.2 人</div></div>
+          <div class="kpi"><div class="kpi-k">Flop C-bet 频率 &amp; 尺度</div><div class="kpi-v">40.0%</div><div class="kpi-sub">中位 37.3% 池（2/5）</div></div>
+          <div class="kpi"><div class="kpi-k">面对 C-bet 弃 / 跟 / 加</div><div class="kpi-v" style="font-size:15px">66.7% / 33.3% / 0.0%</div><div class="kpi-sub">3 次面对 C-bet 决策</div></div>
+          <div class="kpi"><div class="kpi-k">二枪 / 三枪 / XR / Donk</div><div class="kpi-v" style="font-size:14.5px">100.0% / 0.0% / 0.0% / 0.0%</div><div class="kpi-sub">≥2街过牌控池 20.0%</div></div>
+        </div>
+
+        
+
+        <h3 class="sub-h">📊 逐街下注尺度 &amp; 面对下注群体反应</h3>
+        
+      <div class="tbl-wrap">
+        <table class="stat-tbl">
+          <thead>
+            <tr>
+              <th>街道</th><th>首注次数</th><th>中位尺度</th><th>均值尺度</th><th>尺度分档 (&lt;40 / 40-75 / 75-105 / &gt;105%)</th>
+              <th>面对下注决策</th><th>弃牌率</th><th>跟注率</th><th>加注率</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>翻牌 Flop</strong></td>
+              <td class="mono">2</td>
+              <td class="mono">37.3%</td>
+              <td class="mono">37.3%</td>
+              <td class="mono" style="font-size:11.5px">&lt;40%:2</td>
+              <td class="mono">3</td>
+              <td class="mono">66.7%</td>
+              <td class="mono">33.3%</td>
+              <td class="mono">0.0%</td>
+            </tr>
+            
+            <tr>
+              <td><strong>转牌 Turn</strong></td>
+              <td class="mono">3</td>
+              <td class="mono">58.6%</td>
+              <td class="mono">97.8%</td>
+              <td class="mono" style="font-size:11.5px">&lt;40%:1 / 40-75%:1 / &gt;105%:1</td>
+              <td class="mono">6</td>
+              <td class="mono">33.3%</td>
+              <td class="mono">50.0%</td>
+              <td class="mono">16.7%</td>
+            </tr>
+            
+            <tr>
+              <td><strong>河牌 River</strong></td>
+              <td class="mono">2</td>
+              <td class="mono">43.1%</td>
+              <td class="mono">43.1%</td>
+              <td class="mono" style="font-size:11.5px">&lt;40%:1 / 40-75%:1</td>
+              <td class="mono">2</td>
+              <td class="mono">0.0%</td>
+              <td class="mono">100.0%</td>
+              <td class="mono">0.0%</td>
+            </tr>
+            </tbody>
+        </table>
+      </div>
+    
+
+        <div class="dist-grid">
+          <div class="dist-box">
+            <h4>翻前底池类型结构</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">Squeeze 3BP (挤压3-Bet底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:40.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">2 <span class="muted">(40.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">ISO Pot (隔离加注底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:20.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(20.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">4BP (4-Bet底池)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:20.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(20.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">Limp-3bet Pot (溜入再加注3BP，非4BP)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:20.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(20.0%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>底池规模分布（BB）</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">100-300BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:60.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(60.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">300-1200BB</div>
+              <div class="bar-track"><div class="bar-fill" style="width:40.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">2 <span class="muted">(40.0%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>翻前开池尺度分布</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">2.5-3.5bb</div>
+              <div class="bar-track"><div class="bar-fill" style="width:75.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(75.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">&gt;5bb</div>
+              <div class="bar-track"><div class="bar-fill" style="width:25.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(25.0%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>翻牌 C-bet 尺度分档</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">&lt;40%</div>
+              <div class="bar-track"><div class="bar-fill" style="width:100%;background:#0f766e"></div></div>
+              <div class="bar-val mono">2 <span class="muted">(100.0%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>终局分布（弃牌街道 vs 摊牌）</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">单方亮牌</div>
+              <div class="bar-track"><div class="bar-fill" style="width:60.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">3 <span class="muted">(60.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">未完结决策点</div>
+              <div class="bar-track"><div class="bar-fill" style="width:20.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(20.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">完整摊牌</div>
+              <div class="bar-track"><div class="bar-fill" style="width:20.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(20.0%)</span></div>
+            </div>
+            
+          </div>
+          <div class="dist-box">
+            <h4>有效筹码深度分布</h4>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">深筹 (&gt;120bb)</div>
+              <div class="bar-track"><div class="bar-fill" style="width:80.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">4 <span class="muted">(80.0%)</span></div>
+            </div>
+            
+            <div class="bar-row">
+              <div class="bar-lbl">未知</div>
+              <div class="bar-track"><div class="bar-fill" style="width:20.0%;background:#0f766e"></div></div>
+              <div class="bar-val mono">1 <span class="muted">(20.0%)</span></div>
+            </div>
+            
+          </div>
+        </div>
+
+        <h3 class="sub-h">⚖️ 同级别小底池 (&lt;100BB) vs 大底池 (100–1200BB) 群体行为对照</h3>
+        <div class="tbl-wrap">
+          <table class="stat-tbl">
+            <thead>
+              <tr><th>指标</th><th>全部 (5 手)</th><th>小底池 &lt;100BB (0 手)</th><th>大底池 100–1200BB (5 手)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>翻前 Limp 率</td><td class="mono">40.0%</td><td class="mono">—</td><td class="mono">40.0%</td></tr>
+              <tr><td>翻前冷跟率 / 3BP+ 率</td><td class="mono">80.0% / 80.0%</td><td class="mono">— / —</td><td class="mono">80.0% / 80.0%</td></tr>
+              <tr><td>翻牌多人底池率</td><td class="mono">60.0%</td><td class="mono">—</td><td class="mono">60.0%</td></tr>
+              <tr><td>Flop C-bet 率 / 中位尺度</td><td class="mono">40.0% / 37.3%</td><td class="mono">— / —</td><td class="mono">40.0% / 37.3%</td></tr>
+              <tr><td>面对 C-bet 弃 / 跟 / 加</td><td class="mono">66.7% / 33.3% / 0.0%</td><td class="mono">— / — / —</td><td class="mono">66.7% / 33.3% / 0.0%</td></tr>
+              <tr><td>Turn 二枪率 / 中位尺度</td><td class="mono">100.0% / 58.6%</td><td class="mono">— / —</td><td class="mono">100.0% / 58.6%</td></tr>
+              <tr><td>过牌加注 / Donk / ≥2街过牌</td><td class="mono">0.0% / 0.0% / 20.0%</td><td class="mono">— / — / —</td><td class="mono">0.0% / 0.0% / 20.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-h">📅 2026 按月采样手数分布（100/200 级别）</h3>
+        <div class="m-chart">
+            <div class="m-col" title="2026-01: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">01月</div>
+            </div>
+            
+            <div class="m-col" title="2026-02: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">02月</div>
+            </div>
+            
+            <div class="m-col" title="2026-03: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">03月</div>
+            </div>
+            
+            <div class="m-col" title="2026-04: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">04月</div>
+            </div>
+            
+            <div class="m-col" title="2026-05: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">05月</div>
+            </div>
+            
+            <div class="m-col" title="2026-06: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">06月</div>
+            </div>
+            
+            <div class="m-col" title="2026-07: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">07月</div>
+            </div>
+            
+            <div class="m-col" title="2026-08: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">08月</div>
+            </div>
+            
+            <div class="m-col" title="2026-09: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">09月</div>
+            </div>
+            
+            <div class="m-col" title="2026-10: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">10月</div>
+            </div>
+            
+            <div class="m-col" title="2026-11: 0 手">
+              <div class="m-num mono"></div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:2%;background:#0f766e;opacity:0.22"></div></div>
+              <div class="m-lbl mono">11月</div>
+            </div>
+            
+            <div class="m-col" title="2026-12: 5 手">
+              <div class="m-num mono">5</div>
+              <div class="m-bar-wrap"><div class="m-bar" style="height:100%;background:#0f766e;opacity:1"></div></div>
+              <div class="m-lbl mono">12月</div>
+            </div>
+            </div>
+      </div>
+    </section>
+    
+
+    <section id="sec-compare" class="section-wrap">
+      <div class="sec-title-bar">
+        <h2>⚖️ 50/100 vs 100/200 核心玩家池指标横向对比</h2>
+        <span class="muted" style="font-size:13px">50/100 (23 手) vs 100/200 (5 手)</span>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table class="stat-tbl">
+            <thead>
+              <tr><th>行为维度</th><th style="color:#1d4ed8">50/100 级别</th><th style="color:#0f766e">100/200 级别</th></tr>
+            </thead>
+            <tbody><tr><td><strong>样本手数（≤1200BB）</strong></td><td class='mono'>23</td><td class='mono'>5</td></tr><tr><td><strong>中位底池 / 均值底池</strong></td><td class='mono'>66.5 BB / 105.7 BB</td><td class='mono'>140.8 BB / 381.6 BB</td></tr><tr><td><strong>中位有效筹码</strong></td><td class='mono'>147.5 BB</td><td class='mono'>190.0 BB</td></tr><tr><td><strong>翻前开池中位尺度</strong></td><td class='mono'>3.0 BB</td><td class='mono'>2.75 BB</td></tr><tr><td><strong>翻前 Limp 率</strong></td><td class='mono'>26.1%</td><td class='mono'>40.0%</td></tr><tr><td><strong>翻前冷跟率</strong></td><td class='mono'>39.1%</td><td class='mono'>80.0%</td></tr><tr><td><strong>3-Bet+ 底池占比</strong></td><td class='mono'>43.5%</td><td class='mono'>80.0%</td></tr><tr><td><strong>翻牌多人底池率 / 均入翻人数</strong></td><td class='mono'>38.1% / 2.38</td><td class='mono'>60.0% / 3.2</td></tr><tr><td><strong>Flop C-bet 频率 / 中位尺度</strong></td><td class='mono'>57.9% / 29.6%</td><td class='mono'>40.0% / 37.3%</td></tr><tr><td><strong>面对 C-bet 弃 / 跟 / 加</strong></td><td class='mono'>7.7% / 76.9% / 15.4%</td><td class='mono'>66.7% / 33.3% / 0.0%</td></tr><tr><td><strong>Turn 第二枪频率 / 中位尺度</strong></td><td class='mono'>72.7% / 84.6%</td><td class='mono'>100.0% / 58.6%</td></tr><tr><td><strong>River 第三枪频率 / 中位尺度</strong></td><td class='mono'>33.3% / 57.8%</td><td class='mono'>0.0% / 43.1%</td></tr><tr><td><strong>过牌加注率 / Donk 下注率</strong></td><td class='mono'>19.0% / 4.8%</td><td class='mono'>0.0% / 0.0%</td></tr><tr><td><strong>≥2 条街过牌控池率</strong></td><td class='mono'>23.8%</td><td class='mono'>20.0%</td></tr></tbody>
+          </table>
+        </div>
+        
+      </div>
+    </section>
+
+    
+
+    <footer class="footer">统计更新时间：2027-01-02 02:42:20 UTC+8 · 数据源：PokerBankrollTracker 2026 公开牌局（≤1200BB）</footer>
+  </div>
+</body>
+</html>

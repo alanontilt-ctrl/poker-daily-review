@@ -7,7 +7,6 @@
       "count_200_400_plus": 8,
       "count_100bb_50_100": 2,
       "count_100bb_100_200": 6,
-      "count_small_pots": 7,
       "oversized_skipped": 2,
       "private_skipped": 161
     },
@@ -18,11 +17,10 @@
       "count_200_400_plus": 7,
       "count_100bb_50_100": 8,
       "count_100bb_100_200": 5,
-      "count_small_pots": 15,
       "oversized_skipped": 7,
       "private_skipped": 268
     }
   ],
-  "updated_at": "2027-01-02 02:24:23 UTC+8",
+  "updated_at": "2027-01-02 02:42:20 UTC+8",
   "max_pot_bb": 1200.0
 }
