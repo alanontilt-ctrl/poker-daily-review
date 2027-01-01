@@ -27,6 +27,8 @@ import ssl
 import sys
 import threading
 import time
+import urllib.parse
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +47,7 @@ POOL_DIR = DATA_DIR / "pool_2026"
 PROGRESS_FILE = POOL_DIR / "progress.json"
 
 HOST = "pokerbankrolltracker.net"
+_ACTIVE_HOST = HOST
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -57,11 +60,41 @@ _GLOBAL_BACKOFF_UNTIL = 0.0
 _CONSECUTIVE_RATE_LIMITS = 0
 
 
+def detect_canonical_host(sample_hid: int = 814872) -> str:
+    """Resolve any apex->www redirect once using urllib so keep-alive connections hit canonical host directly."""
+    global _ACTIVE_HOST
+    url = f"https://{HOST}/replayer/{sample_hid}"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            final_url = resp.geturl()
+            body = resp.read().decode("utf-8", "ignore")
+            parsed = urllib.parse.urlparse(final_url)
+            if parsed.netloc:
+                _ACTIVE_HOST = parsed.netloc
+            st, _hid, _p, ts = extract_rpstart(body)
+            dt_str = (
+                dt.datetime.fromtimestamp(ts / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
+                if ts
+                else "none"
+            )
+            print(f"[INIT] canonical_host={_ACTIVE_HOST} | sample hid={sample_hid} -> status={st} ts={dt_str} UTC+8")
+    except Exception as e:
+        print(f"[INIT] canonical host probe warning: {e}, keeping {_ACTIVE_HOST}")
+    return _ACTIVE_HOST
+
+
 def _get_conn() -> http.client.HTTPSConnection:
     conn = getattr(_THREAD_LOCAL, "conn", None)
-    if conn is None:
-        conn = http.client.HTTPSConnection(HOST, timeout=18, context=_SSL_CTX)
+    if conn is None or getattr(_THREAD_LOCAL, "conn_host", None) != _ACTIVE_HOST:
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:
+                pass
+        conn = http.client.HTTPSConnection(_ACTIVE_HOST, timeout=18, context=_SSL_CTX)
         _THREAD_LOCAL.conn = conn
+        _THREAD_LOCAL.conn_host = _ACTIVE_HOST
     return conn
 
 
@@ -93,6 +126,7 @@ def _note_success() -> None:
 
 def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[str, dict[str, Any] | None, int | None]:
     """Fetch a single replayer page reusing TLS keep-alive socket with adaptive backoff."""
+    global _ACTIVE_HOST
     path = f"/replayer/{hid}"
     headers = {
         "User-Agent": USER_AGENT,
@@ -122,11 +156,12 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
                 return (status, payload, ts_ms)
             if code in {301, 302, 303, 307, 308}:
                 loc = resp.getheader("Location") or ""
-                if loc.startswith("https://" + HOST):
-                    path = loc[len("https://" + HOST) :]
-                    continue
-                if loc.startswith("/"):
-                    path = loc
+                parsed = urllib.parse.urlparse(loc)
+                if parsed.netloc and parsed.netloc != _ACTIVE_HOST:
+                    _ACTIVE_HOST = parsed.netloc
+                    _reset_conn()
+                if parsed.path:
+                    path = parsed.path + (f"?{parsed.query}" if parsed.query else "")
                     continue
                 return ("not_found", None, None)
             if code == 404:
@@ -421,6 +456,7 @@ def main() -> None:
     args = parser.parse_args()
 
     POOL_DIR.mkdir(parents=True, exist_ok=True)
+    detect_canonical_host()
     prog = load_progress()
 
     if args.reset_bounds or not prog.get("bounds"):
