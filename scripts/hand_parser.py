@@ -473,40 +473,9 @@ def build_readable_summary(hand: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-SIX_MAX_POSITIONS = {"LJ", "HJ", "CO", "BU", "BTN", "SB", "BB"}
-EARLY_POSITIONS = {"UTG", "UTG1", "UTG2", "UTG+1", "UTG+2", "MP", "MP1", "MP2", "EP", "EP1", "EP2"}
-
-
-def can_export_six_max_equiv(hand: dict[str, Any]) -> bool:
-    """Return True if a >6-max Cash hand had zero money/action from EP seats before LJ/HJ,
-    so dropping folded EP seats yields a mathematically equivalent 6-max hand (supported on
-    GTO Wizard Free plan).
-    """
-    if int(hand.get("seats") or 9) <= 6:
-        return False
-    if "TOURNAMENT" in str(hand.get("game_kind") or "").upper():
-        return False
-    players = hand.get("players") or []
-    if len(players) <= 6:
-        return True
-    ep_seats = {p["seat"] for p in players if str(p.get("pos") or "").upper() in EARLY_POSITIONS}
-    if not ep_seats or (len(players) - len(ep_seats)) > 6:
-        return False
-    for st in hand.get("streets") or []:
-        for ev in st.get("events") or []:
-            if ev.get("seat") in ep_seats and ev.get("code") != "f":
-                return False
-    # Also ensure focal player isn't one of the dropped EP seats
-    for p in players:
-        if p["seat"] in ep_seats and (p.get("is_hero") or p.get("cards")):
-            return False
-    return True
-
-
 def to_pokerstars_hh(
     hand: dict[str, Any],
     _payload: dict[str, Any] | None = None,
-    six_max_equiv: bool = False,
 ) -> str:
     """Convert a parsed hand dict into strict, ASCII-clean PokerStars Hand History text
     verified against GTO Wizard v4 Hand Analyzer (parser_error_hands == 0).
@@ -519,31 +488,15 @@ def to_pokerstars_hh(
     ts_ps = dt_utc.strftime("%Y/%m/%d %H:%M:%S")
     game_hdr = "Omaha Pot Limit" if "PLO" in str(hand.get("game_name") or "").upper() else "Hold'em No Limit"
 
-    all_players = list(hand.get("players") or [])
-    if not all_players:
+    players = list(hand.get("players") or [])
+    if not players:
         return ""
 
-    dropped_seats: set[int] = set()
-    if six_max_equiv and can_export_six_max_equiv(hand):
-        dropped_seats = {
-            p["seat"] for p in all_players if str(p.get("pos") or "").upper() in EARLY_POSITIONS
-        }
-        players = [p for p in all_players if p["seat"] not in dropped_seats]
-        table_max = 6
-    else:
-        players = all_players
-        table_max = max(safe_int(hand.get("seats"), 9), len(players))
-        if table_max <= 6:
-            table_max = 6
-        else:
-            table_max = 9
+    table_max = max(safe_int(hand.get("seats"), 9), len(players))
+    table_max = 6 if table_max <= 6 else 9
 
     players_sorted = sorted(players, key=lambda x: safe_int(x.get("seat"), 0))
-    # Remap seats cleanly 1..N when exporting 6-max equiv so seat numbers never exceed 6
-    if six_max_equiv and table_max == 6:
-        seat_remap = {p["seat"]: i + 1 for i, p in enumerate(players_sorted)}
-    else:
-        seat_remap = {p["seat"]: safe_int(p.get("seat"), i + 1) for i, p in enumerate(players_sorted)}
+    seat_remap = {p["seat"]: safe_int(p.get("seat"), i + 1) for i, p in enumerate(players_sorted)}
 
     seat_map = {p["seat"]: p for p in players_sorted}
 
