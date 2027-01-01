@@ -120,6 +120,15 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
                 html_text = body.decode("utf-8", "ignore")
                 status, _hid, payload, ts_ms = extract_rpstart(html_text)
                 return (status, payload, ts_ms)
+            if code in {301, 302, 303, 307, 308}:
+                loc = resp.getheader("Location") or ""
+                if loc.startswith("https://" + HOST):
+                    path = loc[len("https://" + HOST) :]
+                    continue
+                if loc.startswith("/"):
+                    path = loc
+                    continue
+                return ("not_found", None, None)
             if code == 404:
                 _note_success()
                 return ("not_found", None, None)
@@ -128,6 +137,7 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
                 _note_rate_limit(code)
                 time.sleep(min(25.0, (1.8**attempt) + random.uniform(0.3, 1.0)))
                 continue
+            print(f"[HTTP {code}] hid={hid}")
             return ("not_found", None, None)
         except Exception:
             _reset_conn()
@@ -136,31 +146,41 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
     return ("error", None, None)
 
 
-def probe_public_ts(hid: int, max_offset: int = 35) -> tuple[int, int] | None:
-    """Find a nearby public hand's (actual_hid, ts_ms) near `hid`."""
+def probe_public_ts(hid: int, max_offset: int = 20) -> tuple[str, int, int] | None:
+    """Find a nearby public hand's ('ok', actual_hid, ts_ms) near `hid`, or ('past_end', hid, 0) on 404 streak."""
+    nf_streak = 0
     for off in range(0, max_offset + 1):
         candidates = [hid] if off == 0 else [hid + off, hid - off]
         for c in candidates:
             if c <= 1:
                 continue
-            st, _p, ts = fetch_hand_fast(c, delay_s=0.05)
+            st, _p, ts = fetch_hand_fast(c, delay_s=0.01)
             if st == "public" and ts is not None:
-                return (c, ts)
+                return ("ok", c, ts)
+            if st == "not_found":
+                nf_streak += 1
+                if nf_streak >= 6:
+                    return ("past_end", c, 0)
+            else:
+                nf_streak = 0
     return None
 
 
 def find_first_hid_at_or_after(target_ms: int, lo: int, hi: int) -> int:
     """Binary search for the approximate first Hand-ID with timestamp >= target_ms (guaranteed O(log N))."""
     left, right = max(1, lo), max(lo + 1, hi)
-    for _ in range(25):
-        if right - left <= 50:
+    for _ in range(22):
+        if right - left <= 60:
             break
         mid = (left + right) // 2
-        res = probe_public_ts(mid, max_offset=20)
+        res = probe_public_ts(mid, max_offset=18)
         if res is None:
             left = mid + 1
             continue
-        actual_hid, ts_ms = res
+        kind, actual_hid, ts_ms = res
+        if kind == "past_end":
+            right = mid - 1
+            continue
         if ts_ms < target_ms:
             left = max(mid + 1, min(right, actual_hid + 1))
         else:
@@ -168,43 +188,54 @@ def find_first_hid_at_or_after(target_ms: int, lo: int, hi: int) -> int:
     return max(1, left - 25)
 
 
-def discover_2026_month_bounds(upper_hid: int = 816000) -> dict[str, dict[str, int]]:
+def discover_2026_month_bounds(upper_hid: int = 814872) -> dict[str, dict[str, int]]:
     """Binary-search exact Hand-ID boundaries for all 12 months of 2026 (UTC+8)."""
-    # First confirm an upper bound strictly >= 2027-01-01 00:00 UTC+8
     jan2027_ms = int(dt.datetime(2027, 1, 1, tzinfo=TZ_CST).timestamp() * 1000)
     jan2026_ms = int(dt.datetime(2026, 1, 1, tzinfo=TZ_CST).timestamp() * 1000)
 
-    # Expand upper_hid if needed
+    # Confirm upper bound on an existing hand >= 2027-01-01
     hi = upper_hid
-    for _ in range(10):
-        res = probe_public_ts(hi, max_offset=30)
-        if res and res[1] >= jan2027_ms:
-            hi = res[0]
-            break
-        hi += 5000
+    for _ in range(15):
+        res = probe_public_ts(hi, max_offset=20)
+        if res and res[0] == "ok":
+            actual_h, ts_ms = res[1], res[2]
+            dt_str = dt.datetime.fromtimestamp(ts_ms / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
+            print(f"[BOUNDS-HI] hid={actual_h} -> {dt_str} UTC+8")
+            if ts_ms >= jan2027_ms:
+                hi = actual_h
+                break
+            hi = actual_h + 300
+        else:
+            hi = max(1, hi - 500)
 
-    # Find a lower bound strictly < 2026-01-01 (step back cleanly)
-    lo = max(1, hi - 200000)
-    while lo > 1:
-        res = probe_public_ts(lo, max_offset=30)
-        if res and res[1] < jan2026_ms:
-            lo = res[0]
+    # Step backwards from hi to find a hand strictly < 2026-01-01
+    lo = max(1, hi - 150000)
+    for _ in range(12):
+        res = probe_public_ts(lo, max_offset=20)
+        if res and res[0] == "ok":
+            actual_h, ts_ms = res[1], res[2]
+            dt_str = dt.datetime.fromtimestamp(ts_ms / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
+            print(f"[BOUNDS-LO] hid={actual_h} -> {dt_str} UTC+8")
+            if ts_ms < jan2026_ms:
+                lo = actual_h
+                break
+        if lo <= 1:
             break
         lo = max(1, lo - 120000)
 
     print(f"[BOUNDS] 初始搜索区间 lo={lo}, hi={hi}")
+    end_2026_h = find_first_hid_at_or_after(jan2027_ms, lo, hi) + 40
+    print(f"[BOUNDS] 2026-12 终点约 hid={end_2026_h}")
+
     month_starts: list[tuple[str, int, int]] = []
     cur_lo = lo
     for m in range(1, 13):
         m_dt = dt.datetime(2026, m, 1, tzinfo=TZ_CST)
         m_ms = int(m_dt.timestamp() * 1000)
-        start_h = find_first_hid_at_or_after(m_ms, cur_lo, hi)
+        start_h = find_first_hid_at_or_after(m_ms, cur_lo, end_2026_h)
         month_starts.append((f"2026-{m:02d}", m_ms, start_h))
         cur_lo = max(cur_lo, start_h)
         print(f"[BOUNDS] 2026-{m:02d} 起点约 hid={start_h}")
-
-    end_2026_h = find_first_hid_at_or_after(jan2027_ms, cur_lo, hi) + 40
-    print(f"[BOUNDS] 2026-12 终点约 hid={end_2026_h}")
 
     bounds: dict[str, dict[str, int]] = {}
     for i, (m_str, m_ms, s_h) in enumerate(month_starts):
@@ -394,10 +425,10 @@ def main() -> None:
 
     if args.reset_bounds or not prog.get("bounds"):
         state_file = DATA_DIR / "state.json"
-        upper = 816000
+        upper = 814872
         if state_file.exists():
             try:
-                upper = max(upper, int(json.loads(state_file.read_text(encoding="utf-8")).get("last_hid") or 816000) + 1000)
+                upper = int(json.loads(state_file.read_text(encoding="utf-8")).get("last_hid") or 814872)
             except Exception:
                 pass
         bounds = discover_2026_month_bounds(upper_hid=upper)
