@@ -70,6 +70,7 @@ SYSTEM_PROMPT = """你是一个严谨的德州扑克牌谱结构化整理助手�
 
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen")
+_STICKY_GEMINI_MODEL: str | None = None
 
 REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -112,7 +113,7 @@ def detect_provider() -> tuple[str | None, dict[str, str]]:
 
     if pref == "gemini" or (pref == "auto" and gemini_key):
         if gemini_key:
-            model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+            model = _STICKY_GEMINI_MODEL or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
             return ("gemini", {"api_key": gemini_key, "model": model})
     if pref == "openai" or (pref == "auto" and openai_key):
         if openai_key:
@@ -303,6 +304,9 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
                 else:
                     raw = _call_openai_compat(user_prompt, active_cfg)
                 cfg["model"] = model_name
+                if provider == "gemini":
+                    global _STICKY_GEMINI_MODEL
+                    _STICKY_GEMINI_MODEL = model_name
                 return _normalize_review(raw, hand, model_label)
             except urllib.error.HTTPError as e:
                 body = ""

@@ -258,6 +258,21 @@ def evaluate_hero_hand(
 
     h_parsed = [c for c in (_parse_card(x) for x in hero_cards) if c is not None]
     b_parsed = [c for c in (_parse_card(x) for x in board_cards) if c is not None]
+    if len(h_parsed) < 2:
+        raw_disp = " ".join(_pretty_card(c) for c in hero_cards)
+        return {
+            "category": f"底牌信息不完整（记录为 {raw_disp}，含未知占位符）",
+            "kicker_verified": "底牌不完整，无法校验踢脚",
+            "blockers_and_draws": [],
+            "beating_hand_categories": ["底牌信息不完整，无法确定完整牌力排序"],
+        }
+    if len(b_parsed) < 3:
+        return {
+            "category": "公共牌信息不完整",
+            "kicker_verified": "无",
+            "blockers_and_draws": [],
+            "beating_hand_categories": [],
+        }
     score = _best_nlh_hand(h_parsed + b_parsed)
     if score is None:
         return {
