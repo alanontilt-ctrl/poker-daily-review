@@ -143,10 +143,10 @@ a:hover { text-decoration: underline; }
 <body>
   <div class="wrap-narrow">
     <header class="hero">
-      <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100+BB 周报</h1>
-      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（纯牌谱归档，无每日 AI 复盘）；每周一自动调用 Claude Sonnet 5.6 汇总全周 100+BB 大底池深度周报。</p>
+      <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100–1200BB 周报</h1>
+      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（自动过滤 &gt;1200BB 异常底池，并提取小底池玩家池统计，无每日 AI 复盘）；每周一自动调用 Claude Sonnet 5.6 汇总大底池深度复盘与小底池玩家池规律。</p>
       <div class="hero-badges">
-        <span class="badge badge-blue">⚡ 每日自动抓取 &amp; 纯牌谱归档</span>
+        <span class="badge badge-blue">⚡ 每日自动抓取（≤1200BB）&amp; 小底池统计</span>
         <span class="badge badge-teal">📋 一键复制 / 下载 GTO Wizard HH</span>
         <span class="badge badge-purple">📚 熟人档案 4 · GTO 经验 8</span>
       </div>
@@ -154,10 +154,10 @@ a:hover { text-decoration: underline; }
 
     <div class="weekly-banner">
       <div>
-        <h2>📊 每周 100+BB 大底池深度周报（带编号索引与跳转）</h2>
-        <p>最新一期：2026-12-31 ~ 2027-01-01 · 共 29 手 100+BB 大底池（更新于 2027-01-02 02:05:38 UTC+8）</p>
+        <h2>📊 每周 100–1200BB 大底池 &amp; 小底池玩家池深度周报</h2>
+        <p>最新一期：2026-12-31 ~ 2027-01-01 · 共 29 手 100–1200BB 大底池（更新于 2027-01-02 02:05:38 UTC+8）</p>
       </div>
-      <a class="weekly-cta" href="weekly.html">打开本周 100+BB 周报 →</a>
+      <a class="weekly-cta" href="weekly.html">打开本周深度周报 →</a>
     </div>
 
     <main>
@@ -168,11 +168,11 @@ a:hover { text-decoration: underline; }
                   <span>2027-01-01</span>
                   <span class="badge">UTC+8</span>
                 </div>
-                <div class="day-meta">跳过私密牌局：161 局</div>
+                <div class="day-meta">跳过私密：161 局 · 过滤 &gt;1200BB：2 局 · 小底池倾向样本：7 局</div>
               </div>
               <div class="tier-links">
                 <a class="tier-pill tier-100" href="poker_100_200_2027-01-01.html">
-                  100/200 级别 (14 局) <span class="tier-big-tag">100+BB: 8</span>
+                  100/200 级别 (12 局) <span class="tier-big-tag">100+BB: 6</span>
                 </a>
                 <a class="tier-pill tier-50" href="poker_50_100_2027-01-01.html">
                   50/100 级别 (3 局) <span class="tier-big-tag blue">100+BB: 2</span>
@@ -190,23 +190,23 @@ a:hover { text-decoration: underline; }
                   <span>2026-12-31</span>
                   <span class="badge">UTC+8</span>
                 </div>
-                <div class="day-meta">跳过私密牌局：268 局</div>
+                <div class="day-meta">跳过私密：268 局 · 过滤 &gt;1200BB：7 局 · 小底池倾向样本：15 局</div>
               </div>
               <div class="tier-links">
                 <a class="tier-pill tier-100" href="poker_100_200_2026-12-31.html">
-                  100/200 级别 (11 局) <span class="tier-big-tag">100+BB: 11</span>
+                  100/200 级别 (5 局) <span class="tier-big-tag">100+BB: 5</span>
                 </a>
                 <a class="tier-pill tier-50" href="poker_50_100_2026-12-31.html">
                   50/100 级别 (23 局) <span class="tier-big-tag blue">100+BB: 8</span>
                 </a>
                 <a class="tier-pill tier-200" href="poker_200_400_plus_2026-12-31.html">
-                  200/400+ 级别 (8 局)
+                  200/400+ 级别 (7 局)
                 </a>
               </div>
             </div>
             
     </main>
-    <footer class="footer">最近更新：2027-01-02 02:12:54 UTC+8</footer>
+    <footer class="footer">最近更新：2027-01-02 02:20:27 UTC+8</footer>
   </div>
 </body>
 </html>

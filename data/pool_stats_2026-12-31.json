@@ -1,0 +1,1298 @@
+{
+  "date": "2026-12-31",
+  "small_pot_max_bb": 100.0,
+  "generated_at": "2027-01-02 02:20:27 UTC+8",
+  "metrics": {
+    "sample_count": 15,
+    "by_stakes": {
+      "50/100": 15
+    },
+    "avg_pot_bb": 48.6,
+    "median_pot_bb": 43.5,
+    "preflop": {
+      "limp_hands": 3,
+      "limp_rate_pct": 20.0,
+      "straddle_hands": 0,
+      "cold_call_hands": 7,
+      "cold_call_rate_pct": 46.7,
+      "open_size_samples": 14,
+      "median_open_bb": 3.0,
+      "mean_open_bb": 3.14,
+      "open_size_buckets": {
+        "2.5-3.5bb": 12,
+        "3.5-5bb": 2
+      },
+      "pot_type_counts": {
+        "5BP (5-Bet底池)": 1,
+        "3BP (3-Bet底池)": 3,
+        "SRP (单次加注底池)": 6,
+        "4BP (4-Bet底池)": 2,
+        "ISO Pot (隔离加注底池)": 2,
+        "Limped Pot (平跟底池)": 1
+      }
+    },
+    "postflop": {
+      "saw_flop_hands": 13,
+      "hu_flop_hands": 9,
+      "multiway_flop_hands": 4,
+      "multiway_rate_pct": 30.8,
+      "avg_flop_players": 2.31,
+      "cbet_opportunities": 12,
+      "cbet_done": 7,
+      "cbet_rate_pct": 58.3,
+      "cbet_median_pct_pot": 28.6,
+      "cbet_size_buckets": {
+        "small_<40%": 4,
+        "medium_40_75%": 3
+      },
+      "vs_cbet_decisions": 8,
+      "fold_to_cbet_pct": 0.0,
+      "call_cbet_pct": 87.5,
+      "raise_cbet_pct": 12.5,
+      "turn_double_barrel_opp": 7,
+      "turn_double_barrel_done": 5,
+      "turn_double_barrel_pct": 71.4,
+      "river_triple_barrel_opp": 0,
+      "river_triple_barrel_done": 0,
+      "river_triple_barrel_pct": null,
+      "donk_bet_hands": 0,
+      "donk_bet_rate_pct": 0.0,
+      "check_raise_hands": 1,
+      "check_raise_rate_pct": 7.7,
+      "check_raise_by_street": {
+        "Flop": 1
+      },
+      "checked_down_2plus_streets": 5,
+      "checked_down_rate_pct": 38.5,
+      "bet_sizing_by_street": {
+        "Flop": {
+          "count": 7,
+          "median_pct_pot": 28.6,
+          "mean_pct_pot": 38.8,
+          "buckets": {
+            "small_<40%": 4,
+            "medium_40_75%": 3
+          }
+        },
+        "Turn": {
+          "count": 9,
+          "median_pct_pot": 95.7,
+          "mean_pct_pot": 98.0,
+          "buckets": {
+            "large_75_105%": 5,
+            "overbet_>105%": 2,
+            "medium_40_75%": 2
+          }
+        },
+        "River": {
+          "count": 2,
+          "median_pct_pot": 145.4,
+          "mean_pct_pot": 145.4,
+          "buckets": {
+            "overbet_>105%": 1,
+            "large_75_105%": 1
+          }
+        }
+      },
+      "response_by_street": {
+        "Flop": {
+          "decisions": 10,
+          "fold_pct": 0.0,
+          "call_pct": 80.0,
+          "raise_pct": 20.0
+        },
+        "Turn": {
+          "decisions": 14,
+          "fold_pct": 71.4,
+          "call_pct": 21.4,
+          "raise_pct": 7.1
+        },
+        "River": {
+          "decisions": 2,
+          "fold_pct": 50.0,
+          "call_pct": 50.0,
+          "raise_pct": 0.0
+        }
+      }
+    },
+    "endings": {
+      "单方亮牌": 5,
+      "Turn弃牌结束": 6,
+      "River弃牌结束": 2,
+      "Preflop弃牌结束": 2
+    },
+    "archetypes": {
+      "常客(Reg)": 6,
+      "娱乐/松鱼": 1
+    }
+  },
+  "samples": [
+    {
+      "hid": 814091,
+      "date": "2026-12-31",
+      "time": "00:12",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 9750,
+      "pot_bb": 97.5,
+      "eff_stack_bb": null,
+      "pot_type": "5BP (5-Bet底池) · 单挑(HU)",
+      "pot_type_base": "5BP (5-Bet底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 4,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": true,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "checked_streets": [
+        "Flop",
+        "Turn",
+        "River"
+      ],
+      "end_street": "River",
+      "ended_by_fold": false,
+      "showdown_short": "单方亮牌",
+      "hero_label": "BB (Kidd)",
+      "hero_cards": [
+        "A♣",
+        "A♠"
+      ],
+      "board": [
+        "6♠",
+        "6♥",
+        "5♠",
+        "Q♥",
+        "2♣"
+      ],
+      "board_summary": "Q高面 · 公对面（对 6） · 双花听牌面（黑桃♠/红桃♥ 听花，尚无成花） · 存在两张成顺可能（如 43）",
+      "hero_hand_cat": "口袋对 A 搭配公共牌公对（两对）",
+      "archetype_hits": [
+        "常客(Reg)"
+      ],
+      "line_tags": [
+        "翻前冷跟",
+        "Flop放弃C-bet",
+        "多街过牌控池",
+        "单方亮牌"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814091",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814091"
+    },
+    {
+      "hid": 814522,
+      "date": "2026-12-31",
+      "time": "16:57",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 8750,
+      "pot_bb": 87.5,
+      "eff_stack_bb": null,
+      "pot_type": "3BP (3-Bet底池) · 单挑(HU)",
+      "pot_type_base": "3BP (3-Bet底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 2,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": false,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 25.4,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 1,
+        "raise": 0
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": true,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [
+          25.4
+        ],
+        "Turn": [
+          84.2
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "call"
+        ],
+        "Turn": [
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Turn",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "HJ (うさち)",
+      "hero_cards": [
+        "A♦",
+        "Q♣"
+      ],
+      "board": [
+        "A♥",
+        "Q♠",
+        "J♥",
+        "9♦"
+      ],
+      "board_summary": "A高面 · 无公对 · 双花听牌面（红桃♥ 听花，尚无成花） · 存在两张成顺可能（如 KT, T8）",
+      "hero_hand_cat": "顶两对（A 与 Q 顶两对）",
+      "archetype_hits": [],
+      "line_tags": [
+        "Flop C-bet 25%",
+        "Turn弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814522",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814522"
+    },
+    {
+      "hid": 814458,
+      "date": "2026-12-31",
+      "time": "13:10",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 8050,
+      "pot_bb": 80.5,
+      "eff_stack_bb": 120.0,
+      "pot_type": "SRP (单次加注底池) · 单挑(HU)",
+      "pot_type_base": "SRP (单次加注底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 61.5,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 1
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [
+        "Flop"
+      ],
+      "bet_sizes_by_street": {
+        "Flop": [
+          61.5
+        ],
+        "Turn": [],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "raise",
+          "raise",
+          "call"
+        ],
+        "Turn": [],
+        "River": []
+      },
+      "checked_streets": [
+        "Turn",
+        "River"
+      ],
+      "end_street": "River",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "BU (Hero,)",
+      "hero_cards": [
+        "J♥",
+        "7♣"
+      ],
+      "board": [
+        "T♣",
+        "T♦",
+        "6♣",
+        "2♠",
+        "5♥"
+      ],
+      "board_summary": "T高面 · 公对面（对 T） · 双花听牌面（梅花♣ 听花，尚无成花） · 存在两张成顺可能（如 43）",
+      "hero_hand_cat": "公共牌公对 T（手牌未成对，高牌 J 踢脚）",
+      "archetype_hits": [],
+      "line_tags": [
+        "Flop C-bet 62%",
+        "Flop过牌加注",
+        "多街过牌控池",
+        "River弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814458",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814458"
+    },
+    {
+      "hid": 814157,
+      "date": "2026-12-31",
+      "time": "02:03",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 6650,
+      "pot_bb": 66.5,
+      "eff_stack_bb": null,
+      "pot_type": "3BP (3-Bet底池) · 单挑(HU)",
+      "pot_type_base": "3BP (3-Bet底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 2,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": false,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 25.5,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 1,
+        "raise": 0
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": true,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [
+          25.5
+        ],
+        "Turn": [
+          87.3
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "call"
+        ],
+        "Turn": [
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Turn",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "LJ (Kidd)",
+      "hero_cards": [
+        "A♣",
+        "A♦"
+      ],
+      "board": [
+        "A♥",
+        "K♣",
+        "5♠",
+        "4♠"
+      ],
+      "board_summary": "A高面 · 无公对 · 双花听牌面（黑桃♠ 听花，尚无成花） · 存在两张成顺可能（如 32）",
+      "hero_hand_cat": "暗三（Set A）",
+      "archetype_hits": [],
+      "line_tags": [
+        "Flop C-bet 26%",
+        "Turn弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814157",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814157"
+    },
+    {
+      "hid": 814106,
+      "date": "2026-12-31",
+      "time": "00:40",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 6250,
+      "pot_bb": 62.5,
+      "eff_stack_bb": null,
+      "pot_type": "4BP (4-Bet底池)",
+      "pot_type_base": "4BP (4-Bet底池)",
+      "flop_players": 0,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 3,
+      "flop_seen": false,
+      "turn_seen": false,
+      "river_seen": false,
+      "cbet_opp": false,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Preflop",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "CO (Kidd)",
+      "hero_cards": [
+        "A♠",
+        "T♦"
+      ],
+      "board": [],
+      "board_summary": "翻前结束（未发出公共牌）",
+      "hero_hand_cat": "翻前 AT（杂色）",
+      "archetype_hits": [
+        "常客(Reg)"
+      ],
+      "line_tags": [
+        "Preflop弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814106",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814106"
+    },
+    {
+      "hid": 814121,
+      "date": "2026-12-31",
+      "time": "01:05",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 4900,
+      "pot_bb": 49.0,
+      "eff_stack_bb": null,
+      "pot_type": "ISO Pot (隔离加注底池) · 3人多人底池",
+      "pot_type_base": "ISO Pot (隔离加注底池)",
+      "flop_players": 3,
+      "open_size_bb": 4.0,
+      "has_limp": true,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": true,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [
+          138.5
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [
+          "fold",
+          "call"
+        ],
+        "River": []
+      },
+      "checked_streets": [
+        "Flop",
+        "River"
+      ],
+      "end_street": "River",
+      "ended_by_fold": false,
+      "showdown_short": "单方亮牌",
+      "hero_label": "SB",
+      "hero_cards": [
+        "A♦",
+        "8♠"
+      ],
+      "board": [
+        "A♣",
+        "K♥",
+        "7♥",
+        "T♠",
+        "6♦"
+      ],
+      "board_summary": "A高面 · 无公对 · 双花听牌面（红桃♥ 听花，尚无成花） · 存在两张成顺可能（如 QJ, 98）",
+      "hero_hand_cat": "顶对（顶对 A，踢脚 8，非顶踢脚）",
+      "archetype_hits": [],
+      "line_tags": [
+        "翻前Limp",
+        "翻前冷跟",
+        "3人多人池",
+        "Flop放弃C-bet",
+        "多街过牌控池",
+        "单方亮牌"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814121",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814121"
+    },
+    {
+      "hid": 814173,
+      "date": "2026-12-31",
+      "time": "02:29",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 4850,
+      "pot_bb": 48.5,
+      "eff_stack_bb": null,
+      "pot_type": "4BP (4-Bet底池) · 单挑(HU)",
+      "pot_type_base": "4BP (4-Bet底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 3,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": true,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "checked_streets": [
+        "Flop",
+        "Turn",
+        "River"
+      ],
+      "end_street": "River",
+      "ended_by_fold": false,
+      "showdown_short": "单方亮牌",
+      "hero_label": "LJ (Kidd)",
+      "hero_cards": [
+        "K♥",
+        "K♣"
+      ],
+      "board": [
+        "7♥",
+        "9♥",
+        "5♠",
+        "K♠",
+        "8♥"
+      ],
+      "board_summary": "K高面 · 无公对 · 三张同花面（红桃♥ 已有3张，存在成花可能） · 四连张成顺面（单张 6 即可成顺）",
+      "hero_hand_cat": "暗三（Set K）",
+      "archetype_hits": [],
+      "line_tags": [
+        "Flop放弃C-bet",
+        "多街过牌控池",
+        "单方亮牌"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814173",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814173"
+    },
+    {
+      "hid": 814493,
+      "date": "2026-12-31",
+      "time": "15:04",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 4350,
+      "pot_bb": 43.5,
+      "eff_stack_bb": null,
+      "pot_type": "ISO Pot (隔离加注底池) · 3人多人底池",
+      "pot_type_base": "ISO Pot (隔离加注底池)",
+      "flop_players": 3,
+      "open_size_bb": 4.0,
+      "has_limp": true,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": false,
+      "cbet_opp": true,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [
+          48.0
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [
+          "fold",
+          "raise",
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [
+        "Flop"
+      ],
+      "end_street": "Turn",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "BB (我)",
+      "hero_cards": [
+        "A♠",
+        "3♠"
+      ],
+      "board": [
+        "K♠",
+        "9♠",
+        "3♥",
+        "T♥"
+      ],
+      "board_summary": "K高面 · 无公对 · 双花听牌面（黑桃♠/红桃♥ 听花，尚无成花） · 存在两张成顺可能（如 QJ）",
+      "hero_hand_cat": "底对（底对 3，踢脚 A）",
+      "archetype_hits": [
+        "娱乐/松鱼",
+        "常客(Reg)"
+      ],
+      "line_tags": [
+        "翻前Limp",
+        "翻前冷跟",
+        "3人多人池",
+        "Flop放弃C-bet",
+        "Turn弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814493",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814493"
+    },
+    {
+      "hid": 814535,
+      "date": "2026-12-31",
+      "time": "17:56",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 3750,
+      "pot_bb": 37.5,
+      "eff_stack_bb": null,
+      "pot_type": "SRP (单次加注底池) · 单挑(HU)",
+      "pot_type_base": "SRP (单次加注底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": false,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 61.5,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 1,
+        "raise": 0
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": true,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [
+          61.5
+        ],
+        "Turn": [
+          158.6
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "call"
+        ],
+        "Turn": [
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Turn",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "BB (うさち)",
+      "hero_cards": [
+        "A♣",
+        "9♦"
+      ],
+      "board": [
+        "5♠",
+        "9♣",
+        "5♣",
+        "3♦"
+      ],
+      "board_summary": "9高面 · 公对面（对 5） · 双花听牌面（梅花♣ 听花，尚无成花） · 无现成顺子可能",
+      "hero_hand_cat": "单张配对搭配公共牌公对（9 与 5 两对）",
+      "archetype_hits": [],
+      "line_tags": [
+        "Flop C-bet 62%",
+        "Turn弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814535",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814535"
+    },
+    {
+      "hid": 814108,
+      "date": "2026-12-31",
+      "time": "00:44",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 3650,
+      "pot_bb": 36.5,
+      "eff_stack_bb": null,
+      "pot_type": "SRP (单次加注底池) · 3人多人底池",
+      "pot_type_base": "SRP (单次加注底池)",
+      "flop_players": 3,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": false,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 42.1,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 2,
+        "raise": 0
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": true,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [
+          42.1
+        ],
+        "Turn": [
+          69.8
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "call",
+          "call"
+        ],
+        "Turn": [
+          "fold",
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Turn",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "UTG (Kidd)",
+      "hero_cards": [
+        "A♦",
+        "Q♥"
+      ],
+      "board": [
+        "5♦",
+        "8♦",
+        "A♠",
+        "8♣"
+      ],
+      "board_summary": "A高面 · 公对面（对 8） · 双花听牌面（方块♦ 听花，尚无成花） · 无现成顺子可能",
+      "hero_hand_cat": "单张配对搭配公共牌公对（A 与 8 两对）",
+      "archetype_hits": [
+        "常客(Reg)"
+      ],
+      "line_tags": [
+        "翻前冷跟",
+        "3人多人池",
+        "Flop C-bet 42%",
+        "Turn弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814108",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814108"
+    },
+    {
+      "hid": 814133,
+      "date": "2026-12-31",
+      "time": "01:15",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 3000,
+      "pot_bb": 30.0,
+      "eff_stack_bb": null,
+      "pot_type": "Limped Pot (平跟底池) · 单挑(HU)",
+      "pot_type_base": "Limped Pot (平跟底池)",
+      "flop_players": 2,
+      "open_size_bb": null,
+      "has_limp": true,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 0,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": false,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [
+          100.0
+        ],
+        "River": [
+          200.0
+        ]
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [
+          "call"
+        ],
+        "River": [
+          "call"
+        ]
+      },
+      "checked_streets": [
+        "Flop"
+      ],
+      "end_street": "River",
+      "ended_by_fold": false,
+      "showdown_short": "单方亮牌",
+      "hero_label": "BB (Kidd)",
+      "hero_cards": [
+        "Q♣",
+        "6♠"
+      ],
+      "board": [
+        "A♣",
+        "6♦",
+        "T♠",
+        "K♦",
+        "6♥"
+      ],
+      "board_summary": "A高面 · 公对面（对 6） · 双花听牌面（方块♦ 听花，尚无成花） · 存在两张成顺可能（如 QJ）",
+      "hero_hand_cat": "明三条 6（踢脚 Q，非顶踢脚）",
+      "archetype_hits": [],
+      "line_tags": [
+        "翻前Limp",
+        "单方亮牌"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814133",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814133"
+    },
+    {
+      "hid": 814107,
+      "date": "2026-12-31",
+      "time": "00:43",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 3000,
+      "pot_bb": 30.0,
+      "eff_stack_bb": null,
+      "pot_type": "SRP (单次加注底池) · 3人多人底池",
+      "pot_type_base": "SRP (单次加注底池)",
+      "flop_players": 3,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": true,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [
+          100.0
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [
+          "call",
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [
+        "Flop",
+        "River"
+      ],
+      "end_street": "River",
+      "ended_by_fold": false,
+      "showdown_short": "单方亮牌",
+      "hero_label": "HJ (Kidd)",
+      "hero_cards": [
+        "2♣",
+        "2♦"
+      ],
+      "board": [
+        "3♣",
+        "T♥",
+        "6♣",
+        "9♠",
+        "8♦"
+      ],
+      "board_summary": "T高面 · 无公对 · 双花听牌面（梅花♣ 听花，尚无成花） · 四连张成顺面（单张 7 即可成顺）",
+      "hero_hand_cat": "中低口袋对（22）",
+      "archetype_hits": [
+        "常客(Reg)"
+      ],
+      "line_tags": [
+        "翻前冷跟",
+        "3人多人池",
+        "Flop放弃C-bet",
+        "多街过牌控池",
+        "单方亮牌"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814107",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814107"
+    },
+    {
+      "hid": 814100,
+      "date": "2026-12-31",
+      "time": "00:28",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 2250,
+      "pot_bb": 22.5,
+      "eff_stack_bb": null,
+      "pot_type": "SRP (单次加注底池) · 单挑(HU)",
+      "pot_type_base": "SRP (单次加注底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": false,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 26.7,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 1,
+        "raise": 0
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": true,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [
+          26.7
+        ],
+        "Turn": [
+          95.7
+        ],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "call"
+        ],
+        "Turn": [
+          "fold"
+        ],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Turn",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "UTG (Kidd)",
+      "hero_cards": [
+        "A♥",
+        "3♥"
+      ],
+      "board": [
+        "5♠",
+        "7♥",
+        "K♦",
+        "T♠"
+      ],
+      "board_summary": "K高面 · 无公对 · 双花听牌面（黑桃♠ 听花，尚无成花） · 无现成顺子可能",
+      "hero_hand_cat": "高牌（A 高）",
+      "archetype_hits": [
+        "常客(Reg)"
+      ],
+      "line_tags": [
+        "翻前冷跟",
+        "Flop C-bet 27%",
+        "Turn弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814100",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814100"
+    },
+    {
+      "hid": 814318,
+      "date": "2026-12-31",
+      "time": "14:35",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 2100,
+      "pot_bb": 21.0,
+      "eff_stack_bb": null,
+      "pot_type": "SRP (单次加注底池) · 单挑(HU)",
+      "pot_type_base": "SRP (单次加注底池)",
+      "flop_players": 2,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": true,
+      "num_pre_raises": 1,
+      "flop_seen": true,
+      "turn_seen": true,
+      "river_seen": true,
+      "cbet_opp": true,
+      "cbet_done": true,
+      "cbet_size_pct": 28.6,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 1,
+        "raise": 0
+      },
+      "turn_barrel_opp": true,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [
+          28.6
+        ],
+        "Turn": [],
+        "River": [
+          90.9
+        ]
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [
+          "call"
+        ],
+        "Turn": [],
+        "River": [
+          "fold"
+        ]
+      },
+      "checked_streets": [
+        "Turn"
+      ],
+      "end_street": "River",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "SB",
+      "hero_cards": [
+        "Xx",
+        "Xx"
+      ],
+      "board": [
+        "A♥",
+        "5♠",
+        "3♠",
+        "9♦",
+        "5♦"
+      ],
+      "board_summary": "A高面 · 公对面（对 5） · 双花听牌面（黑桃♠/方块♦ 听花，尚无成花） · 存在两张成顺可能（如 42）",
+      "hero_hand_cat": "底牌信息不完整（记录为 Xx Xx，含未知占位符）",
+      "archetype_hits": [],
+      "line_tags": [
+        "翻前冷跟",
+        "Flop C-bet 29%",
+        "River弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814318",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814318"
+    },
+    {
+      "hid": 814134,
+      "date": "2026-12-31",
+      "time": "01:16",
+      "tier": "50_100",
+      "stakes": "50/100",
+      "pot": 1550,
+      "pot_bb": 15.5,
+      "eff_stack_bb": null,
+      "pot_type": "3BP (3-Bet底池)",
+      "pot_type_base": "3BP (3-Bet底池)",
+      "flop_players": 0,
+      "open_size_bb": 3.0,
+      "has_limp": false,
+      "has_straddle": false,
+      "has_cold_call": false,
+      "num_pre_raises": 2,
+      "flop_seen": false,
+      "turn_seen": false,
+      "river_seen": false,
+      "cbet_opp": false,
+      "cbet_done": false,
+      "cbet_size_pct": null,
+      "cbet_faced": {
+        "fold": 0,
+        "call": 0,
+        "raise": 0
+      },
+      "turn_barrel_opp": false,
+      "turn_barrel_done": false,
+      "river_barrel_opp": false,
+      "river_barrel_done": false,
+      "donk_bets": [],
+      "check_raises": [],
+      "bet_sizes_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "fold_vs_bet_by_street": {
+        "Flop": [],
+        "Turn": [],
+        "River": []
+      },
+      "checked_streets": [],
+      "end_street": "Preflop",
+      "ended_by_fold": true,
+      "showdown_short": "弃牌结束",
+      "hero_label": "BU (Kidd)",
+      "hero_cards": [
+        "A♣",
+        "Q♥"
+      ],
+      "board": [],
+      "board_summary": "翻前结束（未发出公共牌）",
+      "hero_hand_cat": "翻前 AQ（杂色）",
+      "archetype_hits": [],
+      "line_tags": [
+        "Preflop弃牌结束"
+      ],
+      "day_page_href": "poker_50_100_2026-12-31.html#hand-814134",
+      "replayer_url": "https://pokerbankrolltracker.net/replayer/814134"
+    }
+  ]
+}
