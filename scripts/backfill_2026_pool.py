@@ -182,7 +182,7 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
 
 
 def probe_public_ts(hid: int, max_offset: int = 20) -> tuple[str, int, int] | None:
-    """Find a nearby public hand's ('ok', actual_hid, ts_ms) near `hid`, or ('past_end', hid, 0) on 404 streak."""
+    """Find a nearby public hand's ('ok', actual_hid, ts_ms) near `hid`, or ('missing', hid, 0) on 404 streak."""
     nf_streak = 0
     for off in range(0, max_offset + 1):
         candidates = [hid] if off == 0 else [hid + off, hid - off]
@@ -194,28 +194,43 @@ def probe_public_ts(hid: int, max_offset: int = 20) -> tuple[str, int, int] | No
                 return ("ok", c, ts)
             if st == "not_found":
                 nf_streak += 1
-                if nf_streak >= 6:
-                    return ("past_end", c, 0)
+                if nf_streak >= 8:
+                    return ("missing", c, 0)
             else:
                 nf_streak = 0
     return None
 
 
+def find_earliest_valid_hid(lo_missing: int, hi_valid: int) -> tuple[int, int]:
+    """Binary search for the earliest surviving public hand between a missing hid and a valid hid."""
+    left, right = max(1, lo_missing), hi_valid
+    best_h, best_ts = hi_valid, 0
+    for _ in range(20):
+        if right - left <= 50:
+            break
+        mid = (left + right) // 2
+        res = probe_public_ts(mid, max_offset=20)
+        if res is None or res[0] != "ok":
+            left = mid + 1
+        else:
+            best_h, best_ts = res[1], res[2]
+            right = min(mid, res[1])
+    return (max(1, right - 25), best_ts)
+
+
 def find_first_hid_at_or_after(target_ms: int, lo: int, hi: int) -> int:
-    """Binary search for the approximate first Hand-ID with timestamp >= target_ms (guaranteed O(log N))."""
+    """Binary search for the approximate first Hand-ID with timestamp >= target_ms inside valid [lo, hi]."""
     left, right = max(1, lo), max(lo + 1, hi)
     for _ in range(22):
         if right - left <= 60:
             break
         mid = (left + right) // 2
-        res = probe_public_ts(mid, max_offset=18)
-        if res is None:
+        res = probe_public_ts(mid, max_offset=20)
+        if res is None or res[0] != "ok":
+            # Missing inside [lo, valid_hi] means older/expired -> search higher
             left = mid + 1
             continue
-        kind, actual_hid, ts_ms = res
-        if kind == "past_end":
-            right = mid - 1
-            continue
+        _, actual_hid, ts_ms = res
         if ts_ms < target_ms:
             left = max(mid + 1, min(right, actual_hid + 1))
         else:
@@ -223,62 +238,88 @@ def find_first_hid_at_or_after(target_ms: int, lo: int, hi: int) -> int:
     return max(1, left - 25)
 
 
-def discover_2026_month_bounds(upper_hid: int = 814872) -> dict[str, dict[str, int]]:
-    """Binary-search exact Hand-ID boundaries for all 12 months of 2026 (UTC+8)."""
+def discover_2026_month_bounds(upper_hid: int = 814872) -> tuple[dict[str, dict[str, int]], dict[str, Any]]:
+    """Probe backwards from `upper_hid` to find true 2026 coverage & exact monthly Hand-ID bounds."""
     jan2027_ms = int(dt.datetime(2027, 1, 1, tzinfo=TZ_CST).timestamp() * 1000)
     jan2026_ms = int(dt.datetime(2026, 1, 1, tzinfo=TZ_CST).timestamp() * 1000)
 
     # Confirm upper bound on an existing hand >= 2027-01-01
     hi = upper_hid
+    hi_ts = 0
     for _ in range(15):
         res = probe_public_ts(hi, max_offset=20)
         if res and res[0] == "ok":
-            actual_h, ts_ms = res[1], res[2]
-            dt_str = dt.datetime.fromtimestamp(ts_ms / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
-            print(f"[BOUNDS-HI] hid={actual_h} -> {dt_str} UTC+8")
-            if ts_ms >= jan2027_ms:
-                hi = actual_h
+            hi, hi_ts = res[1], res[2]
+            dt_str = dt.datetime.fromtimestamp(hi_ts / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
+            print(f"[BOUNDS-HI] hid={hi} -> {dt_str} UTC+8")
+            if hi_ts >= jan2027_ms:
                 break
-            hi = actual_h + 300
+            hi = hi + 300
         else:
             hi = max(1, hi - 500)
 
-    # Step backwards from hi to find a hand strictly < 2026-01-01
-    lo = max(1, hi - 150000)
-    for _ in range(12):
-        res = probe_public_ts(lo, max_offset=20)
+    # Step backwards along a clean ladder to map valid history and find either <2026-01-01 or earliest surviving hand
+    offsets = [2000, 5000, 10000, 20000, 35000, 50000, 75000, 100000, 130000, 160000, 200000, 260000, 350000, 500000]
+    last_valid_hid = hi
+    last_valid_ts = hi_ts
+    first_missing_hid: int | None = None
+    reached_pre_2026 = False
+
+    for off in offsets:
+        cand = hi - off
+        if cand <= 1:
+            first_missing_hid = 1
+            break
+        res = probe_public_ts(cand, max_offset=20)
         if res and res[0] == "ok":
             actual_h, ts_ms = res[1], res[2]
             dt_str = dt.datetime.fromtimestamp(ts_ms / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
-            print(f"[BOUNDS-LO] hid={actual_h} -> {dt_str} UTC+8")
+            print(f"[LADDER] hid={actual_h} (-{off:,}) -> {dt_str} UTC+8")
+            last_valid_hid, last_valid_ts = actual_h, ts_ms
             if ts_ms < jan2026_ms:
-                lo = actual_h
+                reached_pre_2026 = True
                 break
-        if lo <= 1:
+        else:
+            print(f"[LADDER] hid={cand} (-{off:,}) -> MISSING/404")
+            first_missing_hid = cand
             break
-        lo = max(1, lo - 120000)
 
-    print(f"[BOUNDS] 初始搜索区间 lo={lo}, hi={hi}")
-    end_2026_h = find_first_hid_at_or_after(jan2027_ms, lo, hi) + 40
+    if reached_pre_2026:
+        lo_valid = last_valid_hid
+        earliest_ts = last_valid_ts
+    elif first_missing_hid is not None:
+        lo_valid, earliest_ts = find_earliest_valid_hid(first_missing_hid, last_valid_hid)
+        e_str = dt.datetime.fromtimestamp(earliest_ts / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M") if earliest_ts else "unknown"
+        print(f"[EARLIEST] 站点最早可访问牌谱约 hid={lo_valid} ({e_str} UTC+8)")
+    else:
+        lo_valid = last_valid_hid
+        earliest_ts = last_valid_ts
+
+    print(f"[BOUNDS] 有效搜索区间 lo={lo_valid}, hi={hi}")
+    end_2026_h = find_first_hid_at_or_after(jan2027_ms, lo_valid, hi) + 40
     print(f"[BOUNDS] 2026-12 终点约 hid={end_2026_h}")
 
+    bounds: dict[str, dict[str, int]] = {}
+    cur_lo = lo_valid
     month_starts: list[tuple[str, int, int]] = []
-    cur_lo = lo
     for m in range(1, 13):
-        m_dt = dt.datetime(2026, m, 1, tzinfo=TZ_CST)
-        m_ms = int(m_dt.timestamp() * 1000)
-        start_h = find_first_hid_at_or_after(m_ms, cur_lo, end_2026_h)
-        month_starts.append((f"2026-{m:02d}", m_ms, start_h))
+        m_ms = int(dt.datetime(2026, m, 1, tzinfo=TZ_CST).timestamp() * 1000)
+        next_ms = int((dt.datetime(2026, m + 1, 1, tzinfo=TZ_CST) if m < 12 else dt.datetime(2027, 1, 1, tzinfo=TZ_CST)).timestamp() * 1000)
+        if earliest_ts and next_ms <= earliest_ts:
+            print(f"[BOUNDS] 2026-{m:02d} 早于站点最早可访问记录，跳过")
+            continue
+        if earliest_ts and m_ms <= earliest_ts < next_ms:
+            start_h = lo_valid
+        else:
+            start_h = find_first_hid_at_or_after(m_ms, cur_lo, end_2026_h)
+        month_starts.append((f"2026-{m:02d}", m_ms, next_ms, start_h))
         cur_lo = max(cur_lo, start_h)
         print(f"[BOUNDS] 2026-{m:02d} 起点约 hid={start_h}")
 
-    bounds: dict[str, dict[str, int]] = {}
-    for i, (m_str, m_ms, s_h) in enumerate(month_starts):
+    for i, (m_str, m_ms, next_ms, s_h) in enumerate(month_starts):
         if i + 1 < len(month_starts):
-            next_ms = month_starts[i + 1][1]
-            e_h = month_starts[i + 1][2] + 35
+            e_h = month_starts[i + 1][3] + 35
         else:
-            next_ms = jan2027_ms
             e_h = end_2026_h
         bounds[m_str] = {
             "start_hid": s_h,
@@ -286,7 +327,14 @@ def discover_2026_month_bounds(upper_hid: int = 814872) -> dict[str, dict[str, i
             "start_ms": m_ms,
             "end_ms": next_ms,
         }
-    return bounds
+
+    discovery_meta = {
+        "earliest_valid_hid": lo_valid,
+        "earliest_valid_date": dt.datetime.fromtimestamp(earliest_ts / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M UTC+8") if earliest_ts else "",
+        "end_2026_hid": end_2026_h,
+        "reached_pre_2026": reached_pre_2026,
+    }
+    return (bounds, discovery_meta)
 
 
 def load_progress() -> dict[str, Any]:
@@ -467,8 +515,9 @@ def main() -> None:
                 upper = int(json.loads(state_file.read_text(encoding="utf-8")).get("last_hid") or 814872)
             except Exception:
                 pass
-        bounds = discover_2026_month_bounds(upper_hid=upper)
+        bounds, disc_meta = discover_2026_month_bounds(upper_hid=upper)
         prog["bounds"] = bounds
+        prog["discovery"] = disc_meta
         prog["total_target_ids"] = sum(b["end_hid"] - b["start_hid"] + 1 for b in bounds.values())
         save_progress(prog)
     else:
@@ -485,7 +534,8 @@ def main() -> None:
 
     if args.probe_only:
         # Run a quick 80-ID speed benchmark
-        sample_start = bounds["2026-12"]["start_hid"]
+        latest_m = sorted(bounds.keys())[-1]
+        sample_start = bounds[latest_m]["start_hid"]
         sample_ids = list(range(sample_start, sample_start + 80))
         t0 = time.monotonic()
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:

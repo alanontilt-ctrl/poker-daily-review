@@ -64,7 +64,7 @@ jobs:
           GEN_AI="${{ github.event.inputs.generate_ai }}"
 
           if [ "$MODE" = "probe" ]; then
-            python3 -u scripts/backfill_2026_pool.py --probe-only --workers "$WORKERS"
+            python3 -u scripts/backfill_2026_pool.py --probe-only --reset-bounds --workers "$WORKERS"
           elif [ "$MODE" = "report_only" ]; then
             AI_FLAG=""
             if [ "$GEN_AI" = "true" ]; then
