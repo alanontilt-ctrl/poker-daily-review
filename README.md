@@ -20,15 +20,20 @@
 - **Branch**: `main` / `/docs`
 - 点击 **Save**，约 1 分钟后即可通过 `https://<你的用户名>.github.io/<仓库名>/` 访问。
 
-### 3. 配置 AI 复盘 API Key（二选一，推荐 Gemini）
+### 3. 配置 AI 复盘 API Key（三选一，推荐 OpenRouter + Claude Sonnet）
 进入仓库 **Settings → Secrets and variables → Actions → Repository secrets**，点击 **New repository secret**：
 
-- **方案 A：使用 Google Gemini API（推荐，免费额度高、速度快）**
+- **方案 A：OpenRouter + Claude Sonnet（推荐，严格遵循牌理约束，自动优先使用）**
+  - Secret 名称：`OPENROUTER_API_KEY`
+  - Secret 值：从 [OpenRouter Keys](https://openrouter.ai/keys) 获取的 API Key（`sk-or-v1-...`）
+  - 默认模型：`anthropic/claude-sonnet-5.6`（自动回退 `5.5` / `4.6`；如需更改，可在 Variables 里设置 `OPENROUTER_MODEL`）
+
+- **方案 B：使用 Google Gemini API**
   - Secret 名称：`GEMINI_API_KEY`
   - Secret 值：从 [Google AI Studio](https://aistudio.google.com/apikey) 获取的 API Key
   - 默认模型：`gemini-helium`（支持自动回退 `gemini-3.5-flash-lite`；如需指定，可在 Variables 里设置 `GEMINI_MODEL`）
 
-- **方案 B：使用 OpenAI / DeepSeek / OpenRouter 等 OpenAI 兼容接口**
+- **方案 C：使用 DeepSeek / OpenAI 等兼容接口**
   - Secret 名称：`OPENAI_API_KEY`
   - 如使用 DeepSeek / OpenRouter，可在 **Variables** 里额外设置：
     - `OPENAI_BASE_URL`（例如 `https://api.deepseek.com/v1`）

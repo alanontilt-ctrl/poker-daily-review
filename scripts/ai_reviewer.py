@@ -3,11 +3,13 @@
 Uses code-verified pre-computed hand facts (`scripts/hand_facts.py`) together with the
 user's strict non-results-oriented prompt and JSON output schema.
 
-Supports both:
-  1. Gemini Interactions API (`GEMINI_API_KEY`, default model `gemini-helium`,
+Supports:
+  1. OpenRouter (`OPENROUTER_API_KEY`, default model `anthropic/claude-sonnet-5.6`,
+     strict JSON Schema structured output + automatic fallback)
+  2. Gemini Interactions API (`GEMINI_API_KEY`, default model `gemini-helium`,
      automatic fallback to `gemini-3.5-flash-lite`)
-  2. OpenAI-compatible API (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` / `OPENAI_MODEL`,
-     compatible with OpenAI, DeepSeek, OpenRouter, SiliconFlow, etc.)
+  3. OpenAI-compatible API (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` / `OPENAI_MODEL`,
+     compatible with OpenAI, DeepSeek, SiliconFlow, etc.)
 
 Zero external dependencies (Python 3.12 stdlib only).
 """
@@ -68,11 +70,51 @@ SYSTEM_PROMPT = """你是一个严谨的德州扑克牌谱结构化整理助手�
 }
 """
 
+DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-5.6"
+FALLBACK_OPENROUTER_MODELS = (
+    "anthropic/claude-sonnet-5.5",
+    "anthropic/claude-sonnet-4.6",
+)
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen")
-_STICKY_GEMINI_MODEL: str | None = None
+_STICKY_MODEL_BY_PROVIDER: dict[str, str] = {}
 
 REVIEW_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "additionalProperties": False,
+    "properties": {
+        "headline": {"type": "string"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "key_facts": {"type": "array", "items": {"type": "string"}},
+        "street_notes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "properties": {
+                    "street": {"type": "string"},
+                    "pot_before_street": {"type": "string"},
+                    "summary": {"type": "string"},
+                    "question_or_risk": {"type": "string"},
+                },
+                "required": ["street", "pot_before_street", "summary", "question_or_risk"],
+            },
+        },
+        "exploitative_hypotheses": {"type": "array", "items": {"type": "string"}},
+        "solver_check_guide": {"type": "string"},
+    },
+    "required": [
+        "headline",
+        "tags",
+        "key_facts",
+        "street_notes",
+        "exploitative_hypotheses",
+        "solver_check_guide",
+    ],
+}
+
+# Gemini v1 Interactions schema does not need additionalProperties
+GEMINI_REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "headline": {"type": "string"},
@@ -106,20 +148,46 @@ REVIEW_JSON_SCHEMA: dict[str, Any] = {
 
 
 def detect_provider() -> tuple[str | None, dict[str, str]]:
-    """Detect configured LLM provider from environment variables."""
+    """Detect configured LLM provider from environment variables.
+    Priority in auto mode: OpenRouter (Claude Sonnet) > OpenAI-compatible > Gemini.
+    """
     pref = os.environ.get("AI_PROVIDER", "auto").strip().lower()
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
 
-    if pref == "gemini" or (pref == "auto" and gemini_key):
-        if gemini_key:
-            model = _STICKY_GEMINI_MODEL or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
-            return ("gemini", {"api_key": gemini_key, "model": model})
+    if pref == "openrouter" or (pref == "auto" and openrouter_key):
+        if openrouter_key:
+            model = (
+                _STICKY_MODEL_BY_PROVIDER.get("openrouter")
+                or os.environ.get("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL).strip()
+                or DEFAULT_OPENROUTER_MODEL
+            )
+            return (
+                "openrouter",
+                {
+                    "api_key": openrouter_key,
+                    "base_url": "https://openrouter.ai/api/v1",
+                    "model": model,
+                },
+            )
     if pref == "openai" or (pref == "auto" and openai_key):
         if openai_key:
             base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-            model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+            model = (
+                _STICKY_MODEL_BY_PROVIDER.get("openai")
+                or os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
+                or "gpt-4o-mini"
+            )
             return ("openai", {"api_key": openai_key, "base_url": base, "model": model})
+    if pref == "gemini" or (pref == "auto" and gemini_key):
+        if gemini_key:
+            model = (
+                _STICKY_MODEL_BY_PROVIDER.get("gemini")
+                or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip()
+                or DEFAULT_GEMINI_MODEL
+            )
+            return ("gemini", {"api_key": gemini_key, "model": model})
     return (None, {})
 
 
@@ -178,7 +246,7 @@ def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> di
         "response_format": {
             "type": "text",
             "mime_type": "application/json",
-            "schema": REVIEW_JSON_SCHEMA,
+            "schema": GEMINI_REVIEW_JSON_SCHEMA,
         },
     }
     req = urllib.request.Request(
@@ -198,8 +266,16 @@ def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> di
     return _extract_json_object(text)
 
 
-def _call_openai_compat(user_prompt: str, cfg: dict[str, str], timeout: int = 60) -> dict[str, Any]:
+def _call_openai_compat(
+    user_prompt: str,
+    cfg: dict[str, str],
+    timeout: int = 90,
+    use_schema: bool = True,
+) -> dict[str, Any]:
     url = f"{cfg['base_url']}/chat/completions"
+    is_openrouter = "openrouter.ai" in cfg["base_url"].lower()
+    is_claude = "claude" in cfg["model"].lower()
+
     body: dict[str, Any] = {
         "model": cfg["model"],
         "temperature": 0.2,
@@ -207,21 +283,48 @@ def _call_openai_compat(user_prompt: str, cfg: dict[str, str], timeout: int = 60
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
         ],
-        "response_format": {"type": "json_object"},
     }
+    if use_schema:
+        if is_openrouter or is_claude:
+            # Anthropic Claude on OpenRouter requires json_schema (not json_object)
+            body["response_format"] = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "poker_hand_review",
+                    "strict": True,
+                    "schema": REVIEW_JSON_SCHEMA,
+                },
+            }
+        else:
+            body["response_format"] = {"type": "json_object"}
+
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {cfg['api_key']}",
+    }
+    if is_openrouter:
+        headers["HTTP-Referer"] = "https://github.com/alanontilt-ctrl/poker-daily-review"
+        headers["X-Title"] = "Poker Daily Review"
+
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {cfg['api_key']}",
-        },
+        headers=headers,
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        if e.code == 400 and use_schema:
+            # Fallback to prompt-only strict JSON if upstream rejects response_format
+            return _call_openai_compat(user_prompt, cfg, timeout=timeout, use_schema=False)
+        raise
+
     choices = data.get("choices") or []
     text = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
+    if not text.strip():
+        raise ValueError(f"Empty response from {cfg['model']}: {json.dumps(data)[:300]}")
     return _extract_json_object(text)
 
 
@@ -292,6 +395,10 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
         for fb in FALLBACK_GEMINI_MODELS:
             if fb not in candidate_models:
                 candidate_models.append(fb)
+    elif provider == "openrouter":
+        for fb in FALLBACK_OPENROUTER_MODELS:
+            if fb not in candidate_models:
+                candidate_models.append(fb)
 
     last_err: Exception | None = None
     for model_name in candidate_models:
@@ -304,9 +411,7 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
                 else:
                     raw = _call_openai_compat(user_prompt, active_cfg)
                 cfg["model"] = model_name
-                if provider == "gemini":
-                    global _STICKY_GEMINI_MODEL
-                    _STICKY_GEMINI_MODEL = model_name
+                _STICKY_MODEL_BY_PROVIDER[provider] = model_name
                 return _normalize_review(raw, hand, model_label)
             except urllib.error.HTTPError as e:
                 body = ""
