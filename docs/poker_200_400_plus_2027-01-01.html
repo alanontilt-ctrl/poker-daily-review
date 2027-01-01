@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PokerBankrollTracker 公开牌局汇总 · 200/400+ 级别 (2027-01-01)</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --teal: #0f766e;
+  --purple: #7c3aed;
+  --amber: #f59e0b;
+  --red: #dc2626;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.wrap-narrow { max-width: 820px; margin: 0 auto; }
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.hero h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--muted); font-size: 14px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #f1f5f9; color: #334155;
+}
+.badge-teal { background: #ccfbf1; color: #115e59; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.back-link { display: inline-block; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.back-link:hover { color: var(--text); }
+.cards-wrap { display: inline-flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.card-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; padding: 1px 5px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f8fafc; border: 1px solid #cbd5e1;
+}
+.card-chip.red { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+.card-chip.black { color: #0f172a; }
+.muted { color: var(--muted); }
+.toolbar {
+  position: sticky; top: 10px; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .06); margin-bottom: 16px;
+}
+.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { background: #f8fafc; border-color: #cbd5e1; text-decoration: none; }
+.btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-primary:hover { background: #115e59; border-color: #115e59; color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-blue:hover { background: #1d4ed8; color: #fff; }
+.btn-filter.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: #f1f5f9; color: var(--text); }
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+.progress-pill {
+  font-size: 12.5px; font-weight: 600; color: #334155;
+  background: #f1f5f9; padding: 5px 10px; border-radius: 999px;
+}
+.star-btn {
+  border: none; background: transparent; cursor: pointer; font-size: 18px; line-height: 1;
+  color: #cbd5e1; padding: 2px 4px;
+}
+.star-btn.fav { color: var(--amber); }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 999;
+  background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15,23,42,.25);
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+.table-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+thead th {
+  text-align: left; font-size: 12px; color: var(--muted); font-weight: 700;
+  background: #f8fafc; border-bottom: 1px solid var(--border); padding: 11px 12px;
+}
+tbody td { padding: 11px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr.seen { background: #f8fafc; opacity: .74; }
+tbody tr.hidden-row { display: none; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pot-val { font-weight: 700; color: #0f172a; }
+.empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+@media (max-width: 780px) {
+  thead { display: none; }
+  tbody tr { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); }
+  tbody td { border: none; padding: 2px 4px; }
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="index.html">← 返回每日汇总目录</a>
+    <header class="hero">
+      <h1>PokerBankrollTracker 公开牌局汇总 · 200/400+ 级别 (2027-01-01)</h1>
+      <p>日期：2027-01-01 (UTC+8) · 含 200/400、300/600、500/1000、1000/2000+ 公开牌局 · 共 <strong>8</strong> 局公开牌局（当日跳过私密牌局 161 局）</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" id="btnNextUnseen">▶ 打开下一局未看</button>
+        <button type="button" class="btn btn-filter active" data-filter="all">全部</button>
+        <button type="button" class="btn btn-filter" data-filter="unseen">只看未看</button>
+        <button type="button" class="btn btn-filter" data-filter="fav">⭐ 只看收藏</button>
+      </div>
+      <div class="toolbar-group">
+        <span class="progress-pill" id="progressPill">已看 0 / 8 · 收藏 0</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnReset">重置进度</button>
+      </div>
+    </div>
+
+    <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>时间 (UTC+8)</th><th>Hand-ID</th><th>游戏类型与人数</th>
+              <th>焦点底牌</th><th>公共牌</th><th>Pot 底池</th><th>已看</th><th>收藏</th><th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="hand-row" data-hid="814620" data-url="https://pokerbankrolltracker.net/replayer/814620">
+              <td class="mono muted">1</td>
+              <td class="mono">00:25</td>
+              <td class="mono"><strong>814620</strong></td>
+              <td>[10000/20000] NL Holdem Cash Game · 9人</td>
+              <td><span class="cards-wrap"><span class="card-chip red">A♦</span><span class="card-chip red">J♥</span></span><div class="muted" style="font-size:11px">BB (Hero)</div></td>
+              <td><span class="cards-wrap"><span class="card-chip black">J♠</span><span class="card-chip black">8♣</span><span class="card-chip black">7♣</span><span class="card-chip red">3♥</span><span class="card-chip black">7♠</span></span></td>
+              <td class="pot-val mono">1,550,000<div class="muted" style="font-size:11px">77.5 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814620" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814620">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814620">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814719" data-url="https://pokerbankrolltracker.net/replayer/814719">
+              <td class="mono muted">2</td>
+              <td class="mono">12:02</td>
+              <td class="mono"><strong>814719</strong></td>
+              <td>[1000/2000] NL Holdem Cash Game · 9人</td>
+              <td><span class="cards-wrap"><span class="card-chip red">K♦</span><span class="card-chip black">Q♠</span></span><div class="muted" style="font-size:11px">UTG2</div></td>
+              <td><span class="cards-wrap"><span class="card-chip red">A♦</span><span class="card-chip red">6♦</span><span class="card-chip red">5♦</span><span class="card-chip red">7♥</span><span class="card-chip red">9♥</span></span></td>
+              <td class="pot-val mono">241,000<div class="muted" style="font-size:11px">120.5 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814719" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814719">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814719">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814725" data-url="https://pokerbankrolltracker.net/replayer/814725">
+              <td class="mono muted">3</td>
+              <td class="mono">12:54</td>
+              <td class="mono"><strong>814725</strong></td>
+              <td>[1000/2000] NL Holdem Cash Game · 10人</td>
+              <td><span class="cards-wrap"><span class="card-chip black">5♣</span><span class="card-chip black">4♣</span></span><div class="muted" style="font-size:11px">HJ</div></td>
+              <td><span class="cards-wrap"><span class="card-chip red">A♥</span><span class="card-chip red">8♥</span><span class="card-chip red">4♦</span><span class="card-chip black">T♣</span></span></td>
+              <td class="pot-val mono">297,000<div class="muted" style="font-size:11px">148.5 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814725" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814725">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814725">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814757" data-url="https://pokerbankrolltracker.net/replayer/814757">
+              <td class="mono muted">4</td>
+              <td class="mono">15:56</td>
+              <td class="mono"><strong>814757</strong></td>
+              <td>[200/400] NL Holdem Cash Game · 9人</td>
+              <td><span class="cards-wrap"><span class="card-chip black">K♠</span><span class="card-chip black">9♣</span></span><div class="muted" style="font-size:11px">SB</div></td>
+              <td><span class="cards-wrap"><span class="card-chip black">Q♠</span><span class="card-chip red">T♥</span><span class="card-chip red">6♦</span><span class="card-chip black">J♠</span><span class="card-chip black">6♣</span></span></td>
+              <td class="pot-val mono">101,400<div class="muted" style="font-size:11px">253.5 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814757" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814757">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814757">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814770" data-url="https://pokerbankrolltracker.net/replayer/814770">
+              <td class="mono muted">5</td>
+              <td class="mono">16:38</td>
+              <td class="mono"><strong>814770</strong></td>
+              <td>[1000/2000] NL Holdem Cash Game · 10人</td>
+              <td><span class="cards-wrap"><span class="card-chip red">4♥</span><span class="card-chip black">4♠</span></span><div class="muted" style="font-size:11px">HJ</div></td>
+              <td><span class="cards-wrap"><span class="card-chip red">J♦</span><span class="card-chip red">J♥</span><span class="card-chip black">5♠</span><span class="card-chip red">7♦</span></span></td>
+              <td class="pot-val mono">204,000<div class="muted" style="font-size:11px">102.0 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814770" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814770">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814770">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814801" data-url="https://pokerbankrolltracker.net/replayer/814801">
+              <td class="mono muted">6</td>
+              <td class="mono">20:04</td>
+              <td class="mono"><strong>814801</strong></td>
+              <td>[300/600] NL Holdem Tournament · 9人</td>
+              <td><span class="cards-wrap"><span class="card-chip black">7♠</span><span class="card-chip red">7♦</span></span><div class="muted" style="font-size:11px">UTG1</div></td>
+              <td><span class="cards-wrap"><span class="card-chip red">Q♥</span><span class="card-chip black">9♠</span><span class="card-chip red">8♦</span><span class="card-chip black">6♠</span><span class="card-chip black">8♣</span></span></td>
+              <td class="pot-val mono">280,900<div class="muted" style="font-size:11px">468.2 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814801" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814801">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814801">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814829" data-url="https://pokerbankrolltracker.net/replayer/814829">
+              <td class="mono muted">7</td>
+              <td class="mono">21:57</td>
+              <td class="mono"><strong>814829</strong></td>
+              <td>[300/600] NL Holdem Tournament · 9人</td>
+              <td><span class="cards-wrap"><span class="card-chip red">A♥</span><span class="card-chip red">2♥</span></span><div class="muted" style="font-size:11px">UTG2 (Melvin)</div></td>
+              <td><span class="cards-wrap"><span class="card-chip black">J♠</span><span class="card-chip black">9♠</span><span class="card-chip red">6♥</span><span class="card-chip black">3♣</span><span class="card-chip black">8♠</span></span></td>
+              <td class="pot-val mono">127,100<div class="muted" style="font-size:11px">211.8 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814829" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814829">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814829">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            
+            <tr class="hand-row" data-hid="814862" data-url="https://pokerbankrolltracker.net/replayer/814862">
+              <td class="mono muted">8</td>
+              <td class="mono">23:29</td>
+              <td class="mono"><strong>814862</strong></td>
+              <td>[1000/2000] NL Holdem Tournament · 9人</td>
+              <td><span class="cards-wrap"><span class="card-chip red">K♦</span><span class="card-chip red">Q♦</span></span><div class="muted" style="font-size:11px">SB (Jeune)</div></td>
+              <td><span class="cards-wrap"><span class="card-chip red">K♥</span><span class="card-chip black">J♣</span><span class="card-chip black">T♣</span><span class="card-chip red">A♦</span><span class="card-chip red">2♥</span></span></td>
+              <td class="pot-val mono">218,000<div class="muted" style="font-size:11px">109.0 BB</div></td>
+              <td><input type="checkbox" class="seen-cb" aria-label="已看" /></td>
+              <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
+              <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814862" target="_blank" rel="noopener">打开 ↗</a>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814862">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814862">下载 .txt</button>
+                </div>
+              </td>
+            </tr>
+            </tbody>
+        </table>
+        </div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="application/json" id="hhStore">{"814620": "PokerStars Hand #240000814620:  Hold'em No Limit ($10000/$20000 USD) - 2026/12/31 16:25:31 ET\nTable 'PBT_814620' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($3000000 in chips)\nSeat 2: Villain_SB ($2000000 in chips)\nSeat 3: Hero ($4000000 in chips)\nSeat 4: Villain_UTG1 ($2000000 in chips)\nSeat 5: Villain_UTG2 ($6000000 in chips)\nSeat 6: Villain_MP ($2000000 in chips)\nSeat 7: Villain_LJ ($2000000 in chips)\nSeat 8: Villain_HJ ($2000000 in chips)\nSeat 9: Villain_CO ($2000000 in chips)\nVillain_SB: posts small blind $10000\nHero: posts big blind $20000\n*** HOLE CARDS ***\nDealt to Hero [Ad Jh]\nVillain_UTG1: folds\nVillain_UTG2: raises $30000 to $50000\nVillain_MP: folds\nVillain_LJ: folds\nVillain_HJ: folds\nVillain_CO: folds\nVillain_BU: calls $50000\nVillain_SB: folds\nHero: calls $30000\n*** FLOP *** [Js 8c 7c]\nHero: checks\nVillain_UTG2: checks\nVillain_BU: bets $70000\nHero: calls $70000\nVillain_UTG2: folds\n*** TURN *** [Js 8c 7c] [3h]\nHero: checks\nVillain_BU: bets $300000\nHero: calls $300000\n*** RIVER *** [Js 8c 7c 3h] [7s]\nHero: checks\nVillain_BU: bets $650000\nHero: folds\nUncalled bet ($650000) returned to Villain_BU\nVillain_BU collected $900000 from pot\nVillain_BU: doesn't show hand\n*** SUMMARY ***\nTotal pot $900000 | Rake $0\nBoard [Js 8c 7c 3h 7s]\nSeat 1: Villain_BU (button) collected ($900000)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Hero (big blind) folded on the River\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded on the Flop\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ folded before Flop (didn't bet)\nSeat 8: Villain_HJ folded before Flop (didn't bet)\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814719": "PokerStars Hand #240000814719:  Hold'em No Limit ($1000/$2000 USD) - 2027/01/01 04:02:43 ET\nTable 'PBT_814719' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($200000 in chips)\nSeat 2: Villain_SB ($200000 in chips)\nSeat 3: Villain_BB ($260000 in chips)\nSeat 4: Villain_UTG1 ($200000 in chips)\nSeat 5: Hero ($550000 in chips)\nSeat 6: Villain_MP ($200000 in chips)\nSeat 7: Villain_LJ ($200000 in chips)\nSeat 8: Villain_HJ ($200000 in chips)\nSeat 9: Villain_CO ($200000 in chips)\nVillain_SB: posts small blind $1000\nVillain_BB: posts big blind $2000\n*** HOLE CARDS ***\nDealt to Hero [Kd Qs]\nHero: raises $8000 to $10000\nVillain_MP: folds\nVillain_LJ: folds\nVillain_HJ: folds\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: calls $8000\nVillain_UTG1: folds\n*** FLOP *** [Ad 6d 5d]\nVillain_BB: checks\nHero: bets $8000\nVillain_BB: raises $22000 to $30000\nHero: calls $22000\n*** TURN *** [Ad 6d 5d] [7h]\nVillain_BB: bets $40000\nHero: calls $40000\n*** RIVER *** [Ad 6d 5d 7h] [9h]\nVillain_BB: bets $80000\nHero: folds\nUncalled bet ($80000) returned to Villain_BB\nVillain_BB collected $161000 from pot\nVillain_BB: doesn't show hand\n*** SUMMARY ***\nTotal pot $161000 | Rake $0\nBoard [Ad 6d 5d 7h 9h]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) collected ($161000)\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Hero folded on the River\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ folded before Flop (didn't bet)\nSeat 8: Villain_HJ folded before Flop (didn't bet)\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814725": "PokerStars Hand #240000814725:  Hold'em No Limit ($1000/$2000 USD) - 2027/01/01 04:54:30 ET\nTable 'PBT_814725' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($200000 in chips)\nSeat 2: Villain_SB ($200000 in chips)\nSeat 3: Villain_BB ($200000 in chips)\nSeat 4: Villain_UTG1 ($200000 in chips)\nSeat 5: Villain_UTG2 ($200000 in chips)\nSeat 6: Villain_UTG3 ($200000 in chips)\nSeat 7: Villain_MP ($200000 in chips)\nSeat 8: Villain_LJ ($200000 in chips)\nSeat 9: Hero ($450000 in chips)\nSeat 10: Villain_CO ($200000 in chips)\nVillain_SB: posts small blind $1000\nVillain_BB: posts big blind $2000\n*** HOLE CARDS ***\nDealt to Hero [5c 4c]\nVillain_UTG2: folds\nVillain_UTG3: folds\nVillain_MP: raises $8000 to $10000\nVillain_LJ: folds\nHero: raises $22000 to $32000\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: folds\nVillain_UTG1: folds\nVillain_MP: calls $22000\n*** FLOP *** [Ah 8h 4d]\nVillain_MP: checks\nHero: bets $20000\nVillain_MP: raises $45000 to $65000\nHero: calls $45000\n*** TURN *** [Ah 8h 4d] [Tc]\nVillain_MP: checks\nHero: bets $100000\nVillain_MP: folds\nUncalled bet ($100000) returned to Hero\nHero collected $197000 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $197000 | Rake $0\nBoard [Ah 8h 4d Tc]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) folded before Flop\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_UTG3 folded before Flop (didn't bet)\nSeat 7: Villain_MP folded on the Turn\nSeat 8: Villain_LJ folded before Flop (didn't bet)\nSeat 9: Hero collected ($197000)\nSeat 10: Villain_CO folded before Flop (didn't bet)", "814757": "PokerStars Hand #240000814757:  Hold'em No Limit ($200/$400 USD) - 2027/01/01 07:56:45 ET\nTable 'PBT_814757' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($40000 in chips)\nSeat 2: Hero ($40000 in chips)\nSeat 3: Villain_BB ($40000 in chips)\nSeat 4: Villain_UTG1 ($40000 in chips)\nSeat 5: Villain_UTG2 ($40000 in chips)\nSeat 6: Villain_MP ($40000 in chips)\nSeat 7: Villain_LJ ($40000 in chips)\nSeat 8: Villain_HJ ($107400 in chips)\nSeat 9: Villain_CO ($40000 in chips)\nHero: posts small blind $200\nVillain_BB: posts big blind $400\n*** HOLE CARDS ***\nDealt to Hero [Ks 9c]\nVillain_UTG1: folds\nVillain_UTG2: calls $400\nVillain_MP: calls $400\nVillain_LJ: calls $400\nVillain_HJ: calls $400\nVillain_CO: folds\nVillain_BU: folds\nHero: calls $200\nVillain_BB: checks\n*** FLOP *** [Qs Th 6d]\nHero: checks\nVillain_BB: bets $1000\nVillain_UTG2: folds\nVillain_MP: calls $1000\nVillain_LJ: calls $1000\nVillain_HJ: calls $1000\nHero: calls $1000\n*** TURN *** [Qs Th 6d] [Js]\nHero: bets $8000\nVillain_BB: folds\nVillain_MP: folds\nVillain_LJ: folds\nVillain_HJ: calls $8000\n*** RIVER *** [Qs Th 6d Js] [6c]\nHero: checks\nVillain_HJ: bets $78000\nHero: folds\nUncalled bet ($78000) returned to Villain_HJ\nVillain_HJ collected $23400 from pot\nVillain_HJ: doesn't show hand\n*** SUMMARY ***\nTotal pot $23400 | Rake $0\nBoard [Qs Th 6d Js 6c]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Hero (small blind) folded on the River\nSeat 3: Villain_BB (big blind) folded on the Turn\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded on the Flop\nSeat 6: Villain_MP folded on the Turn\nSeat 7: Villain_LJ folded on the Turn\nSeat 8: Villain_HJ collected ($23400)\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814770": "PokerStars Hand #240000814770:  Hold'em No Limit ($1000/$2000 USD) - 2027/01/01 08:38:39 ET\nTable 'PBT_814770' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($200000 in chips)\nSeat 2: Villain_SB ($200000 in chips)\nSeat 3: Villain_BB ($200000 in chips)\nSeat 4: Villain_UTG1 ($200000 in chips)\nSeat 5: Villain_UTG2 ($200000 in chips)\nSeat 6: Villain_UTG3 ($200000 in chips)\nSeat 7: Villain_MP ($200000 in chips)\nSeat 8: Villain_LJ ($200000 in chips)\nSeat 9: Hero ($370000 in chips)\nSeat 10: Villain_CO ($200000 in chips)\nVillain_SB: posts small blind $1000\nVillain_BB: posts big blind $2000\n*** HOLE CARDS ***\nDealt to Hero [4h 4s]\nVillain_UTG2: folds\nVillain_UTG3: folds\nVillain_MP: folds\nVillain_LJ: folds\nHero: raises $8000 to $10000\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: raises $20000 to $30000\nVillain_UTG1: folds\nHero: calls $20000\n*** FLOP *** [Jd Jh 5s]\nVillain_BB: bets $20000\nHero: calls $20000\n*** TURN *** [Jd Jh 5s] [7d]\nVillain_BB: bets $23000\nHero: raises $57000 to $80000\nVillain_BB: folds\nUncalled bet ($57000) returned to Hero\nHero collected $147000 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $147000 | Rake $0\nBoard [Jd Jh 5s 7d]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) folded on the Turn\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_UTG3 folded before Flop (didn't bet)\nSeat 7: Villain_MP folded before Flop (didn't bet)\nSeat 8: Villain_LJ folded before Flop (didn't bet)\nSeat 9: Hero collected ($147000)\nSeat 10: Villain_CO folded before Flop (didn't bet)", "814801": "PokerStars Hand #240000814801:  Hold'em No Limit ($300/$600 USD) - 2027/01/01 12:04:28 ET\nTable 'PBT_814801' 9-max Seat #2 is the button\nSeat 2: Villain_BU ($60000 in chips)\nSeat 3: Villain_SB ($60000 in chips)\nSeat 4: Villain_BB ($60000 in chips)\nSeat 5: Hero ($190000 in chips)\nSeat 6: Villain_UTG2 ($60000 in chips)\nSeat 7: Villain_LJ ($140000 in chips)\nSeat 8: Villain_HJ ($120000 in chips)\nSeat 9: Villain_CO ($76000 in chips)\nVillain_SB: posts small blind $300\nVillain_BB: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [7s 7d]\nHero: raises $1400 to $2000\nVillain_UTG2: folds\nVillain_LJ: raises $5000 to $7000\nVillain_HJ: folds\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: folds\nHero: calls $5000\n*** FLOP *** [Qh 9s 8d]\nHero: checks\nVillain_LJ: bets $7500\nHero: calls $7500\n*** TURN *** [Qh 9s 8d] [6s]\nHero: checks\nVillain_LJ: bets $21000\nHero: raises $49000 to $70000\nVillain_LJ: raises $55500 to $125500 and is all-in\nHero: calls $55500\n*** RIVER *** [Qh 9s 8d 6s] [8c]\n*** SHOW DOWN ***\nHero: shows [7s 7d]\nVillain_LJ: shows [As Qs]\nVillain_LJ collected $280900 from pot\n*** SUMMARY ***\nTotal pot $280900 | Rake $0\nBoard [Qh 9s 8d 6s 8c]\nSeat 2: Villain_BU (button) folded before Flop (didn't bet)\nSeat 3: Villain_SB (small blind) folded before Flop\nSeat 4: Villain_BB (big blind) folded before Flop\nSeat 5: Hero showed [7s 7d] and lost\nSeat 6: Villain_UTG2 folded before Flop (didn't bet)\nSeat 7: Villain_LJ showed [As Qs] and won ($280900)\nSeat 8: Villain_HJ folded before Flop (didn't bet)\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814829": "PokerStars Hand #240000814829:  Hold'em No Limit ($300/$600 USD) - 2027/01/01 13:57:37 ET\nTable 'PBT_814829' 9-max Seat #1 is the button\nSeat 1: Hero ($120000 in chips)\nSeat 2: Villain_SB ($60000 in chips)\nSeat 3: Villain_BB ($60000 in chips)\nSeat 4: Villain_UTG1 ($60000 in chips)\nSeat 5: Villain_UTG2 ($35000 in chips)\nSeat 6: Villain_MP ($60000 in chips)\nSeat 7: Villain_LJ ($60000 in chips)\nSeat 8: Villain_HJ ($210000 in chips)\nSeat 9: Villain_CO ($60000 in chips)\nVillain_SB: posts small blind $300\nVillain_BB: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [As Ks]\nVillain_UTG1: raises $600 to $1200\nVillain_UTG2: raises $1800 to $3000\nVillain_MP: folds\nVillain_LJ: folds\nVillain_HJ: raises $7000 to $10000\nVillain_CO: folds\nHero: raises $35000 to $45000\nVillain_SB: folds\nVillain_BB: folds\nVillain_UTG1: folds\nVillain_UTG2: calls $32000 and is all-in\nVillain_HJ: calls $35000\n*** FLOP *** [Js 9s 6h]\nVillain_HJ: checks\nHero: bets $75000 and is all-in\nVillain_HJ: folds\n*** TURN *** [Js 9s 6h] [3c]\n*** RIVER *** [Js 9s 6h 3c] [8s]\n*** SHOW DOWN ***\nHero: shows [As Ks]\nVillain_UTG2: mucks hand\nHero collected $202100 from pot\n*** SUMMARY ***\nTotal pot $202100 | Rake $0\nBoard [Js 9s 6h 3c 8s]\nSeat 1: Hero (button) showed [As Ks] and won ($202100)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) folded before Flop\nSeat 4: Villain_UTG1 folded before Flop\nSeat 5: Villain_UTG2 mucked\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ folded before Flop (didn't bet)\nSeat 8: Villain_HJ folded on the Flop\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814862": "PokerStars Hand #240000814862:  Hold'em No Limit ($1000/$2000 USD) - 2027/01/01 15:29:42 ET\nTable 'PBT_814862' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($150000 in chips)\nSeat 2: Hero ($150000 in chips)\nSeat 3: Villain_BB ($200000 in chips)\nSeat 4: Villain_UTG1 ($100000 in chips)\nSeat 5: Villain_UTG2 ($200000 in chips)\nSeat 6: Villain_MP ($200000 in chips)\nSeat 7: Villain_LJ ($200000 in chips)\nSeat 8: Villain_HJ ($200000 in chips)\nSeat 9: Villain_CO ($200000 in chips)\nHero: posts small blind $1000\nVillain_BB: posts big blind $2000\n*** HOLE CARDS ***\nDealt to Hero [Kd Qd]\nVillain_UTG1: raises $6000 to $8000\nVillain_UTG2: folds\nVillain_MP: folds\nVillain_LJ: folds\nVillain_HJ: folds\nVillain_CO: calls $8000\nVillain_BU: calls $8000\nHero: calls $7000\nVillain_BB: folds\n*** FLOP *** [Kh Jc Tc]\nHero: bets $15000\nVillain_UTG1: raises $25000 to $40000\nVillain_CO: folds\nVillain_BU: folds\nHero: raises $102000 to $142000 and is all-in\nVillain_UTG1: calls $52000 and is all-in\n*** TURN *** [Kh Jc Tc] [Ad]\n*** RIVER *** [Kh Jc Tc Ad] [2h]\n*** SHOW DOWN ***\nHero: shows [Kd Qd]\nVillain_UTG1: mucks hand\nHero collected $268000 from pot\n*** SUMMARY ***\nTotal pot $268000 | Rake $0\nBoard [Kh Jc Tc Ad 2h]\nSeat 1: Villain_BU (button) folded on the Flop\nSeat 2: Hero (small blind) showed [Kd Qd] and won ($268000)\nSeat 3: Villain_BB (big blind) folded before Flop\nSeat 4: Villain_UTG1 mucked\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ folded before Flop (didn't bet)\nSeat 8: Villain_HJ folded before Flop (didn't bet)\nSeat 9: Villain_CO folded on the Flop"}</script>
+  <script>
+  (function() {
+    const KEY = "pbt_progress_200_400_plus_2027-01-01";
+    const HH_STORE = JSON.parse(document.getElementById('hhStore').textContent || '{}');
+    const rows = Array.from(document.querySelectorAll('.hand-row'));
+    let state = { seen: {}, fav: {} };
+    try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    let currentFilter = 'all';
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+    function getHH(id) {
+      return HH_STORE[String(id)] || '';
+    }
+    function downloadHH(id) {
+      const hh = getHH(id);
+      if (!hh) { showToast('该手牌无可用 HH 文本'); return; }
+      const blob = new Blob([hh + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hand_${id}_pbt.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已下载 ${a.download}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
+    }
+    function render() {
+      let seenN = 0, favN = 0;
+      rows.forEach(r => {
+        const id = r.dataset.hid;
+        const isSeen = !!state.seen[id];
+        const isFav = !!state.fav[id];
+        if (isSeen) seenN++;
+        if (isFav) favN++;
+        r.classList.toggle('seen', isSeen);
+        r.querySelector('.seen-cb').checked = isSeen;
+        const sb = r.querySelector('.star-btn');
+        sb.classList.toggle('fav', isFav);
+        sb.textContent = isFav ? '★' : '☆';
+        let show = true;
+        if (currentFilter === 'unseen') show = !isSeen;
+        else if (currentFilter === 'fav') show = isFav;
+        r.classList.toggle('hidden-row', !show);
+      });
+      document.getElementById('progressPill').textContent = `已看 ${seenN} / ${rows.length} · 收藏 ${favN}`;
+    }
+
+    rows.forEach(r => {
+      const id = r.dataset.hid;
+      r.querySelector('.seen-cb').addEventListener('change', e => {
+        state.seen[id] = e.target.checked; save(); render();
+      });
+      r.querySelector('.star-btn').addEventListener('click', () => {
+        state.fav[id] = !state.fav[id]; save(); render();
+      });
+      r.querySelector('.open-link').addEventListener('click', () => {
+        state.seen[id] = true; save(); render();
+      });
+      r.querySelectorAll('.copy-hh-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const hh = getHH(id);
+          try {
+            await navigator.clipboard.writeText(hh);
+            showToast(`已复制 Hand #${id}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
+          } catch (_) { showToast('复制失败，请直接点「下载 .txt」上传'); }
+        });
+      });
+      r.querySelectorAll('.dl-hh-btn').forEach(btn => {
+        btn.addEventListener('click', () => downloadHH(id));
+      });
+    });
+
+    document.querySelectorAll('.btn-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    document.getElementById('btnNextUnseen').addEventListener('click', () => {
+      const next = rows.find(r => !state.seen[r.dataset.hid]);
+      if (!next) { alert('本页所有手牌都已经看完了！'); return; }
+      state.seen[next.dataset.hid] = true; save(); render();
+      next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.open(next.dataset.url, '_blank', 'noopener');
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (!confirm('确定要重置本设备上的已看和收藏进度吗？')) return;
+      state = { seen: {}, fav: {} }; save(); render();
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>

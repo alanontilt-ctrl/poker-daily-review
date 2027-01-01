@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>50/100 每日公开牌局 AI 复盘 (2027-01-01)</title>
+  <style>
+:root {
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #0f172a;
+  --muted: #64748b;
+  --blue: #2563eb;
+  --teal: #0f766e;
+  --purple: #7c3aed;
+  --amber: #f59e0b;
+  --red: #dc2626;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.55;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+.wrap-narrow { max-width: 820px; margin: 0 auto; }
+.hero {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+.hero h1 { margin: 0 0 6px; font-size: 23px; letter-spacing: -0.01em; }
+.hero p { margin: 0; color: var(--muted); font-size: 14px; }
+.hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: #f1f5f9; color: #334155;
+}
+.badge-teal { background: #ccfbf1; color: #115e59; }
+.badge-blue { background: #dbeafe; color: #1d4ed8; }
+.badge-purple { background: #ede9fe; color: #6d28d9; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.back-link { display: inline-block; margin-bottom: 10px; font-size: 13px; color: var(--muted); }
+.back-link:hover { color: var(--text); }
+.cards-wrap { display: inline-flex; gap: 3px; flex-wrap: wrap; align-items: center; }
+.card-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; padding: 1px 5px; border-radius: 5px;
+  font-size: 12.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #f8fafc; border: 1px solid #cbd5e1;
+}
+.card-chip.red { color: #dc2626; border-color: #fecaca; background: #fff5f5; }
+.card-chip.black { color: #0f172a; }
+.muted { color: var(--muted); }
+.toolbar {
+  position: sticky; top: 10px; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(255, 255, 255, .95); backdrop-filter: blur(8px);
+  border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .06); margin-bottom: 16px;
+}
+.toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.btn {
+  appearance: none; border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .15s ease; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:hover { background: #f8fafc; border-color: #cbd5e1; text-decoration: none; }
+.btn-primary { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn-primary:hover { background: #115e59; border-color: #115e59; color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+.btn-blue:hover { background: #1d4ed8; color: #fff; }
+.btn-filter.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: #f1f5f9; color: var(--text); }
+.btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+.progress-pill {
+  font-size: 12.5px; font-weight: 600; color: #334155;
+  background: #f1f5f9; padding: 5px 10px; border-radius: 999px;
+}
+.star-btn {
+  border: none; background: transparent; cursor: pointer; font-size: 18px; line-height: 1;
+  color: #cbd5e1; padding: 2px 4px;
+}
+.star-btn.fav { color: var(--amber); }
+.toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 999;
+  background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 10px 25px rgba(15,23,42,.25);
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: all .2s ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12.5px; }
+
+.hand-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden;
+  transition: border-color .15s ease;
+}
+.hand-card.seen { border-color: #cbd5e1; }
+.hand-card.seen .hand-head { background: #f8fafc; opacity: .88; }
+.hand-card.hidden-row { display: none; }
+.hand-head {
+  padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 12px;
+}
+.hand-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; flex: 1; min-width: 280px; }
+.hand-idx {
+  width: 28px; height: 28px; border-radius: 8px; background: #f1f5f9; color: #334155;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+}
+.hand-id-block { display: flex; flex-direction: column; }
+.hand-id-line { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+.hand-sub-line { font-size: 12.5px; color: var(--muted); }
+.hand-cards-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.zone-item { display: flex; flex-direction: column; gap: 2px; }
+.zone-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+.hand-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rate-badge {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800;
+}
+.rate-a { background: #dcfce7; color: #166534; }
+.rate-b { background: #dbeafe; color: #1e40af; }
+.rate-c { background: #fee2e2; color: #991b1b; }
+.rate-dec { background: #fef3c7; color: #92400e; }
+.rate-std { background: #f1f5f9; color: #334155; }
+.headline-strip {
+  padding: 0 18px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  font-size: 13.5px;
+}
+.headline-text { font-weight: 600; color: #0f172a; }
+.tag-chip {
+  font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+  background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; font-weight: 600;
+}
+.review-body {
+  border-top: 1px solid var(--border); background: #fbfdff; padding: 18px;
+  display: none;
+}
+.hand-card.expanded .review-body { display: block; }
+.profile-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px; margin-bottom: 16px;
+}
+.profile-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
+}
+.profile-k { font-size: 11px; color: var(--muted); font-weight: 600; }
+.profile-v { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+.two-col { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+@media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+.sec-title { font-size: 13px; font-weight: 700; color: #334155; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+.street-card {
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 11px 14px; margin-bottom: 10px;
+}
+.street-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.street-name { font-weight: 700; font-size: 13.5px; }
+.verdict-pill { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+.v-good { background: #dcfce7; color: #166534; }
+.v-std { background: #f1f5f9; color: #334155; }
+.v-warn { background: #fef3c7; color: #92400e; }
+.v-bad { background: #fee2e2; color: #991b1b; }
+.v-decision { background: #ede9fe; color: #5b21b6; }
+.street-analysis { font-size: 13.5px; color: #1e293b; margin: 0; }
+.pot-before-pill {
+  font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: #f1f5f9; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.risk-note {
+  margin: 8px 0 0; padding: 8px 10px; border-radius: 8px;
+  background: #f8fafc; border-left: 3px solid #94a3b8;
+  font-size: 12.5px; color: #334155;
+}
+.risk-note strong { color: #0f172a; }
+.sd-badge {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #334155;
+}
+.sd-full { background: #e0f2fe; color: #0369a1; }
+.sd-one { background: #f1f5f9; color: #334155; }
+.sd-fold { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+.sd-dec { background: #fef3c7; color: #92400e; }
+.side-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; margin-bottom: 12px;
+}
+.side-box ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
+.side-box li { margin-bottom: 5px; }
+.gtow-box {
+  background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+  border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+}
+.gtow-box p { margin: 4px 0 10px; font-size: 13px; color: #134e4a; }
+.timeline-pre {
+  background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  white-space: pre-wrap; line-height: 1.55; margin: 0; overflow-x: auto;
+}
+.pending-ai {
+  background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
+  border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 12px;
+}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back-link" href="index.html">← 返回每日汇总目录</a>
+    <header class="hero">
+      <h1>50/100 级别每日公开牌局 · AI 深度复盘 (2027-01-01)</h1>
+      <p>日期：2027-01-01 (UTC+8) · 共 <strong>3</strong> 局 50/100 公开牌局（已完成 AI 复盘 <strong>3</strong> 局；当日跳过私密牌局 161 局）</p>
+      <div class="hero-badges">
+        <span class="badge badge-teal">🤖 逐街 GTO &amp; 实战复盘</span>
+        <span class="badge badge-blue">⚡ 一键复制 PokerStars HH 导入 GTO Wizard</span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-primary" id="btnNextUnseen">▶ 打开下一局未看</button>
+        <button type="button" class="btn btn-filter active" data-filter="all">全部</button>
+        <button type="button" class="btn btn-filter" data-filter="unseen">只看未看</button>
+        <button type="button" class="btn btn-filter" data-filter="fav">⭐ 只看收藏</button>
+        <button type="button" class="btn btn-filter" data-filter="bigpot">🔥 大底池 (≥50BB)</button>
+        <button type="button" class="btn btn-filter" data-filter="ai">🤖 已复盘</button>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="btn btn-sm" id="btnToggleAll">全部展开 / 收起</button>
+        <span class="progress-pill" id="progressPill">已看 0 / 3 · 收藏 0</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnReset">重置进度</button>
+      </div>
+    </div>
+
+    <main>
+            <article class="hand-card hand-row expanded"
+              data-hid="814648"
+              data-url="https://pokerbankrolltracker.net/replayer/814648"
+              data-has-ai="1"
+              data-big-pot="1">
+              <div class="hand-head">
+                <div class="hand-main">
+                  <span class="hand-idx">1</span>
+                  <div class="hand-id-block">
+                    <div class="hand-id-line">
+                      <span class="mono">#814648</span>
+                      <span class="sd-badge sd-fold">弃牌结束</span>
+                      <span class="muted mono" style="font-size:12px">03:04</span>
+                    </div>
+                    <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
+                  </div>
+                  <div class="hand-cards-zone">
+                    <div class="zone-item">
+                      <span class="zone-label">焦点底牌 (HJ (萱島さん))</span>
+                      <span class="cards-wrap"><span class="card-chip black">J♣</span><span class="card-chip black">T♣</span></span>
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">公共牌</span>
+                      <span class="cards-wrap"><span class="card-chip red">J♥</span><span class="card-chip red">T♦</span><span class="card-chip red">T♥</span><span class="card-chip red">K♦</span></span>
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">底池 Pot</span>
+                      <span class="pot-val mono">6,450 <span class="muted" style="font-weight:500">(64.5 BB)</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hand-actions">
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;margin-right:4px">
+                    <input type="checkbox" class="seen-cb" /> 已看
+                  </label>
+                  <button type="button" class="star-btn" aria-label="收藏">☆</button>
+                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814648">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814648">下载 .txt</button>
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814648" target="_blank" rel="noopener">官方回放 ↗</a>
+                </div>
+              </div>
+              
+            <div class="headline-strip">
+              <span class="headline-text">HJ对BU 筹码未知 转牌过牌加注</span>
+              <span class="tag-chip">SRP</span><span class="tag-chip">筹码未知</span><span class="tag-chip">OOP</span><span class="tag-chip">弃牌结束</span>
+            </div>
+            
+              <div class="review-body">
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">HJ (萱島さん) · 葫芦（T 满 J）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">未知（未记录双方筹码）</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Preflop</span>
+                        <span class="pot-before-pill">行动前底池：0 (0.0bb)（盲注 SB 50 / BB 100 随后投入）</span>
+                      </div>
+                      <p class="street-analysis">SB 与 BB 下盲注后前位全部弃牌，HJ 加注至 300（3.0bb），CO 弃牌，BU 跟注 300（3.0bb），大小盲弃牌，街末底池 750（7.5bb）。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>决策相对常规，重点在后街（因缺少有效筹码与抽水信息，3.0bb 开池及 BU 跟注范围的精确边界需补全参数后再核验）。</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Flop</span>
+                        <span class="pot-before-pill">行动前底池：750 (7.5bb)（街前底池）</span>
+                      </div>
+                      <p class="street-analysis">翻牌 J♥ T♦ T♥，HJ 作为 OOP 一方使用 200（约 27% start_pot）小尺度下注，BU 跟注 200，街末底池 1,150（11.5bb）。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>在公对 T 的 J 高双色听牌面上，Hero 持有葫芦同时阻断 J 与 T，此处选择小尺度下注与过牌的混合频率分配，以及小尺度对后续套池节奏的影响（筹码未知）需在求解器中核验。</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Turn</span>
+                        <span class="pot-before-pill">行动前底池：1,150 (11.5bb)（街前底池）</span>
+                      </div>
+                      <p class="street-analysis">转牌 K♦ 形成 K 高公对面并开启顺子可能与双花听牌；HJ 过牌，BU 下注 1,300（约 113% start_pot 超池下注），HJ 过牌加注至 4,000（按当时底池 2,450 计约 163%，按跟注后底池 3,750 计算加注增量 2,700 约 72% 池），BU 弃牌，街末底池 6,450（64.5bb）。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>面对超池下注时，过牌加注迫使对手弃牌，未能从更差成牌（如顺子、明三条或听牌）处获取更多跟注支付；J♣T♣ 此处究竟应过牌跟注保留对手诈唬/听牌范围，还是使用较小或当前尺度过牌加注，需结合有效筹码深度在求解器中核验。</div>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
+                    <ul><li>有效筹码与 Flop SPR 均缺失（未记录双方筹码，筹码深度分桶为未知），牌局为 50/100 级别 9人桌现金局，币种、抽水比例与封顶、Ante 及 Straddle 信息均未知；本手以对手弃牌结束，未进入摊牌。</li><li>转牌发出 K♦ 后公共牌为 J♥ T♦ T♥ K♦，Hero 持有葫芦（T 满 J）；牌面虽存在顺子可能（如 AQ、Q9）及红桃/方块双花听牌（无现成同花），但顺子与听牌均无法击败 Hero 的葫芦。</li><li>严格核对公共牌与阻断牌后，可能击败 Hero 的合理成牌仅为更大的葫芦：KK（K 满 T）、JJ（J 满 T）及 KT（T 满 K）；由于 Hero 手握 T♣ 且公牌有 T♦ T♥，牌堆仅剩一张 T♠，程序预计算类别中提及的四条（TT）实际上已被阻断而无法成立。</li></ul>
+                  </div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
+                    <p>GTO Wizard 默认多为 6人桌、100bb、无 Ante、默认抽水及较小开池尺度（常见 2.0–2.5bb），与本手牌（9人桌现金局、3.0bb 开池、有效筹码/币种/抽水/Ante 均未知）存在显著差异。建议在求解器中优先手动切换为 9-max HJ 对 BU 单加注底池（SRP），将翻前开池设为 3.0bb，并在补充实际抽水封顶与是否含 Ante/Straddle 后，分别在 50bb、100bb 与 150bb+ 多个筹码档位下做敏感性核验；重点锁定转牌 K♦ 面对 113% 超池下注节点，对比 J♣T♣ 选择过牌跟注与不同尺度过牌加注的 EV 差异及范围构成。</p>
+                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814648">📋 复制标准 HH</button>
+                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814648">⬇️ 下载 .txt</button>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>对手备注“うさち”仅为玩家昵称，无明确行为倾向信息，严禁预设其弃牌率高低或激进程度；针对该对手的任何剥削性偏离均需等待更多样本确认其转牌超池构成与面对过牌加注的继续频率。</li><li>待验证的通用池假设：若未知对手转牌超池下注偏极化且包含较多诈唬或弱听牌，大尺度过牌加注会降低让对手继续犯错的概率，此时慢打跟注可能更有利；反之，若对手在有顺子（AQ/Q9）或 Tx 时显著缺乏弃牌倾向且有效筹码足以支撑河牌下注，则提高加注尺度更具可行性，成立前提均需实战样本与筹码深度验证。</li></ul></div>
+                </div>
+              </div>
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：gemini:gemini-helium）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814648 | 2027-01-01 03:04 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+
+[玩家与已知信息]
+- SB: 筹码未记录
+- BB: 筹码未记录
+- UTG1: 筹码未记录
+- UTG2: 筹码未记录
+- MP: 筹码未记录
+- LJ: 筹码未记录
+- HJ (萱島さん): 筹码未记录 | 底牌: J♣ T♣
+- CO: 筹码未记录
+- BU (うさち): 筹码未记录 | 底牌: Q♠ T♠
+
+[翻前 Preflop] (底池 0 → 750)
+- SB 下小盲 50
+- BB 下大盲 100
+- UTG1 弃牌
+- UTG2 弃牌
+- MP 弃牌
+- LJ 弃牌
+- HJ (萱島さん) 加注至 300 (3.0bb)
+- CO 弃牌
+- BU (うさち) 跟注 300 (3.0bb)
+- SB 弃牌
+- BB 弃牌
+
+[翻牌 Flop] [J♥ T♦ T♥] (底池 750 → 1,150)
+- HJ (萱島さん) 下注 200 (27% 底池)
+- BU (うさち) 跟注 200
+
+[转牌 Turn] [J♥ T♦ T♥ K♦] (底池 1,150 → 6,450)
+- HJ (萱島さん) 过牌
+- BU (うさち) 下注 1,300 (113% 底池)
+- HJ (萱島さん) 加注至 4,000 (163% 底池)
+- BU (うさち) 弃牌
+
+[摊牌 Showdown] (底池 6,450 → 6,450)
+- HJ (萱島さん) 亮牌 J♣ T♣
+- HJ (萱島さん) 赢得底池 6,450
+
+[程序预校验牌面与牌力]
+牌面特征：K高面 · 公对面（对 T） · 双花听牌面（红桃♥/方块♦ 听花，尚无成花） · 存在两张成顺可能（如 AQ, Q9）
+Hero 牌力：葫芦（T 满 J） (不适用)
+可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对）</pre>
+              </details>
+            </div>
+            </article>
+            
+
+            <article class="hand-card hand-row"
+              data-hid="814742"
+              data-url="https://pokerbankrolltracker.net/replayer/814742"
+              data-has-ai="1"
+              data-big-pot="1">
+              <div class="hand-head">
+                <div class="hand-main">
+                  <span class="hand-idx">2</span>
+                  <div class="hand-id-block">
+                    <div class="hand-id-line">
+                      <span class="mono">#814742</span>
+                      <span class="sd-badge sd-fold">弃牌结束</span>
+                      <span class="muted mono" style="font-size:12px">14:42</span>
+                    </div>
+                    <div class="hand-sub-line">NL Holdem Tournament · 8人桌</div>
+                  </div>
+                  <div class="hand-cards-zone">
+                    <div class="zone-item">
+                      <span class="zone-label">焦点底牌 (BB (Unknown tight reg))</span>
+                      <span class="muted">-</span>
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">公共牌</span>
+                      <span class="cards-wrap"><span class="card-chip black">K♠</span><span class="card-chip black">8♣</span><span class="card-chip red">8♦</span><span class="card-chip red">T♥</span><span class="card-chip red">4♦</span></span>
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">底池 Pot</span>
+                      <span class="pot-val mono">32,050 <span class="muted" style="font-weight:500">(320.5 BB)</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hand-actions">
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;margin-right:4px">
+                    <input type="checkbox" class="seen-cb" /> 已看
+                  </label>
+                  <button type="button" class="star-btn" aria-label="收藏">☆</button>
+                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814742">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814742">下载 .txt</button>
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814742" target="_blank" rel="noopener">官方回放 ↗</a>
+                </div>
+              </div>
+              
+            <div class="headline-strip">
+              <span class="headline-text">CO对BB深筹3BP · K88T4牌面河牌遭遇全下加注弃牌</span>
+              <span class="tag-chip">3BP</span><span class="tag-chip">深筹 (&gt;120bb)</span><span class="tag-chip">IP</span><span class="tag-chip">河牌弃牌</span>
+            </div>
+            
+              <div class="review-body">
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">CO (Hero) · 口袋对 A 搭配公共牌公对（两对）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">210.0 BB · 深筹 (&gt;120bb)</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">2.98</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Preflop</span>
+                        <span class="pot-before-pill">行动前底池：0 (0.0bb)</span>
+                      </div>
+                      <p class="street-analysis">CO位Hero开局加注至3bb，BB位紧凶型常客加注至12bb，Hero4-bet至30bb，BB跟注，形成深筹3BP底池。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>在深筹情况下，4-bet尺度及面对BB位3-bet时的防御范围是否平衡？</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Flop</span>
+                        <span class="pot-before-pill">行动前底池：6,050 (60.5bb)</span>
+                      </div>
+                      <p class="street-analysis">牌面K♠ 8♣ 8♦，BB过牌，CO用25%底池的小尺度进行持续下注，BB跟注。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>在有对8的K高面上，小尺度持续下注的范围构成及频率是否符合GTO策略？</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Turn</span>
+                        <span class="pot-before-pill">行动前底池：9,050 (90.5bb)</span>
+                      </div>
+                      <p class="street-analysis">转牌发出T♥，双方均选择过牌，底池保持9,050不变。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>决策相对常规，重点在后街。转牌过牌后，双方范围在K高面上的动态如何变化？</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">River</span>
+                        <span class="pot-before-pill">行动前底池：9,050 (90.5bb)</span>
+                      </div>
+                      <p class="street-analysis">河牌发出4♦完成双花听牌面，BB过牌，CO下注72%底池，BB全下加注至106%底池，CO选择弃牌。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>面对紧型对手在河牌落后于葫芦或暗三等强牌时的全下加注，Hero的防御频率与过牌后河牌价值下注的必要性需在求解器中核验。</div>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
+                    <ul><li>有效筹码为210.0bb，翻牌圈开始时的有效筹码底池比（SPR）为2.98。</li><li>公共牌面最终为K♠ 8♣ 8♦ T♥ 4♦，带有对8的公对及河牌方块听花面，击败Hero口袋对A的合理成牌类别包含葫芦、暗三及更大两对等。</li><li>抽水与Ante规则未知，牌局以未到摊牌的弃牌结束告终。</li></ul>
+                  </div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
+                    <p>请在 GTO Wizard 中将有效筹码手动调整为 210bb，匹配 3-bet / 4-bet 树状图，并注意由于本局抽水和 Ante 未知，需按平台默认无 Ante 或对应深筹模型进行核验。</p>
+                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814742">📋 复制标准 HH</button>
+                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814742">⬇️ 下载 .txt</button>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>基于对手为紧/谨慎型常客的备注，若其在河牌面对价值下注时几乎不进行轻率诈唬或浮夸跟注，则其全下加注极度倾向于坚果牌（如葫芦或暗三），Hero的河牌弃牌符合其坚固范围特征。</li></ul></div>
+                </div>
+              </div>
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814742 | 2027-01-01 14:42 UTC+8 | 50/100 NL Holdem Tournament | 8人桌 (8人在座)
+有效筹码: 21,000 (210.0 BB) | Flop SPR≈3.0
+
+[玩家与已知信息]
+- SB: 筹码未记录
+- BB (Unknown tight reg) ★Hero: 21,000 (210.0bb)
+- UTG1: 筹码未记录
+- UTG2: 筹码未记录
+- LJ: 筹码未记录
+- HJ: 筹码未记录
+- CO (Hero) ★Hero: 31,000 (310.0bb) | 底牌: A♥ A♦
+- BU: 筹码未记录
+
+[翻前 Preflop] (底池 0 → 6,050)
+- SB 下小盲 50
+- BB (Unknown tight reg) 下大盲 100
+- UTG1 弃牌
+- UTG2 弃牌
+- LJ 弃牌
+- HJ 弃牌
+- CO (Hero) 加注至 300 (3.0bb)
+- BU 弃牌
+- SB 弃牌
+- BB (Unknown tight reg) 加注至 1,200 (12.0bb)
+- CO (Hero) 加注至 3,000 (30.0bb)
+- BB (Unknown tight reg) 跟注 3,000 (30.0bb)
+
+[翻牌 Flop] [K♠ 8♣ 8♦] (底池 6,050 → 9,050)
+- BB (Unknown tight reg) 过牌
+- CO (Hero) 下注 1,500 (25% 底池)
+- BB (Unknown tight reg) 跟注 1,500
+
+[转牌 Turn] [K♠ 8♣ 8♦ T♥] (底池 9,050 → 9,050)
+- BB (Unknown tight reg) 过牌
+- CO (Hero) 过牌
+
+[河牌 River] [K♠ 8♣ 8♦ T♥ 4♦] (底池 9,050 → 32,050)
+- BB (Unknown tight reg) 过牌
+- CO (Hero) 下注 6,500 (72% 底池)
+- BB (Unknown tight reg) 全下加注至 16,500 (106% 底池)
+- CO (Hero) 弃牌
+
+[摊牌 Showdown] (底池 32,050 → 32,050)
+- BB (Unknown tight reg) 赢得底池 32,050
+
+[程序预校验牌面与牌力]
+牌面特征：K高面 · 公对面（对 8） · 双花听牌面（方块♦ 听花，尚无成花） · 无现成顺子可能
+Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
+可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 暗三 / 明三条 / 更大两对</pre>
+              </details>
+            </div>
+            </article>
+            
+
+            <article class="hand-card hand-row"
+              data-hid="814856"
+              data-url="https://pokerbankrolltracker.net/replayer/814856"
+              data-has-ai="1"
+              data-big-pot="1">
+              <div class="hand-head">
+                <div class="hand-main">
+                  <span class="hand-idx">3</span>
+                  <div class="hand-id-block">
+                    <div class="hand-id-line">
+                      <span class="mono">#814856</span>
+                      <span class="sd-badge sd-fold">弃牌结束</span>
+                      <span class="muted mono" style="font-size:12px">23:21</span>
+                    </div>
+                    <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
+                  </div>
+                  <div class="hand-cards-zone">
+                    <div class="zone-item">
+                      <span class="zone-label">焦点底牌 (HJ (ちゃいレク))</span>
+                      <span class="cards-wrap"><span class="card-chip red">J♦</span><span class="card-chip red">T♥</span></span>
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">公共牌</span>
+                      <span class="cards-wrap"><span class="card-chip black">J♠</span><span class="card-chip black">7♣</span><span class="card-chip black">4♣</span><span class="card-chip black">2♠</span><span class="card-chip red">T♦</span></span>
+                    </div>
+                    <div class="zone-item">
+                      <span class="zone-label">底池 Pot</span>
+                      <span class="pot-val mono">14,250 <span class="muted" style="font-weight:500">(142.5 BB)</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="hand-actions">
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;cursor:pointer;margin-right:4px">
+                    <input type="checkbox" class="seen-cb" /> 已看
+                  </label>
+                  <button type="button" class="star-btn" aria-label="收藏">☆</button>
+                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814856">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814856">下载 .txt</button>
+                  <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814856" target="_blank" rel="noopener">官方回放 ↗</a>
+                </div>
+              </div>
+              
+            <div class="headline-strip">
+              <span class="headline-text">HJ对位UTG2 筹码未知 三bet底池 JTo两对河牌下注</span>
+              <span class="tag-chip">3BP</span><span class="tag-chip">未知有效筹码</span><span class="tag-chip">IP</span><span class="tag-chip">河牌诈唬/价值</span>
+            </div>
+            
+              <div class="review-body">
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">HJ (ちゃいレク) · 真两对（J 与 T 两对）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">未知（仅记录 UTG2 (うさち) 单方筹码 250.0 BB，缺失对手筹码，无法确认有效筹码）</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Preflop</span>
+                        <span class="pot-before-pill">行动前底池：0.0bb</span>
+                      </div>
+                      <p class="street-analysis">UTG2加注至5.0bb，HJ (ちゃいレク) 持JTo在HJ位跟注，随后UTG1也跟注，形成多人底池。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>在深筹或多人底池下，HJ位持JTo面对UTG开池的选择频次需在求解器中核验。</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Flop</span>
+                        <span class="pot-before-pill">行动前底池：16.5bb</span>
+                      </div>
+                      <p class="street-analysis">牌面J♠7♣4♣，UTG1过牌，UTG2下注800 (48% 底池)，HJ跟注800，UTG1弃牌。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>面对UTG2在16.5bb底池下的48%持续下注，HJ持顶对弱踢脚或后续两对潜力的跟注范围需确认。</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">Turn</span>
+                        <span class="pot-before-pill">行动前底池：32.5bb</span>
+                      </div>
+                      <p class="street-analysis">转牌2♠，UTG2下注2,500 (77% 底池)，HJ跟注2,500。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>转牌面出现单张黑桃，UTG2选择较大尺度下注（77%底池），HJ在此街的跟注范围与频率需复核。</div>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">River</span>
+                        <span class="pot-before-pill">行动前底池：82.5bb</span>
+                      </div>
+                      <p class="street-analysis">河牌T♦，UTG2过牌，HJ下注6,000 (73% 底池)，UTG2弃牌。</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>河牌面击中真两对后，面对UTG2的过牌，HJ选择73%底池的下注是为了获取价值还是平衡范围？</div>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
+                    <ul><li>有效筹码与翻牌圈SPR缺失，因未记录对手完整筹码。河牌面公共牌完成T♦形成J♠7♣4♣2♠T♦，Hero持有J♦T♥组成真两对，击败该牌面的合理牌力包括顺子（如98）及更大两对/暗三。最后以对手弃牌结束，未到摊牌。</li><li>翻前由UTG2加注，HJ在HJ位跟注，形成多人底池后转入单挑对抗。底池在各街持续放大，河牌开始底池为8,250 (82.5bb)。</li></ul>
+                  </div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
+                    <p>在 GTO Wizard 中复核时，由于原始筹码未知，建议手动设定有效筹码为 250bb。同时注意调整 9 人桌 UTG2 Open 与 HJ Call 范围，并根据实际情况修正无 Ante 及未知抽水设置。</p>
+                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814856">📋 复制标准 HH</button>
+                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814856">⬇️ 下载 .txt</button>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>对手无明确行为特征备注，需假设其遵循标准GTO或基础倾向，暂不进行极端剥削假设。</li></ul></div>
+                </div>
+              </div>
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814856 | 2027-01-01 23:21 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+有效筹码: 25,000 (250.0 BB) | Flop SPR≈14.7
+
+[玩家与已知信息]
+- SB: 筹码未记录
+- BB: 筹码未记录
+- UTG1: 筹码未记录
+- UTG2 (うさち): 25,000 (250.0bb) | 底牌: K♣ J♣
+- MP: 筹码未记录
+- LJ: 筹码未记录
+- HJ (ちゃいレク) ★Hero: 筹码未记录 | 底牌: J♦ T♥
+- CO: 筹码未记录
+- BU: 筹码未记录
+
+[翻前 Preflop] (底池 0 → 1,650)
+- SB 下小盲 50
+- BB 下大盲 100
+- UTG2 (うさち) 加注至 500 (5.0bb)
+- MP 弃牌
+- LJ 弃牌
+- HJ (ちゃいレク) 跟注 500 (5.0bb)
+- CO 弃牌
+- BU 弃牌
+- SB 弃牌
+- BB 弃牌
+- UTG1 跟注 500 (5.0bb)
+
+[翻牌 Flop] [J♠ 7♣ 4♣] (底池 1,650 → 3,250)
+- UTG1 过牌
+- UTG2 (うさち) 下注 800 (48% 底池)
+- HJ (ちゃいレク) 跟注 800
+- UTG1 弃牌
+
+[转牌 Turn] [J♠ 7♣ 4♣ 2♠] (底池 3,250 → 8,250)
+- UTG2 (うさち) 下注 2,500 (77% 底池)
+- HJ (ちゃいレク) 跟注 2,500
+
+[河牌 River] [J♠ 7♣ 4♣ 2♠ T♦] (底池 8,250 → 14,250)
+- UTG2 (うさち) 过牌
+- HJ (ちゃいレク) 下注 6,000 (73% 底池)
+- UTG2 (うさち) 弃牌
+
+[摊牌 Showdown] (底池 14,250 → 14,250)
+- HJ (ちゃいレク) 亮牌 J♦ T♥
+- HJ (ちゃいレク) 赢得底池 14,250
+
+[程序预校验牌面与牌力]
+牌面特征：J高面 · 无公对 · 双花听牌面（黑桃♠/梅花♣ 听花，尚无成花） · 存在两张成顺可能（如 98）
+Hero 牌力：真两对（J 与 T 两对） (不适用)
+可能击败 Hero 的牌力类别：顺子（如 98） / 暗三 / 明三条 / 更大两对</pre>
+              </details>
+            </div>
+            </article>
+            </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="application/json" id="hhStore">{"814648": "PokerStars Hand #240000814648:  Hold'em No Limit ($50/$100 USD) - 2026/12/31 19:04:38 ET\nTable 'PBT_814648' 9-max Seat #1 is the button\nSeat 1: Hero ($10000 in chips)\nSeat 2: Villain_SB ($10000 in chips)\nSeat 3: Villain_BB ($10000 in chips)\nSeat 4: Villain_UTG1 ($10000 in chips)\nSeat 5: Villain_UTG2 ($10000 in chips)\nSeat 6: Villain_MP ($10000 in chips)\nSeat 7: Villain_LJ ($10000 in chips)\nSeat 8: Villain_HJ ($10000 in chips)\nSeat 9: Villain_CO ($10000 in chips)\nVillain_SB: posts small blind $50\nVillain_BB: posts big blind $100\n*** HOLE CARDS ***\nDealt to Hero [Qs Ts]\nVillain_UTG1: folds\nVillain_UTG2: folds\nVillain_MP: folds\nVillain_LJ: folds\nVillain_HJ: raises $200 to $300\nVillain_CO: folds\nHero: calls $300\nVillain_SB: folds\nVillain_BB: folds\n*** FLOP *** [Jh Td Th]\nVillain_HJ: bets $200\nHero: calls $200\n*** TURN *** [Jh Td Th] [Kd]\nVillain_HJ: checks\nHero: bets $1300\nVillain_HJ: raises $2700 to $4000\nHero: folds\nUncalled bet ($2700) returned to Villain_HJ\nVillain_HJ collected $3750 from pot\nVillain_HJ: doesn't show hand\n*** SUMMARY ***\nTotal pot $3750 | Rake $0\nBoard [Jh Td Th Kd]\nSeat 1: Hero (button) folded on the Turn\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) folded before Flop\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ folded before Flop (didn't bet)\nSeat 8: Villain_HJ collected ($3750)\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814742": "PokerStars Hand #240000814742:  Hold'em No Limit ($50/$100 USD) - 2027/01/01 06:42:09 ET\nTable 'PBT_814742' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($10000 in chips)\nSeat 2: Villain_SB ($10000 in chips)\nSeat 3: Villain_BB ($21000 in chips)\nSeat 4: Villain_UTG1 ($10000 in chips)\nSeat 5: Villain_UTG2 ($10000 in chips)\nSeat 6: Villain_LJ ($10000 in chips)\nSeat 7: Villain_HJ ($10000 in chips)\nSeat 8: Hero ($31000 in chips)\nVillain_SB: posts small blind $50\nVillain_BB: posts big blind $100\n*** HOLE CARDS ***\nDealt to Hero [Ah Ad]\nVillain_UTG1: folds\nVillain_UTG2: folds\nVillain_LJ: folds\nVillain_HJ: folds\nHero: raises $200 to $300\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: raises $900 to $1200\nHero: raises $1800 to $3000\nVillain_BB: calls $1800\n*** FLOP *** [Ks 8c 8d]\nVillain_BB: checks\nHero: bets $1500\nVillain_BB: calls $1500\n*** TURN *** [Ks 8c 8d] [Th]\nVillain_BB: checks\nHero: checks\n*** RIVER *** [Ks 8c 8d Th] [4d]\nVillain_BB: checks\nHero: bets $6500\nVillain_BB: raises $10000 to $16500 and is all-in\nHero: folds\nUncalled bet ($10000) returned to Villain_BB\nVillain_BB collected $22050 from pot\nVillain_BB: doesn't show hand\n*** SUMMARY ***\nTotal pot $22050 | Rake $0\nBoard [Ks 8c 8d Th 4d]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) collected ($22050)\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_LJ folded before Flop (didn't bet)\nSeat 7: Villain_HJ folded before Flop (didn't bet)\nSeat 8: Hero folded on the River", "814856": "PokerStars Hand #240000814856:  Hold'em No Limit ($50/$100 USD) - 2027/01/01 15:21:48 ET\nTable 'PBT_814856' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($10000 in chips)\nSeat 2: Villain_SB ($10000 in chips)\nSeat 3: Villain_BB ($10000 in chips)\nSeat 4: Villain_UTG1 ($10000 in chips)\nSeat 5: Villain_UTG2 ($25000 in chips)\nSeat 6: Villain_MP ($10000 in chips)\nSeat 7: Villain_LJ ($10000 in chips)\nSeat 8: Hero ($14800 in chips)\nSeat 9: Villain_CO ($10000 in chips)\nVillain_SB: posts small blind $50\nVillain_BB: posts big blind $100\n*** HOLE CARDS ***\nDealt to Hero [Jd Th]\nVillain_UTG2: raises $400 to $500\nVillain_MP: folds\nVillain_LJ: folds\nHero: calls $500\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: folds\nVillain_UTG1: calls $500\n*** FLOP *** [Js 7c 4c]\nVillain_UTG1: checks\nVillain_UTG2: bets $800\nHero: calls $800\nVillain_UTG1: folds\n*** TURN *** [Js 7c 4c] [2s]\nVillain_UTG2: bets $2500\nHero: calls $2500\n*** RIVER *** [Js 7c 4c 2s] [Td]\nVillain_UTG2: checks\nHero: bets $6000\nVillain_UTG2: folds\nUncalled bet ($6000) returned to Hero\nHero collected $8250 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $8250 | Rake $0\nBoard [Js 7c 4c 2s Td]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) folded before Flop\nSeat 4: Villain_UTG1 folded on the Flop\nSeat 5: Villain_UTG2 folded on the River\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ folded before Flop (didn't bet)\nSeat 8: Hero collected ($8250)\nSeat 9: Villain_CO folded before Flop (didn't bet)"}</script>
+  <script>
+  (function() {
+    const KEY = "pbt_progress_50_100_2027-01-01";
+    const HH_STORE = JSON.parse(document.getElementById('hhStore').textContent || '{}');
+    const rows = Array.from(document.querySelectorAll('.hand-row'));
+    let state = { seen: {}, fav: {} };
+    try { state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    let currentFilter = 'all';
+
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 3800);
+    }
+    function getHH(id) {
+      return HH_STORE[String(id)] || '';
+    }
+    function downloadHH(id) {
+      const hh = getHH(id);
+      if (!hh) { showToast('该手牌无可用 HH 文本'); return; }
+      const blob = new Blob([hh + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hand_${id}_pbt.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已下载 ${a.download}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
+    }
+    function render() {
+      let seenN = 0, favN = 0;
+      rows.forEach(r => {
+        const id = r.dataset.hid;
+        const isSeen = !!state.seen[id];
+        const isFav = !!state.fav[id];
+        if (isSeen) seenN++;
+        if (isFav) favN++;
+        r.classList.toggle('seen', isSeen);
+        r.querySelector('.seen-cb').checked = isSeen;
+        const sb = r.querySelector('.star-btn');
+        sb.classList.toggle('fav', isFav);
+        sb.textContent = isFav ? '★' : '☆';
+        let show = true;
+        if (currentFilter === 'unseen') show = !isSeen;
+        else if (currentFilter === 'fav') show = isFav;
+        else if (currentFilter === 'bigpot') show = r.dataset.bigPot === '1';
+        else if (currentFilter === 'ai') show = r.dataset.hasAi === '1';
+        r.classList.toggle('hidden-row', !show);
+      });
+      document.getElementById('progressPill').textContent = `已看 ${seenN} / ${rows.length} · 收藏 ${favN}`;
+    }
+
+    rows.forEach(r => {
+      const id = r.dataset.hid;
+      r.querySelector('.seen-cb').addEventListener('change', e => {
+        state.seen[id] = e.target.checked; save(); render();
+      });
+      r.querySelector('.star-btn').addEventListener('click', () => {
+        state.fav[id] = !state.fav[id]; save(); render();
+      });
+      r.querySelector('.open-link').addEventListener('click', () => {
+        state.seen[id] = true; save(); render();
+      });
+      r.querySelector('.toggle-review-btn').addEventListener('click', () => {
+        r.classList.toggle('expanded');
+      });
+      r.querySelectorAll('.copy-hh-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const hh = getHH(id);
+          try {
+            await navigator.clipboard.writeText(hh);
+            showToast(`已复制 Hand #${id}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
+          } catch (_) { showToast('复制失败，请直接点「下载 .txt」上传'); }
+        });
+      });
+      r.querySelectorAll('.dl-hh-btn').forEach(btn => {
+        btn.addEventListener('click', () => downloadHH(id));
+      });
+    });
+
+    document.querySelectorAll('.btn-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.btn-filter').forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    document.getElementById('btnToggleAll').addEventListener('click', () => {
+      const anyCollapsed = rows.some(r => !r.classList.contains('expanded'));
+      rows.forEach(r => r.classList.toggle('expanded', anyCollapsed));
+    });
+
+    document.getElementById('btnNextUnseen').addEventListener('click', () => {
+      const next = rows.find(r => !state.seen[r.dataset.hid]);
+      if (!next) { alert('本页所有 50/100 手牌都已经看完了！'); return; }
+      state.seen[next.dataset.hid] = true;
+      next.classList.add('expanded');
+      save(); render();
+      next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.open(next.dataset.url, '_blank', 'noopener');
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (!confirm('确定要重置本设备上的已看和收藏进度吗？')) return;
+      state = { seen: {}, fav: {} }; save(); render();
+    });
+
+    render();
+  })();
+  </script>
+</body>
+</html>
