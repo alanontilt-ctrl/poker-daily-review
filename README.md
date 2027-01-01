@@ -23,10 +23,11 @@
 ### 3. 配置 AI 复盘 API Key（三选一，推荐 OpenRouter + Claude Sonnet）
 进入仓库 **Settings → Secrets and variables → Actions → Repository secrets**，点击 **New repository secret**：
 
-- **方案 A：OpenRouter + Claude Sonnet（推荐，严格遵循牌理约束，自动优先使用）**
+- **方案 A：OpenRouter 双模型分层（推荐，自动优先使用）**
   - Secret 名称：`OPENROUTER_API_KEY`
   - Secret 值：从 [OpenRouter Keys](https://openrouter.ai/keys) 获取的 API Key（`sk-or-v1-...`）
-  - 默认模型：`anthropic/claude-sonnet-5.6`（自动回退 `5.5` / `4.6`；如需更改，可在 Variables 里设置 `OPENROUTER_MODEL`）
+  - **大底池（50/100 与 100/200 中 Pot ≥ 50BB）**：默认 **`anthropic/claude-sonnet-5.6`**（自动回退 `5.5` / `4.6`；可在 Variables 改 `OPENROUTER_MODEL`）
+  - **小底池（Pot < 50BB）**：默认 **`deepseek/deepseek-chat`**（成本仅约 Sonnet 的 1/10；可在 Variables 改 `OPENROUTER_CHEAP_MODEL` 或 `BIG_POT_BB_THRESHOLD`）
 
 - **方案 B：使用 Google Gemini API**
   - Secret 名称：`GEMINI_API_KEY`

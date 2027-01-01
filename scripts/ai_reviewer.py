@@ -70,14 +70,21 @@ SYSTEM_PROMPT = """你是一个严谨的德州扑克牌谱结构化整理助手�
 }
 """
 
+BIG_POT_BB_THRESHOLD = float(os.environ.get("BIG_POT_BB_THRESHOLD", "50").strip() or "50")
+
 DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-5.6"
 FALLBACK_OPENROUTER_MODELS = (
     "anthropic/claude-sonnet-5.5",
     "anthropic/claude-sonnet-4.6",
 )
+DEFAULT_OPENROUTER_CHEAP_MODEL = "deepseek/deepseek-chat"
+FALLBACK_OPENROUTER_CHEAP_MODELS = (
+    "anthropic/claude-haiku-4.5",
+    "anthropic/claude-3.5-haiku",
+)
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen")
-_STICKY_MODEL_BY_PROVIDER: dict[str, str] = {}
+_STICKY_MODEL_BY_BUCKET: dict[str, str] = {}
 
 REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -147,47 +154,76 @@ GEMINI_REVIEW_JSON_SCHEMA: dict[str, Any] = {
 }
 
 
-def detect_provider() -> tuple[str | None, dict[str, str]]:
+def detect_provider(is_big_pot: bool = True) -> tuple[str | None, dict[str, Any]]:
     """Detect configured LLM provider from environment variables.
-    Priority in auto mode: OpenRouter (Claude Sonnet) > OpenAI-compatible > Gemini.
+
+    Dual-model routing:
+      - Big pots (>= BIG_POT_BB_THRESHOLD, default 50 BB): flagship model
+        (OpenRouter `anthropic/claude-sonnet-5.6` by default).
+      - Small pots (< 50 BB): cheap fast model
+        (OpenRouter `deepseek/deepseek-chat` by default, ~1/10 cost of Sonnet;
+         or Gemini `gemini-3.5-flash-lite` if using Gemini-only).
     """
     pref = os.environ.get("AI_PROVIDER", "auto").strip().lower()
     openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
     openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    tier_tag = "big" if is_big_pot else "small"
 
     if pref == "openrouter" or (pref == "auto" and openrouter_key):
         if openrouter_key:
-            model = (
-                _STICKY_MODEL_BY_PROVIDER.get("openrouter")
-                or os.environ.get("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL).strip()
-                or DEFAULT_OPENROUTER_MODEL
-            )
+            bucket = f"openrouter:{tier_tag}"
+            if is_big_pot:
+                env_m = os.environ.get("OPENROUTER_MODEL", DEFAULT_OPENROUTER_MODEL).strip() or DEFAULT_OPENROUTER_MODEL
+                fallbacks = FALLBACK_OPENROUTER_MODELS
+            else:
+                env_m = (
+                    os.environ.get("OPENROUTER_CHEAP_MODEL", DEFAULT_OPENROUTER_CHEAP_MODEL).strip()
+                    or DEFAULT_OPENROUTER_CHEAP_MODEL
+                )
+                fallbacks = FALLBACK_OPENROUTER_CHEAP_MODELS
+            model = _STICKY_MODEL_BY_BUCKET.get(bucket) or env_m
             return (
                 "openrouter",
                 {
                     "api_key": openrouter_key,
                     "base_url": "https://openrouter.ai/api/v1",
                     "model": model,
+                    "bucket": bucket,
+                    "fallbacks": list(fallbacks),
                 },
             )
     if pref == "openai" or (pref == "auto" and openai_key):
         if openai_key:
+            bucket = f"openai:{tier_tag}"
             base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
-            model = (
-                _STICKY_MODEL_BY_PROVIDER.get("openai")
-                or os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
-                or "gpt-4o-mini"
-            )
-            return ("openai", {"api_key": openai_key, "base_url": base, "model": model})
+            if is_big_pot:
+                env_m = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+            else:
+                env_m = (
+                    os.environ.get("OPENAI_CHEAP_MODEL", "").strip()
+                    or os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip()
+                    or "gpt-4o-mini"
+                )
+            model = _STICKY_MODEL_BY_BUCKET.get(bucket) or env_m
+            return ("openai", {"api_key": openai_key, "base_url": base, "model": model, "bucket": bucket, "fallbacks": []})
     if pref == "gemini" or (pref == "auto" and gemini_key):
         if gemini_key:
-            model = (
-                _STICKY_MODEL_BY_PROVIDER.get("gemini")
-                or os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip()
-                or DEFAULT_GEMINI_MODEL
+            bucket = f"gemini:{tier_tag}"
+            if is_big_pot:
+                env_m = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+            else:
+                env_m = os.environ.get("GEMINI_CHEAP_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+            model = _STICKY_MODEL_BY_BUCKET.get(bucket) or env_m
+            return (
+                "gemini",
+                {
+                    "api_key": gemini_key,
+                    "model": model,
+                    "bucket": bucket,
+                    "fallbacks": list(FALLBACK_GEMINI_MODELS),
+                },
             )
-            return ("gemini", {"api_key": gemini_key, "model": model})
     return (None, {})
 
 
@@ -386,20 +422,16 @@ def _build_structured_user_prompt(hand: dict[str, Any]) -> str:
     )
 
 
-def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retries: int = 3) -> dict[str, Any]:
+def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, Any], retries: int = 3) -> dict[str, Any]:
     """Generate a rigorous structured review for a single hand."""
     user_prompt = _build_structured_user_prompt(hand)
 
-    candidate_models = [cfg["model"]]
-    if provider == "gemini":
-        for fb in FALLBACK_GEMINI_MODELS:
-            if fb not in candidate_models:
-                candidate_models.append(fb)
-    elif provider == "openrouter":
-        for fb in FALLBACK_OPENROUTER_MODELS:
-            if fb not in candidate_models:
-                candidate_models.append(fb)
+    candidate_models = [str(cfg["model"])]
+    for fb in cfg.get("fallbacks") or []:
+        if fb not in candidate_models:
+            candidate_models.append(str(fb))
 
+    bucket = str(cfg.get("bucket") or provider)
     last_err: Exception | None = None
     for model_name in candidate_models:
         active_cfg = dict(cfg, model=model_name)
@@ -411,7 +443,7 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
                 else:
                     raw = _call_openai_compat(user_prompt, active_cfg)
                 cfg["model"] = model_name
-                _STICKY_MODEL_BY_PROVIDER[provider] = model_name
+                _STICKY_MODEL_BY_BUCKET[bucket] = model_name
                 return _normalize_review(raw, hand, model_label)
             except urllib.error.HTTPError as e:
                 body = ""
@@ -452,29 +484,44 @@ def review_tier_hands(
     stakes_label: str = "100/200",
     force: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Review all hands of a given stakes tier for a day, upgrading old v1 reviews to v2."""
+    """Review all hands of a given stakes tier using dual-model routing:
+      - Pot >= 50 BB -> Flagship model (Claude Sonnet 5.6 on OpenRouter)
+      - Pot <  50 BB -> Cheap model (DeepSeek Chat on OpenRouter / Flash-Lite)
+    """
     reviews = dict(existing_reviews)
     if not hands:
         return reviews
 
-    provider, cfg = detect_provider()
-    if not provider:
+    big_provider, big_cfg = detect_provider(is_big_pot=True)
+    small_provider, small_cfg = detect_provider(is_big_pot=False)
+    if not big_provider:
         print(
-            f"[AI] 未检测到 GEMINI_API_KEY 或 OPENAI_API_KEY，跳过 {stakes_label} 自动整理"
-            "（将保留已有缓存；在 GitHub Secrets 配置 Key 后即可每日自动生成）。"
+            f"[AI] 未检测到 OPENROUTER_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY，跳过 {stakes_label} 自动整理。"
         )
         return reviews
 
-    print(f"[AI] 使用 {provider} ({cfg['model']}) 对 {len(hands)} 手 {stakes_label} 牌局生成严谨结构化整理...")
+    print(
+        f"[AI] [{stakes_label}] 启动双模型分层整理（阈值 {BIG_POT_BB_THRESHOLD:g} BB）："
+        f"大底池 -> {big_provider}:{big_cfg['model']} | "
+        f"小底池 -> {small_provider}:{small_cfg['model']}（共 {len(hands)} 手）"
+    )
     for idx, hand in enumerate(hands, start=1):
         key = str(hand["hid"])
         if not force and is_valid_v2_review(reviews.get(key)):
             print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) Hand {key} 已有新版缓存，跳过。")
             continue
+        pot_bb = float(hand.get("pot_bb") or 0.0)
+        is_big = pot_bb >= BIG_POT_BB_THRESHOLD
+        provider, cfg = detect_provider(is_big_pot=is_big)
+        assert provider is not None
+        tier_zh = f"大底池 {pot_bb}BB" if is_big else f"小底池 {pot_bb}BB"
         try:
-            print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) 正在整理 Hand {key} (Pot {hand['pot']:,})...")
+            print(
+                f"[AI] [{stakes_label}] ({idx}/{len(hands)}) [{tier_zh}] "
+                f"正在用 {cfg['model']} 整理 Hand {key} (Pot {hand['pot']:,})..."
+            )
             reviews[key] = review_hand(hand, provider, cfg)
-            time.sleep(1.2)
+            time.sleep(0.8)
         except Exception as e:
             print(f"[AI] [{stakes_label}] Hand {key} 整理失败，已跳过：{e}")
 
