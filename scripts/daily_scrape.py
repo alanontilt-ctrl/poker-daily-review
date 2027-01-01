@@ -7,13 +7,12 @@ Scrapes public hands for a target date (default: yesterday in UTC+8) across:
 
 Per-hand daily AI review is disabled by default; weekly 100+BB AI synthesis runs once
 a week via `.github/workflows/weekly_report.yml` (`scripts/weekly_report.py`).
-"""
 
 Usage:
   python3 -u scripts/daily_scrape.py
   python3 -u scripts/daily_scrape.py --date 2026-12-31
   python3 -u scripts/daily_scrape.py --date 2026-12-31 --rebuild-only
-  python3 -u scripts/daily_scrape.py --date 2026-12-31 --force-review
+  python3 -u scripts/daily_scrape.py --date 2026-12-31 --with-ai --force-review
 """
 
 from __future__ import annotations
