@@ -190,7 +190,7 @@ def probe_public_ts(hid: int, max_offset: int = 20) -> tuple[str, int, int] | No
             if c <= 1:
                 continue
             st, _p, ts = fetch_hand_fast(c, delay_s=0.01)
-            if st == "public" and ts is not None:
+            if st == "ok" and ts is not None:
                 return ("ok", c, ts)
             if st == "not_found":
                 nf_streak += 1
@@ -382,7 +382,7 @@ def scan_month(
                 if st == "private":
                     chunk_priv += 1
                     continue
-                if st != "public" or payload is None or ts_ms is None:
+                if st != "ok" or payload is None or ts_ms is None:
                     continue
                 if ts_ms < start_ms or ts_ms >= end_ms:
                     continue
@@ -492,7 +492,7 @@ def main() -> None:
             res = list(ex.map(lambda h: fetch_hand_fast(h, delay_s=args.delay), sample_ids))
         dt_bench = max(0.01, time.monotonic() - t0)
         rate = len(sample_ids) / dt_bench
-        ok_cnt = sum(1 for st, _, _ in res if st in {"public", "private", "not_found"})
+        ok_cnt = sum(1 for st, _, _ in res if st in {"ok", "private", "not_found"})
         est_min = total_ids / max(rate, 1.0) / 60.0
         prog["benchmark"] = {
             "workers": args.workers,
