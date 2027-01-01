@@ -546,20 +546,16 @@ def inspect_raw_hids(hids: list[int]) -> list[dict[str, Any]]:
                 body = resp.read().decode("utf-8", "ignore")
             st, _h, _p, ts = extract_rpstart(body)
             idx_rp = body.find("rpStart")
-            rp_snip = body[max(0, idx_rp - 20) : idx_rp + 220] if idx_rp >= 0 else ""
-            body_idx = body.lower().find("<body")
-            body_snip = body[body_idx : body_idx + 400] if body_idx >= 0 else body[:400]
+            end_sc = body.find("</script>", idx_rp) if idx_rp >= 0 else -1
+            rp_full = body[idx_rp:end_sc] if (idx_rp >= 0 and end_sc > idx_rp) else ""
             out.append(
                 {
                     "hid": hid,
                     "http": code,
-                    "final_url": final_url,
                     "len": len(body),
                     "parsed_status": st,
-                    "ts": ts,
                     "has_rpStart": idx_rp >= 0,
-                    "rp_snip": rp_snip,
-                    "body_snip": body_snip,
+                    "rp_full": rp_full[:2500],
                 }
             )
         except Exception as e:
