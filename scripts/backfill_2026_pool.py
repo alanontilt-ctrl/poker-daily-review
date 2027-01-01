@@ -533,9 +533,44 @@ def run_deep_retention_probe(workers: int = 8) -> dict[str, Any]:
     return summary
 
 
+def inspect_raw_hids(hids: list[int]) -> list[dict[str, Any]]:
+    """Fetch raw HTTP status + HTML snippet for specific hids to diagnose older 2026 replay format."""
+    out: list[dict[str, Any]] = []
+    for hid in hids:
+        url = f"https://{_ACTIVE_HOST}/replayer/{hid}"
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                code = resp.status
+                final_url = resp.geturl()
+                body = resp.read().decode("utf-8", "ignore")
+            st, _h, _p, ts = extract_rpstart(body)
+            idx_rp = body.find("rpStart")
+            rp_snip = body[max(0, idx_rp - 20) : idx_rp + 220] if idx_rp >= 0 else ""
+            body_idx = body.lower().find("<body")
+            body_snip = body[body_idx : body_idx + 400] if body_idx >= 0 else body[:400]
+            out.append(
+                {
+                    "hid": hid,
+                    "http": code,
+                    "final_url": final_url,
+                    "len": len(body),
+                    "parsed_status": st,
+                    "ts": ts,
+                    "has_rpStart": idx_rp >= 0,
+                    "rp_snip": rp_snip,
+                    "body_snip": body_snip,
+                }
+            )
+        except Exception as e:
+            out.append({"hid": hid, "error": str(e)})
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="2026 全年 50/100 & 100/200 玩家池数据回溯抓取器")
     parser.add_argument("--probe-only", action="store_true", help="仅二分探测 2026 各月 Hand-ID 边界并测速，不抓全量")
+    parser.add_argument("--inspect-ids", default="", help="调试：查看指定逗号分隔 Hand-ID 的原始 HTML 特征")
     parser.add_argument("--months", default="", help="指定逗号分隔月份（如 2026-12,2026-11）；留空则按倒序抓完 2026 全年")
     parser.add_argument("--workers", type=int, default=8, help="并发 keep-alive 线程数（默认 8）")
     parser.add_argument("--delay", type=float, default=0.02, help="单线程基础请求间隔秒（默认 0.02）")
@@ -548,6 +583,13 @@ def main() -> None:
     POOL_DIR.mkdir(parents=True, exist_ok=True)
     detect_canonical_host()
     prog = load_progress()
+
+    if args.inspect_ids.strip():
+        hids = [int(x.strip()) for x in args.inspect_ids.split(",") if x.strip().isdigit()]
+        prog["inspect"] = inspect_raw_hids(hids)
+        save_progress(prog)
+        print(json.dumps(prog["inspect"], ensure_ascii=False, indent=2))
+        return
 
     if args.reset_bounds or not prog.get("bounds"):
         state_file = DATA_DIR / "state.json"
