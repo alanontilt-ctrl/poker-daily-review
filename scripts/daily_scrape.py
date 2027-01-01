@@ -5,14 +5,13 @@ Scrapes public hands for a target date (default: yesterday in UTC+8) across:
   - 100/200
   - 200/400+ (200/400, 300/600, 500/1000, 1000/2000+)
 
-Per-hand daily AI review is disabled by default; weekly 100+BB AI synthesis runs once
-a week via `.github/workflows/weekly_report.yml` (`scripts/weekly_report.py`).
+Daily per-hand AI review has been completely removed; weekly 100+BB AI synthesis
+runs once a week via `.github/workflows/weekly_report.yml` (`scripts/weekly_report.py`).
 
 Usage:
   python3 -u scripts/daily_scrape.py
   python3 -u scripts/daily_scrape.py --date 2026-12-31
   python3 -u scripts/daily_scrape.py --date 2026-12-31 --rebuild-only
-  python3 -u scripts/daily_scrape.py --date 2026-12-31 --with-ai --force-review
 """
 
 from __future__ import annotations
@@ -33,7 +32,6 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.ai_reviewer import review_tier_hands
 from scripts.hand_parser import TZ_CST, extract_rpstart, parse_hand
 from scripts.site_builder import build_all_pages
 from scripts.weekly_report import build_weekly_report
@@ -265,25 +263,32 @@ def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
     return (day_data, last_in_day_hid)
 
 
-def update_manifest(
-    day_data: dict[str, Any],
-    reviews_50_100: dict[str, Any],
-    reviews_100_200: dict[str, Any],
-) -> dict[str, Any]:
+def update_manifest(day_data: dict[str, Any]) -> dict[str, Any]:
     manifest = load_json(MANIFEST_FILE, {"days": [], "updated_at": ""})
-    days: list[dict[str, Any]] = [
+    existing_days: list[dict[str, Any]] = [
         d for d in manifest.get("days", []) if d.get("date") != day_data["date"]
     ]
+    # Normalize existing entries (remove legacy daily AI counts & backfill 100+BB counts)
+    cleaned_days: list[dict[str, Any]] = []
+    for d in existing_days:
+        entry = {k: v for k, v in d.items() if k not in {"reviewed_50_100", "reviewed_100_200"}}
+        if "count_100bb_50_100" not in entry or "count_100bb_100_200" not in entry:
+            hp = DATA_DIR / f"hands_{entry['date']}.json"
+            if hp.exists():
+                hd = load_json(hp, {})
+                hmap = hd.get("hands") or {}
+                entry["count_100bb_50_100"] = sum(
+                    1 for h in hmap.get("50_100", []) if float(h.get("pot_bb") or 0) >= 100.0
+                )
+                entry["count_100bb_100_200"] = sum(
+                    1 for h in hmap.get("100_200", []) if float(h.get("pot_bb") or 0) >= 100.0
+                )
+        cleaned_days.append(entry)
+
     hands = day_data["hands"]
-    reviewed_50_count = sum(
-        1 for h in hands.get("50_100", []) if str(h["hid"]) in reviews_50_100
-    )
-    reviewed_100_count = sum(
-        1 for h in hands.get("100_200", []) if str(h["hid"]) in reviews_100_200
-    )
     count_100bb_50 = sum(1 for h in hands.get("50_100", []) if float(h.get("pot_bb") or 0) >= 100.0)
     count_100bb_100 = sum(1 for h in hands.get("100_200", []) if float(h.get("pot_bb") or 0) >= 100.0)
-    days.append(
+    cleaned_days.append(
         {
             "date": day_data["date"],
             "count_50_100": len(hands.get("50_100", [])),
@@ -291,13 +296,11 @@ def update_manifest(
             "count_200_400_plus": len(hands.get("200_400_plus", [])),
             "count_100bb_50_100": count_100bb_50,
             "count_100bb_100_200": count_100bb_100,
-            "reviewed_50_100": reviewed_50_count,
-            "reviewed_100_200": reviewed_100_count,
             "private_skipped": int(day_data.get("private_skipped", 0)),
         }
     )
-    days.sort(key=lambda d: d["date"], reverse=True)
-    manifest["days"] = days
+    cleaned_days.sort(key=lambda d: d["date"], reverse=True)
+    manifest["days"] = cleaned_days
     manifest["updated_at"] = dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8")
     save_json(MANIFEST_FILE, manifest)
     return manifest
@@ -305,18 +308,14 @@ def update_manifest(
 
 def main() -> None:
     yesterday_cst = (dt.datetime.now(TZ_CST) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
-    parser = argparse.ArgumentParser(description="PokerBankrollTracker 每日手牌抓取与站点生成")
+    parser = argparse.ArgumentParser(description="PokerBankrollTracker 每日手牌抓取与纯牌谱站点生成")
     parser.add_argument("--date", default=yesterday_cst, help="目标日期 YYYY-MM-DD (UTC+8)，默认昨天")
     parser.add_argument("--rebuild-only", action="store_true", help="跳过网络抓取，仅基于本地 data/ 重建 HTML")
-    parser.add_argument("--with-ai", action="store_true", help="可选：手动开启单日逐手 AI 整理（默认关闭，仅走每周周报）")
-    parser.add_argument("--force-review", action="store_true", help="配合 --with-ai 强制重跑单日 AI 整理")
     parser.add_argument("--weekly-summary", action="store_true", help="立即调用 AI 刷新每周 100+BB 周报")
     args = parser.parse_args()
 
     target_date = args.date.strip()
     hands_file = DATA_DIR / f"hands_{target_date}.json"
-    reviews_50_file = DATA_DIR / f"reviews_50_100_{target_date}.json"
-    reviews_100_file = DATA_DIR / f"reviews_100_200_{target_date}.json"
 
     if args.rebuild_only:
         day_data = load_json(hands_file, None)
@@ -330,32 +329,10 @@ def main() -> None:
         if not state.get("last_date") or target_date >= state.get("last_date", ""):
             save_json(STATE_FILE, {"last_hid": last_hid, "last_date": target_date})
 
-    existing_reviews_50 = load_json(reviews_50_file, {})
-    existing_reviews_100 = load_json(reviews_100_file, {})
-    if args.with_ai:
-        reviews_50 = review_tier_hands(
-            day_data["hands"].get("50_100", []),
-            existing_reviews_50,
-            stakes_label="50/100",
-            force=args.force_review,
-        )
-        save_json(reviews_50_file, reviews_50)
-
-        reviews_100 = review_tier_hands(
-            day_data["hands"].get("100_200", []),
-            existing_reviews_100,
-            stakes_label="100/200",
-            force=args.force_review,
-        )
-        save_json(reviews_100_file, reviews_100)
-    else:
-        reviews_50 = existing_reviews_50
-        reviews_100 = existing_reviews_100
-
-    manifest = update_manifest(day_data, reviews_50, reviews_100)
+    manifest = update_manifest(day_data)
     build_all_pages(DATA_DIR, DOCS_DIR, manifest)
     build_weekly_report(DATA_DIR, DOCS_DIR, manifest, generate_summary=args.weekly_summary)
-    print(f"[DONE] {target_date} 处理完成！静态网页与 100+BB 周报索引已更新至 {DOCS_DIR}")
+    print(f"[DONE] {target_date} 处理完成！纯牌谱日常页面与 100+BB 周报索引已更新至 {DOCS_DIR}")
 
 
 if __name__ == "__main__":
