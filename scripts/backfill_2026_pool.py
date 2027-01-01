@@ -453,6 +453,9 @@ def scan_month(
                 tk = hand.get("stakes_key")
                 if tk not in {"50_100", "100_200"}:
                     continue
+                gt = str(hand.get("game_type") or "").lower()
+                if "tournament" in gt or "omaha" in gt or "plo" in gt:
+                    continue
                 pbb = float(hand.get("pot_bb") or 0.0)
                 if pbb <= 0:
                     continue
@@ -613,7 +616,6 @@ def main() -> None:
         print(f"  [{done_mark}] {m_str}: hid {b['start_hid']}..{b['end_hid']} ({span:,} IDs)")
 
     if args.probe_only:
-        prog["deep_probe"] = run_deep_retention_probe(workers=args.workers)
         # Run a quick 80-ID speed benchmark
         latest_m = sorted(bounds.keys())[-1]
         sample_start = bounds[latest_m]["start_hid"]

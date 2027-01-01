@@ -13,7 +13,7 @@ from typing import Any
 TZ_CST = dt.timezone(dt.timedelta(hours=8))
 
 RPSTART_RE = re.compile(
-    r"rpStart\(\s*(\d+)\s*,\s*'(\{.*?\})'\s*,\s*(\d+)\s*,",
+    r"rpStart\(\s*(\d+)\s*,\s*'((?:\\.|[^'\\])*)'\s*,\s*(\d+)\s*,",
     re.DOTALL,
 )
 
@@ -105,8 +105,154 @@ def classify_stakes(sb: Any, bb: Any) -> str | None:
     return None
 
 
+LEGACY_ACTION_MAP = {
+    "post sb": "sb",
+    "post bb": "bb",
+    "post blind": "tb",
+    "post dead blind": "tb",
+    "post ante": "ante",
+    "ante": "ante",
+    "post bb ante": "bba",
+    "post big blind ante": "bba",
+    "bb ante": "bba",
+    "straddle": "str",
+    "post straddle": "str",
+    "fold": "f",
+    "check": "ch",
+    "call": "c",
+    "call all-in": "ca",
+    "bet": "b",
+    "bet all-in": "ba",
+    "all-in": "ba",
+    "raise": "r",
+    "raise all-in": "ra",
+    "gets back": "unc",
+    "shows": "show",
+    "show": "show",
+    "mucked": "muck",
+    "muck": "muck",
+    "won": "won",
+}
+
+
+def _parse_legacy_rpstart_payload(raw: str) -> dict[str, Any] | None:
+    """Convert PokerBankrollTracker v1 pipe-delimited rpStart payload into v2 JSON dict shape."""
+    if "||" not in raw:
+        return None
+    header_part, body_part = raw.split("||", 1)
+    h_fields = header_part.split("/")
+    if len(h_fields) < 6:
+        return None
+
+    sb = safe_int(h_fields[0], 0)
+    bb = safe_int(h_fields[1], 0)
+    ante_val = safe_int(h_fields[2], 0)
+    game_name = h_fields[3].strip() or "NL Holdem"
+    game_kind = h_fields[4].strip() or "Cash Game"
+    seats = safe_int(h_fields[5], 9) or 9
+    bbante_flag = safe_int(h_fields[6], 0) if len(h_fields) > 6 else 0
+    board_str = h_fields[8].strip() if len(h_fields) > 8 else ""
+
+    tokens = body_part.split("|")
+    players: list[dict[str, Any]] = []
+    actions: list[dict[str, Any]] = []
+
+    in_actions = False
+    street_marker_map = {
+        "*** PREFLOP ***": "pre",
+        "*** FLOP ***": "f",
+        "*** TURN ***": "t",
+        "*** RIVER ***": "r",
+        "*** SHOW DOWN ***": "sd",
+        "*** SHOWDOWN ***": "sd",
+    }
+
+    for tok in tokens:
+        t = tok.strip()
+        if not t:
+            continue
+        upper_t = t.upper()
+        if upper_t in street_marker_map:
+            in_actions = True
+            st_code = street_marker_map[upper_t]
+            if st_code != "pre":
+                actions.append({"s": st_code})
+            continue
+
+        parts = t.split("/")
+        if not in_actions:
+            if len(parts) < 4:
+                continue
+            seat_raw = safe_int(parts[0], -1)
+            if seat_raw < 0:
+                continue
+            seat = seat_raw + 1
+            pos = parts[1].strip() or f"S{seat}"
+            cards_raw = parts[2].strip()
+            cards = "" if (not cards_raw or cards_raw.lower() == "xxxx") else cards_raw
+            stack = safe_int(parts[3], 0)
+            name = parts[5].strip() if len(parts) > 5 else ""
+            players.append(
+                {
+                    "seat": seat,
+                    "p": pos,
+                    "n": name,
+                    "s": stack,
+                    "c": cards,
+                    "h": 1 if name.lower() == "hero" else 0,
+                    "o": 0,
+                }
+            )
+        else:
+            if len(parts) < 2:
+                continue
+            seat_raw = safe_int(parts[0], -1)
+            if seat_raw < 0:
+                continue
+            seat = seat_raw + 1
+            verb = parts[1].strip().lower()
+            code = LEGACY_ACTION_MAP.get(verb)
+            if not code:
+                # Fallback substring match for rare variants
+                if "raise" in verb and "all-in" in verb:
+                    code = "ra"
+                elif "call" in verb and "all-in" in verb:
+                    code = "ca"
+                elif "bet" in verb and "all-in" in verb:
+                    code = "ba"
+                elif "straddle" in verb:
+                    code = "str"
+                elif "ante" in verb:
+                    code = "bba" if "bb" in verb else "ante"
+                else:
+                    continue
+
+            act_obj: dict[str, Any] = {"a": code, "p": seat}
+            if code == "show":
+                if len(parts) > 2 and parts[2].strip() and parts[2].strip().lower() != "xxxx":
+                    act_obj["sc"] = parts[2].strip()
+            elif code not in {"f", "ch", "muck"} and len(parts) > 2:
+                act_obj["v"] = safe_int(parts[2], 0)
+            actions.append(act_obj)
+
+    return {
+        "game": {
+            "sb": sb,
+            "bb": bb,
+            "bbante": ante_val if bbante_flag else 0,
+            "ante": 0 if bbante_flag else ante_val,
+            "g": game_name,
+            "t": game_kind,
+            "seats": seats,
+        },
+        "players": players,
+        "board": [board_str] if board_str else [],
+        "actions": actions,
+    }
+
+
 def extract_rpstart(html_text: str) -> tuple[str, int | None, dict[str, Any] | None, int | None]:
-    """Inspect a replayer HTML page.
+    """Inspect a replayer HTML page (supports both modern JSON v2 and legacy pipe-delimited v1).
 
     Returns: (status, hid, payload_dict, ts_ms)
       status in {'ok', 'private', 'not_found'}
@@ -119,10 +265,19 @@ def extract_rpstart(html_text: str) -> tuple[str, int | None, dict[str, Any] | N
         return ("not_found", None, None, None)
 
     hid = int(match.group(1))
+    raw_body = match.group(2).replace("\\'", "'")
     ts_ms = int(match.group(3))
-    try:
-        payload = json.loads(match.group(2))
-    except json.JSONDecodeError:
+
+    stripped = raw_body.lstrip()
+    if stripped.startswith("{"):
+        try:
+            payload = json.loads(stripped)
+        except json.JSONDecodeError:
+            return ("not_found", hid, None, ts_ms)
+        return ("ok", hid, payload, ts_ms)
+
+    payload = _parse_legacy_rpstart_payload(raw_body)
+    if payload is None:
         return ("not_found", hid, None, ts_ms)
     return ("ok", hid, payload, ts_ms)
 
@@ -316,6 +471,9 @@ def parse_hand(hid: int, payload: dict[str, Any], ts_ms: int) -> dict[str, Any]:
                     "text": f"{player['label']} {label_zh} {fmt_num(val)}{bb_str}{pct_str}",
                 }
             )
+        elif code == "unc":
+            pot = max(0, pot - val)
+            total_contrib[seat] = max(0, total_contrib.get(seat, 0) - val)
         elif code == "show":
             sc = split_cards(act.get("sc"))
             cards_disp = " ".join(card_to_pretty(c) for c in (player.get("cards") or sc))
@@ -726,7 +884,10 @@ def to_pokerstars_hh(
                 last_aggressor = s
                 ai = " and is all-in" if code == "ra" else ""
                 lines.append(f"{pname}: raises ${inc} to ${val}{ai}")
-            elif code == "show":
+            elif code == "unc":
+            pot = max(0, pot - val)
+            total_contrib[seat] = max(0, total_contrib.get(seat, 0) - val)
+        elif code == "show":
                 shown_seats.add(s)
             elif code == "muck":
                 mucked_seats.add(s)

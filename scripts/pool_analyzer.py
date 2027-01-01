@@ -450,6 +450,9 @@ def extract_features_from_day_data(
     out: dict[str, list[dict[str, Any]]] = {"50_100": [], "100_200": []}
     for tier in ("50_100", "100_200"):
         for h in hands_by_tier.get(tier) or []:
+            gt = str(h.get("game_type") or "").lower()
+            if "tournament" in gt or "omaha" in gt or "plo" in gt:
+                continue
             pbb = float(h.get("pot_bb") or 0.0)
             if 0 < pbb <= max_pot_bb:
                 out[tier].append(extract_pool_feature(h, date_str, player_db=player_db))
