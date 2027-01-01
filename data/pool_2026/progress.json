@@ -1,0 +1,92 @@
+{
+  "bounds": {
+    "2026-01": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1767196800000,
+      "end_ms": 1769875200000
+    },
+    "2026-02": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1769875200000,
+      "end_ms": 1772294400000
+    },
+    "2026-03": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1772294400000,
+      "end_ms": 1774972800000
+    },
+    "2026-04": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1774972800000,
+      "end_ms": 1777564800000
+    },
+    "2026-05": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1777564800000,
+      "end_ms": 1780243200000
+    },
+    "2026-06": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1780243200000,
+      "end_ms": 1782835200000
+    },
+    "2026-07": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1782835200000,
+      "end_ms": 1785513600000
+    },
+    "2026-08": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1785513600000,
+      "end_ms": 1788192000000
+    },
+    "2026-09": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1788192000000,
+      "end_ms": 1790784000000
+    },
+    "2026-10": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1790784000000,
+      "end_ms": 1793462400000
+    },
+    "2026-11": {
+      "start_hid": 1,
+      "end_hid": 36,
+      "start_ms": 1793462400000,
+      "end_ms": 1796054400000
+    },
+    "2026-12": {
+      "start_hid": 1,
+      "end_hid": 449576,
+      "start_ms": 1796054400000,
+      "end_ms": 1798732800000
+    }
+  },
+  "completed_months": [],
+  "month_cursors": {},
+  "total_scanned_ids": 0,
+  "total_target_ids": 449972,
+  "oversized_skipped": 0,
+  "private_skipped": 0,
+  "status": "probed",
+  "updated_at": "2027-01-02 03:06:07 UTC+8",
+  "benchmark": {
+    "workers": 8,
+    "delay_s": 0.02,
+    "rate_ids_per_sec": 41.12,
+    "ok_cnt": 80,
+    "sample_n": 80,
+    "est_full_year_minutes": 182.4
+  }
+}
