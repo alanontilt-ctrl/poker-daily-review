@@ -1,1034 +1,1129 @@
 {
-  "period": "2026-12 ~ 2026-12（已覆盖 1/12 个月）",
+  "period": "2026-01 ~ 2026-12（已覆盖 12/12 个月）",
   "max_pot_bb": 1200.0,
   "meta": {
     "months_covered": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
       "2026-12"
     ],
     "completed_months": [
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
       "2026-12"
     ],
-    "total_scanned_ids": 16800,
+    "total_scanned_ids": 246335,
     "total_target_ids": 246335,
-    "oversized_skipped": 32,
-    "private_skipped": 7407,
-    "status": "partial",
-    "updated_at": "2027-01-02 03:27:19 UTC+8"
+    "oversized_skipped": 704,
+    "private_skipped": 95432,
+    "status": "completed",
+    "updated_at": "2027-01-02 04:27:19 UTC+8"
   },
   "stakes_50_100": {
     "overall": {
-      "sample_count": 983,
-      "avg_pot_bb": 143.8,
-      "median_pot_bb": 99.8,
-      "max_pot_bb": 1049.5,
-      "avg_eff_stack_bb": 181.8,
+      "sample_count": 12815,
+      "avg_pot_bb": 142.2,
+      "median_pot_bb": 98.5,
+      "max_pot_bb": 1109.0,
+      "avg_eff_stack_bb": 182.7,
       "median_eff_stack_bb": 160.0,
       "stack_depth_buckets": {
-        "深筹 (>120bb)": 495,
-        "中常规 (50-120bb)": 227,
-        "未知": 244,
-        "偏浅 (<50bb)": 17
+        "深筹 (>120bb)": 6963,
+        "中常规 (50-120bb)": 3098,
+        "未知": 2502,
+        "偏浅 (<50bb)": 252
       },
       "pot_size_buckets": {
-        "30-60BB": 182,
-        "100-300BB": 370,
-        "60-100BB": 189,
-        "<30BB": 121,
-        "300-1200BB": 121
+        "100-300BB": 4784,
+        "60-100BB": 2538,
+        "<30BB": 1505,
+        "30-60BB": 2430,
+        "300-1200BB": 1558
       },
       "monthly_counts": {
+        "2026-01": 1026,
+        "2026-02": 740,
+        "2026-03": 1223,
+        "2026-04": 1228,
+        "2026-05": 1093,
+        "2026-06": 1130,
+        "2026-07": 1300,
+        "2026-08": 1150,
+        "2026-09": 1183,
+        "2026-10": 813,
+        "2026-11": 946,
         "2026-12": 983
       },
       "preflop": {
-        "limp_hands": 264,
+        "limp_hands": 3446,
         "limp_rate_pct": 26.9,
-        "straddle_hands": 24,
-        "straddle_rate_pct": 2.4,
-        "cold_call_hands": 472,
-        "cold_call_rate_pct": 48.0,
-        "three_bet_pot_rate_pct": 41.0,
-        "four_bet_plus_rate_pct": 11.2,
-        "open_size_samples": 940,
+        "straddle_hands": 462,
+        "straddle_rate_pct": 3.6,
+        "cold_call_hands": 6419,
+        "cold_call_rate_pct": 50.1,
+        "three_bet_pot_rate_pct": 41.8,
+        "four_bet_plus_rate_pct": 12.0,
+        "open_size_samples": 12431,
         "median_open_bb": 3.0,
-        "mean_open_bb": 3.61,
+        "mean_open_bb": 3.84,
         "open_size_buckets": {
-          "2.5-3.5bb": 664,
-          ">5bb": 75,
-          "3.5-5bb": 183,
-          "<2.5bb": 18
+          "2.5-3.5bb": 8408,
+          "3.5-5bb": 2405,
+          ">5bb": 1327,
+          "<2.5bb": 291
         },
         "pot_type_counts": {
-          "SRP (单次加注底池)": 383,
-          "ISO Pot (隔离加注底池)": 155,
-          "3BP (3-Bet底池)": 205,
-          "Squeeze 3BP (挤压3-Bet底池)": 82,
-          "4BP (4-Bet底池)": 81,
-          "Limped Pot (平跟底池)": 42,
-          "5BP (5-Bet底池)": 26,
-          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 6,
-          "6BP (6-Bet底池)": 3
+          "Squeeze 3BP (挤压3-Bet底池)": 1141,
+          "ISO Pot (隔离加注底池)": 2143,
+          "4BP (4-Bet底池)": 1130,
+          "3BP (3-Bet底池)": 2564,
+          "SRP (单次加注底池)": 4945,
+          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 123,
+          "5BP (5-Bet底池)": 348,
+          "Limped Pot (平跟底池)": 364,
+          "6BP (6-Bet底池)": 48,
+          "7BP (7-Bet底池)": 8,
+          "8BP (8-Bet底池)": 1
         }
       },
       "postflop": {
-        "saw_flop_hands": 926,
-        "saw_flop_rate_pct": 94.2,
-        "hu_flop_hands": 430,
-        "multiway_flop_hands": 496,
-        "multiway_rate_pct": 53.6,
-        "avg_flop_players": 2.92,
-        "cbet_opportunities": 884,
-        "cbet_done": 524,
-        "cbet_rate_pct": 59.3,
-        "cbet_median_pct_pot": 40.0,
-        "cbet_mean_pct_pot": 45.1,
+        "saw_flop_hands": 11958,
+        "saw_flop_rate_pct": 93.3,
+        "hu_flop_hands": 5993,
+        "multiway_flop_hands": 5965,
+        "multiway_rate_pct": 49.9,
+        "avg_flop_players": 2.87,
+        "cbet_opportunities": 11600,
+        "cbet_done": 6667,
+        "cbet_rate_pct": 57.5,
+        "cbet_median_pct_pot": 39.2,
+        "cbet_mean_pct_pot": 43.4,
         "cbet_size_buckets": {
-          "40-75%": 246,
-          "<40%": 250,
-          "75-105%": 16,
-          ">105%": 11
+          "<40%": 3344,
+          "40-75%": 2962,
+          ">105%": 89,
+          "75-105%": 255
         },
-        "vs_cbet_decisions": 684,
-        "fold_to_cbet_pct": 20.5,
-        "call_cbet_pct": 62.6,
-        "raise_cbet_pct": 17.0,
-        "turn_double_barrel_opp": 481,
-        "turn_double_barrel_done": 232,
-        "turn_double_barrel_pct": 48.2,
-        "river_triple_barrel_opp": 174,
-        "river_triple_barrel_done": 65,
-        "river_triple_barrel_pct": 37.4,
-        "donk_bet_hands": 104,
-        "donk_bet_rate_pct": 11.2,
+        "vs_cbet_decisions": 8882,
+        "fold_to_cbet_pct": 20.7,
+        "call_cbet_pct": 63.3,
+        "raise_cbet_pct": 16.0,
+        "turn_double_barrel_opp": 6081,
+        "turn_double_barrel_done": 2917,
+        "turn_double_barrel_pct": 48.0,
+        "river_triple_barrel_opp": 2179,
+        "river_triple_barrel_done": 990,
+        "river_triple_barrel_pct": 45.4,
+        "donk_bet_hands": 1366,
+        "donk_bet_rate_pct": 11.4,
         "donk_by_street": {
-          "Turn": 53,
-          "Flop": 51
+          "Turn": 634,
+          "Flop": 732
         },
-        "check_raise_hands": 195,
-        "check_raise_rate_pct": 21.1,
+        "check_raise_hands": 2507,
+        "check_raise_rate_pct": 21.0,
         "check_raise_by_street": {
-          "Turn": 72,
-          "Flop": 114,
-          "River": 18
+          "Flop": 1449,
+          "Turn": 891,
+          "River": 326
         },
-        "checked_down_2plus_streets": 138,
-        "checked_down_rate_pct": 14.9,
+        "checked_down_2plus_streets": 1917,
+        "checked_down_rate_pct": 16.0,
         "bet_sizing_by_street": {
           "Flop": {
-            "count": 715,
-            "median_pct_pot": 42.1,
-            "mean_pct_pot": 46.8,
+            "count": 9060,
+            "median_pct_pot": 40.5,
+            "mean_pct_pot": 45.9,
             "buckets": {
-              "40-75%": 368,
-              "<40%": 302,
-              "75-105%": 32,
-              ">105%": 13
+              "<40%": 4153,
+              "40-75%": 4236,
+              ">105%": 191,
+              "75-105%": 480
             }
           },
           "Turn": {
-            "count": 632,
-            "median_pct_pot": 57.1,
-            "mean_pct_pot": 64.0,
+            "count": 7907,
+            "median_pct_pot": 59.7,
+            "mean_pct_pot": 67.3,
             "buckets": {
-              "40-75%": 308,
-              "<40%": 156,
-              "75-105%": 114,
-              ">105%": 54
+              "40-75%": 3953,
+              "75-105%": 1477,
+              ">105%": 807,
+              "<40%": 1670
             }
           },
           "River": {
-            "count": 488,
-            "median_pct_pot": 63.2,
-            "mean_pct_pot": 79.6,
+            "count": 6291,
+            "median_pct_pot": 64.9,
+            "mean_pct_pot": 81.1,
             "buckets": {
-              ">105%": 104,
-              "40-75%": 194,
-              "75-105%": 87,
-              "<40%": 103
+              ">105%": 1303,
+              "75-105%": 1204,
+              "40-75%": 2367,
+              "<40%": 1417
             }
           }
         },
         "response_by_street": {
           "Flop": {
-            "decisions": 1371,
-            "fold_pct": 26.8,
-            "call_pct": 56.8,
-            "raise_pct": 16.4
+            "decisions": 17156,
+            "fold_pct": 26.9,
+            "call_pct": 56.9,
+            "raise_pct": 16.2
           },
           "Turn": {
-            "decisions": 954,
-            "fold_pct": 25.8,
-            "call_pct": 56.4,
-            "raise_pct": 17.8
+            "decisions": 12019,
+            "fold_pct": 27.6,
+            "call_pct": 56.0,
+            "raise_pct": 16.3
           },
           "River": {
-            "decisions": 630,
-            "fold_pct": 34.3,
-            "call_pct": 50.2,
-            "raise_pct": 15.6
+            "decisions": 7852,
+            "fold_pct": 37.7,
+            "call_pct": 47.0,
+            "raise_pct": 15.3
           }
         }
       },
       "endings": {
-        "单方亮牌": 614,
-        "River弃牌结束": 121,
-        "未完结决策点": 32,
-        "Flop弃牌结束": 42,
-        "Turn弃牌结束": 83,
-        "Preflop弃牌结束": 29,
-        "完整摊牌": 24,
-        "摊牌未知": 38
+        "完整摊牌": 432,
+        "单方亮牌": 7458,
+        "Turn弃牌结束": 1195,
+        "摊牌未知": 530,
+        "未完结决策点": 453,
+        "River弃牌结束": 1847,
+        "Preflop弃牌结束": 386,
+        "Flop弃牌结束": 514
       },
       "archetypes": {
-        "娱乐/松鱼": 187,
-        "偏紧/谨慎": 34,
-        "松凶/激进": 15,
-        "常客(Reg)": 112,
-        "情绪化/上头": 9,
-        "跟注站": 11
+        "娱乐/松鱼": 3394,
+        "常客(Reg)": 2262,
+        "松凶/激进": 658,
+        "偏紧/谨慎": 1073,
+        "跟注站": 462,
+        "情绪化/上头": 254
       }
     },
     "small_pots_under_100bb": {
-      "sample_count": 492,
-      "avg_pot_bb": 52.1,
-      "median_pot_bb": 50.0,
+      "sample_count": 6473,
+      "avg_pot_bb": 52.2,
+      "median_pot_bb": 50.5,
       "max_pot_bb": 99.8,
-      "avg_eff_stack_bb": 173.6,
+      "avg_eff_stack_bb": 171.4,
       "median_eff_stack_bb": 150.0,
       "stack_depth_buckets": {
-        "深筹 (>120bb)": 197,
-        "中常规 (50-120bb)": 103,
-        "未知": 180,
-        "偏浅 (<50bb)": 12
+        "中常规 (50-120bb)": 1659,
+        "深筹 (>120bb)": 3018,
+        "未知": 1590,
+        "偏浅 (<50bb)": 206
       },
       "pot_size_buckets": {
-        "30-60BB": 182,
-        "60-100BB": 189,
-        "<30BB": 121
+        "60-100BB": 2538,
+        "<30BB": 1505,
+        "30-60BB": 2430
       },
       "monthly_counts": {
+        "2026-01": 516,
+        "2026-02": 378,
+        "2026-03": 572,
+        "2026-04": 596,
+        "2026-05": 526,
+        "2026-06": 576,
+        "2026-07": 737,
+        "2026-08": 583,
+        "2026-09": 641,
+        "2026-10": 394,
+        "2026-11": 462,
         "2026-12": 492
       },
       "preflop": {
-        "limp_hands": 146,
-        "limp_rate_pct": 29.7,
-        "straddle_hands": 7,
-        "straddle_rate_pct": 1.4,
-        "cold_call_hands": 219,
-        "cold_call_rate_pct": 44.5,
-        "three_bet_pot_rate_pct": 29.1,
-        "four_bet_plus_rate_pct": 5.1,
-        "open_size_samples": 461,
+        "limp_hands": 1746,
+        "limp_rate_pct": 27.0,
+        "straddle_hands": 159,
+        "straddle_rate_pct": 2.5,
+        "cold_call_hands": 3139,
+        "cold_call_rate_pct": 48.5,
+        "three_bet_pot_rate_pct": 27.5,
+        "four_bet_plus_rate_pct": 4.6,
+        "open_size_samples": 6235,
         "median_open_bb": 3.0,
-        "mean_open_bb": 3.55,
+        "mean_open_bb": 3.74,
         "open_size_buckets": {
-          "2.5-3.5bb": 325,
-          ">5bb": 31,
-          "3.5-5bb": 94,
-          "<2.5bb": 11
+          "3.5-5bb": 1168,
+          "2.5-3.5bb": 4351,
+          ">5bb": 572,
+          "<2.5bb": 144
         },
         "pot_type_counts": {
-          "SRP (单次加注底池)": 228,
-          "ISO Pot (隔离加注底池)": 90,
-          "3BP (3-Bet底池)": 94,
-          "4BP (4-Bet底池)": 22,
-          "Limped Pot (平跟底池)": 31,
-          "5BP (5-Bet底池)": 3,
-          "Squeeze 3BP (挤压3-Bet底池)": 21,
-          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 3
+          "ISO Pot (隔离加注底池)": 1217,
+          "3BP (3-Bet底池)": 1114,
+          "SRP (单次加注底池)": 3243,
+          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 42,
+          "Limped Pot (平跟底池)": 232,
+          "Squeeze 3BP (挤压3-Bet底池)": 325,
+          "4BP (4-Bet底池)": 276,
+          "5BP (5-Bet底池)": 24
         }
       },
       "postflop": {
-        "saw_flop_hands": 462,
-        "saw_flop_rate_pct": 93.9,
-        "hu_flop_hands": 204,
-        "multiway_flop_hands": 258,
-        "multiway_rate_pct": 55.8,
-        "avg_flop_players": 3.0,
-        "cbet_opportunities": 431,
-        "cbet_done": 240,
-        "cbet_rate_pct": 55.7,
-        "cbet_median_pct_pot": 40.0,
-        "cbet_mean_pct_pot": 43.5,
+        "saw_flop_hands": 6007,
+        "saw_flop_rate_pct": 92.8,
+        "hu_flop_hands": 2855,
+        "multiway_flop_hands": 3152,
+        "multiway_rate_pct": 52.5,
+        "avg_flop_players": 2.93,
+        "cbet_opportunities": 5782,
+        "cbet_done": 3011,
+        "cbet_rate_pct": 52.1,
+        "cbet_median_pct_pot": 38.5,
+        "cbet_mean_pct_pot": 41.7,
         "cbet_size_buckets": {
-          "40-75%": 118,
-          "<40%": 111,
-          "75-105%": 7,
-          ">105%": 3
+          "40-75%": 1342,
+          "<40%": 1546,
+          ">105%": 30,
+          "75-105%": 88
         },
-        "vs_cbet_decisions": 307,
-        "fold_to_cbet_pct": 25.1,
-        "call_cbet_pct": 65.1,
-        "raise_cbet_pct": 9.8,
-        "turn_double_barrel_opp": 207,
-        "turn_double_barrel_done": 98,
-        "turn_double_barrel_pct": 47.3,
-        "river_triple_barrel_opp": 57,
-        "river_triple_barrel_done": 19,
-        "river_triple_barrel_pct": 33.3,
-        "donk_bet_hands": 39,
-        "donk_bet_rate_pct": 8.4,
+        "vs_cbet_decisions": 3932,
+        "fold_to_cbet_pct": 23.6,
+        "call_cbet_pct": 65.9,
+        "raise_cbet_pct": 10.5,
+        "turn_double_barrel_opp": 2595,
+        "turn_double_barrel_done": 1119,
+        "turn_double_barrel_pct": 43.1,
+        "river_triple_barrel_opp": 688,
+        "river_triple_barrel_done": 271,
+        "river_triple_barrel_pct": 39.4,
+        "donk_bet_hands": 511,
+        "donk_bet_rate_pct": 8.5,
         "donk_by_street": {
-          "Turn": 18,
-          "Flop": 21
+          "Flop": 320,
+          "Turn": 191
         },
-        "check_raise_hands": 58,
-        "check_raise_rate_pct": 12.6,
+        "check_raise_hands": 730,
+        "check_raise_rate_pct": 12.2,
         "check_raise_by_street": {
-          "Flop": 37,
-          "River": 5,
-          "Turn": 17
+          "Flop": 435,
+          "River": 90,
+          "Turn": 221
         },
-        "checked_down_2plus_streets": 80,
-        "checked_down_rate_pct": 17.3,
+        "checked_down_2plus_streets": 1057,
+        "checked_down_rate_pct": 17.6,
         "bet_sizing_by_street": {
           "Flop": {
-            "count": 332,
-            "median_pct_pot": 42.0,
-            "mean_pct_pot": 45.4,
+            "count": 4176,
+            "median_pct_pot": 40.0,
+            "mean_pct_pot": 44.3,
             "buckets": {
-              "40-75%": 178,
-              "<40%": 136,
-              "75-105%": 15,
-              ">105%": 3
+              "40-75%": 1996,
+              "<40%": 1920,
+              ">105%": 63,
+              "75-105%": 197
             }
           },
           "Turn": {
-            "count": 277,
-            "median_pct_pot": 55.6,
-            "mean_pct_pot": 61.4,
+            "count": 3546,
+            "median_pct_pot": 58.3,
+            "mean_pct_pot": 64.0,
             "buckets": {
-              "40-75%": 139,
-              "<40%": 69,
-              "75-105%": 48,
-              ">105%": 21
+              "75-105%": 659,
+              ">105%": 299,
+              "40-75%": 1815,
+              "<40%": 773
             }
           },
           "River": {
-            "count": 217,
-            "median_pct_pot": 59.6,
-            "mean_pct_pot": 74.0,
+            "count": 2874,
+            "median_pct_pot": 59.8,
+            "mean_pct_pot": 69.8,
             "buckets": {
-              ">105%": 36,
-              "75-105%": 37,
-              "<40%": 49,
-              "40-75%": 95
+              ">105%": 417,
+              "75-105%": 557,
+              "40-75%": 1163,
+              "<40%": 737
             }
           }
         },
         "response_by_street": {
           "Flop": {
-            "decisions": 556,
-            "fold_pct": 29.1,
-            "call_pct": 60.3,
-            "raise_pct": 10.6
+            "decisions": 7085,
+            "fold_pct": 31.1,
+            "call_pct": 58.0,
+            "raise_pct": 10.9
           },
           "Turn": {
-            "decisions": 394,
-            "fold_pct": 37.1,
-            "call_pct": 52.3,
-            "raise_pct": 10.7
+            "decisions": 5164,
+            "fold_pct": 38.2,
+            "call_pct": 52.0,
+            "raise_pct": 9.8
           },
           "River": {
-            "decisions": 276,
-            "fold_pct": 41.7,
-            "call_pct": 46.4,
-            "raise_pct": 12.0
+            "decisions": 3420,
+            "fold_pct": 43.5,
+            "call_pct": 46.8,
+            "raise_pct": 9.7
           }
         }
       },
       "endings": {
-        "单方亮牌": 278,
-        "未完结决策点": 16,
-        "River弃牌结束": 58,
-        "Flop弃牌结束": 32,
-        "Turn弃牌结束": 50,
-        "Preflop弃牌结束": 17,
-        "完整摊牌": 15,
-        "摊牌未知": 26
+        "单方亮牌": 3508,
+        "摊牌未知": 370,
+        "未完结决策点": 214,
+        "River弃牌结束": 825,
+        "完整摊牌": 200,
+        "Preflop弃牌结束": 221,
+        "Turn弃牌结束": 734,
+        "Flop弃牌结束": 401
       },
       "archetypes": {
-        "偏紧/谨慎": 13,
-        "娱乐/松鱼": 77,
-        "常客(Reg)": 61,
-        "松凶/激进": 6,
-        "跟注站": 5,
-        "情绪化/上头": 5
+        "娱乐/松鱼": 1633,
+        "松凶/激进": 341,
+        "常客(Reg)": 1281,
+        "偏紧/谨慎": 567,
+        "跟注站": 270,
+        "情绪化/上头": 113
       }
     },
     "big_pots_100_to_1200bb": {
-      "sample_count": 491,
-      "avg_pot_bb": 235.8,
-      "median_pot_bb": 190.5,
-      "max_pot_bb": 1049.5,
-      "avg_eff_stack_bb": 187.8,
-      "median_eff_stack_bb": 160.0,
+      "sample_count": 6342,
+      "avg_pot_bb": 234.2,
+      "median_pot_bb": 195.0,
+      "max_pot_bb": 1109.0,
+      "avg_eff_stack_bb": 192.8,
+      "median_eff_stack_bb": 180.0,
       "stack_depth_buckets": {
-        "未知": 64,
-        "中常规 (50-120bb)": 124,
-        "深筹 (>120bb)": 298,
-        "偏浅 (<50bb)": 5
+        "深筹 (>120bb)": 3945,
+        "中常规 (50-120bb)": 1439,
+        "未知": 912,
+        "偏浅 (<50bb)": 46
       },
       "pot_size_buckets": {
-        "100-300BB": 370,
-        "300-1200BB": 121
+        "100-300BB": 4784,
+        "300-1200BB": 1558
       },
       "monthly_counts": {
+        "2026-01": 510,
+        "2026-02": 362,
+        "2026-03": 651,
+        "2026-04": 632,
+        "2026-05": 567,
+        "2026-06": 554,
+        "2026-07": 563,
+        "2026-08": 567,
+        "2026-09": 542,
+        "2026-10": 419,
+        "2026-11": 484,
         "2026-12": 491
       },
       "preflop": {
-        "limp_hands": 118,
-        "limp_rate_pct": 24.0,
-        "straddle_hands": 17,
-        "straddle_rate_pct": 3.5,
-        "cold_call_hands": 253,
-        "cold_call_rate_pct": 51.5,
-        "three_bet_pot_rate_pct": 53.0,
-        "four_bet_plus_rate_pct": 17.3,
-        "open_size_samples": 479,
+        "limp_hands": 1700,
+        "limp_rate_pct": 26.8,
+        "straddle_hands": 303,
+        "straddle_rate_pct": 4.8,
+        "cold_call_hands": 3280,
+        "cold_call_rate_pct": 51.7,
+        "three_bet_pot_rate_pct": 56.5,
+        "four_bet_plus_rate_pct": 19.5,
+        "open_size_samples": 6196,
         "median_open_bb": 3.0,
-        "mean_open_bb": 3.66,
+        "mean_open_bb": 3.94,
         "open_size_buckets": {
-          "2.5-3.5bb": 339,
-          "3.5-5bb": 89,
-          ">5bb": 44,
-          "<2.5bb": 7
+          "2.5-3.5bb": 4057,
+          ">5bb": 755,
+          "3.5-5bb": 1237,
+          "<2.5bb": 147
         },
         "pot_type_counts": {
-          "SRP (单次加注底池)": 155,
-          "ISO Pot (隔离加注底池)": 65,
-          "Squeeze 3BP (挤压3-Bet底池)": 61,
-          "3BP (3-Bet底池)": 111,
-          "4BP (4-Bet底池)": 59,
-          "5BP (5-Bet底池)": 23,
-          "Limped Pot (平跟底池)": 11,
-          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 3,
-          "6BP (6-Bet底池)": 3
+          "Squeeze 3BP (挤压3-Bet底池)": 816,
+          "4BP (4-Bet底池)": 854,
+          "ISO Pot (隔离加注底池)": 926,
+          "3BP (3-Bet底池)": 1450,
+          "SRP (单次加注底池)": 1702,
+          "5BP (5-Bet底池)": 324,
+          "6BP (6-Bet底池)": 48,
+          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 81,
+          "Limped Pot (平跟底池)": 132,
+          "7BP (7-Bet底池)": 8,
+          "8BP (8-Bet底池)": 1
         }
       },
       "postflop": {
-        "saw_flop_hands": 464,
-        "saw_flop_rate_pct": 94.5,
-        "hu_flop_hands": 226,
-        "multiway_flop_hands": 238,
-        "multiway_rate_pct": 51.3,
-        "avg_flop_players": 2.83,
-        "cbet_opportunities": 453,
-        "cbet_done": 284,
-        "cbet_rate_pct": 62.7,
+        "saw_flop_hands": 5951,
+        "saw_flop_rate_pct": 93.8,
+        "hu_flop_hands": 3138,
+        "multiway_flop_hands": 2813,
+        "multiway_rate_pct": 47.3,
+        "avg_flop_players": 2.8,
+        "cbet_opportunities": 5818,
+        "cbet_done": 3656,
+        "cbet_rate_pct": 62.8,
         "cbet_median_pct_pot": 40.0,
-        "cbet_mean_pct_pot": 46.4,
+        "cbet_mean_pct_pot": 44.7,
         "cbet_size_buckets": {
-          "40-75%": 128,
-          "<40%": 139,
-          "75-105%": 9,
-          ">105%": 8
+          "<40%": 1798,
+          "40-75%": 1620,
+          "75-105%": 167,
+          ">105%": 59
         },
-        "vs_cbet_decisions": 377,
-        "fold_to_cbet_pct": 16.7,
-        "call_cbet_pct": 60.5,
-        "raise_cbet_pct": 22.8,
-        "turn_double_barrel_opp": 274,
-        "turn_double_barrel_done": 134,
-        "turn_double_barrel_pct": 48.9,
-        "river_triple_barrel_opp": 117,
-        "river_triple_barrel_done": 46,
-        "river_triple_barrel_pct": 39.3,
-        "donk_bet_hands": 65,
-        "donk_bet_rate_pct": 14.0,
+        "vs_cbet_decisions": 4950,
+        "fold_to_cbet_pct": 18.4,
+        "call_cbet_pct": 61.2,
+        "raise_cbet_pct": 20.4,
+        "turn_double_barrel_opp": 3486,
+        "turn_double_barrel_done": 1798,
+        "turn_double_barrel_pct": 51.6,
+        "river_triple_barrel_opp": 1491,
+        "river_triple_barrel_done": 719,
+        "river_triple_barrel_pct": 48.2,
+        "donk_bet_hands": 855,
+        "donk_bet_rate_pct": 14.4,
         "donk_by_street": {
-          "Flop": 30,
-          "Turn": 35
+          "Turn": 443,
+          "Flop": 412
         },
-        "check_raise_hands": 137,
-        "check_raise_rate_pct": 29.5,
+        "check_raise_hands": 1777,
+        "check_raise_rate_pct": 29.9,
         "check_raise_by_street": {
-          "Turn": 55,
-          "Flop": 77,
-          "River": 13
+          "Flop": 1014,
+          "Turn": 670,
+          "River": 236
         },
-        "checked_down_2plus_streets": 58,
-        "checked_down_rate_pct": 12.5,
+        "checked_down_2plus_streets": 860,
+        "checked_down_rate_pct": 14.5,
         "bet_sizing_by_street": {
           "Flop": {
-            "count": 383,
-            "median_pct_pot": 42.1,
-            "mean_pct_pot": 48.0,
+            "count": 4884,
+            "median_pct_pot": 41.4,
+            "mean_pct_pot": 47.2,
             "buckets": {
-              "40-75%": 190,
-              "<40%": 166,
-              "75-105%": 17,
-              ">105%": 10
+              "<40%": 2233,
+              "40-75%": 2240,
+              "75-105%": 283,
+              ">105%": 128
             }
           },
           "Turn": {
-            "count": 355,
-            "median_pct_pot": 58.8,
-            "mean_pct_pot": 65.9,
+            "count": 4361,
+            "median_pct_pot": 61.1,
+            "mean_pct_pot": 69.9,
             "buckets": {
-              "<40%": 87,
-              "75-105%": 66,
-              "40-75%": 169,
-              ">105%": 33
+              "40-75%": 2138,
+              ">105%": 508,
+              "<40%": 897,
+              "75-105%": 818
             }
           },
           "River": {
-            "count": 271,
-            "median_pct_pot": 68.2,
-            "mean_pct_pot": 84.1,
+            "count": 3417,
+            "median_pct_pot": 69.6,
+            "mean_pct_pot": 90.7,
             "buckets": {
-              "40-75%": 99,
-              "<40%": 54,
-              "75-105%": 50,
-              ">105%": 68
+              ">105%": 886,
+              "40-75%": 1204,
+              "<40%": 680,
+              "75-105%": 647
             }
           }
         },
         "response_by_street": {
           "Flop": {
-            "decisions": 815,
-            "fold_pct": 25.2,
-            "call_pct": 54.5,
-            "raise_pct": 20.4
+            "decisions": 10071,
+            "fold_pct": 23.9,
+            "call_pct": 56.2,
+            "raise_pct": 19.9
           },
           "Turn": {
-            "decisions": 560,
-            "fold_pct": 17.9,
-            "call_pct": 59.3,
-            "raise_pct": 22.9
+            "decisions": 6855,
+            "fold_pct": 19.7,
+            "call_pct": 59.0,
+            "raise_pct": 21.3
           },
           "River": {
-            "decisions": 354,
-            "fold_pct": 28.5,
-            "call_pct": 53.1,
-            "raise_pct": 18.4
+            "decisions": 4432,
+            "fold_pct": 33.3,
+            "call_pct": 47.1,
+            "raise_pct": 19.6
           }
         }
       },
       "endings": {
-        "River弃牌结束": 63,
-        "未完结决策点": 16,
-        "单方亮牌": 336,
-        "Preflop弃牌结束": 12,
-        "Turn弃牌结束": 33,
-        "摊牌未知": 12,
-        "Flop弃牌结束": 10,
-        "完整摊牌": 9
+        "完整摊牌": 232,
+        "Turn弃牌结束": 461,
+        "摊牌未知": 160,
+        "单方亮牌": 3950,
+        "River弃牌结束": 1022,
+        "未完结决策点": 239,
+        "Preflop弃牌结束": 165,
+        "Flop弃牌结束": 113
       },
       "archetypes": {
-        "娱乐/松鱼": 110,
-        "偏紧/谨慎": 21,
-        "松凶/激进": 9,
-        "常客(Reg)": 51,
-        "情绪化/上头": 4,
-        "跟注站": 6
+        "娱乐/松鱼": 1761,
+        "常客(Reg)": 981,
+        "松凶/激进": 317,
+        "跟注站": 192,
+        "偏紧/谨慎": 506,
+        "情绪化/上头": 141
       }
     }
   },
   "stakes_100_200": {
     "overall": {
-      "sample_count": 580,
-      "avg_pot_bb": 193.3,
-      "median_pot_bb": 128.0,
-      "max_pot_bb": 1106.0,
-      "avg_eff_stack_bb": 254.2,
-      "median_eff_stack_bb": 185.0,
+      "sample_count": 12264,
+      "avg_pot_bb": 187.8,
+      "median_pot_bb": 107.0,
+      "max_pot_bb": 1198.5,
+      "avg_eff_stack_bb": 287.8,
+      "median_eff_stack_bb": 200.0,
       "stack_depth_buckets": {
-        "深筹 (>120bb)": 326,
-        "中常规 (50-120bb)": 106,
-        "未知": 126,
-        "偏浅 (<50bb)": 22
+        "深筹 (>120bb)": 8713,
+        "未知": 1385,
+        "中常规 (50-120bb)": 1902,
+        "偏浅 (<50bb)": 264
       },
       "pot_size_buckets": {
-        "300-1200BB": 124,
-        "30-60BB": 91,
-        "100-300BB": 224,
-        "60-100BB": 92,
-        "<30BB": 49
+        "<30BB": 1700,
+        "300-1200BB": 2516,
+        "100-300BB": 3951,
+        "30-60BB": 2073,
+        "60-100BB": 2024
       },
       "monthly_counts": {
+        "2026-01": 1477,
+        "2026-02": 1177,
+        "2026-03": 1545,
+        "2026-04": 1201,
+        "2026-05": 821,
+        "2026-06": 831,
+        "2026-07": 1206,
+        "2026-08": 1061,
+        "2026-09": 710,
+        "2026-10": 776,
+        "2026-11": 879,
         "2026-12": 580
       },
       "preflop": {
-        "limp_hands": 170,
-        "limp_rate_pct": 29.3,
-        "straddle_hands": 54,
-        "straddle_rate_pct": 9.3,
-        "cold_call_hands": 286,
-        "cold_call_rate_pct": 49.3,
+        "limp_hands": 3544,
+        "limp_rate_pct": 28.9,
+        "straddle_hands": 1667,
+        "straddle_rate_pct": 13.6,
+        "cold_call_hands": 5649,
+        "cold_call_rate_pct": 46.1,
         "three_bet_pot_rate_pct": 45.0,
-        "four_bet_plus_rate_pct": 12.1,
-        "open_size_samples": 544,
-        "median_open_bb": 3.0,
-        "mean_open_bb": 4.63,
-        "open_size_buckets": {
-          ">5bb": 135,
-          "2.5-3.5bb": 322,
-          "3.5-5bb": 75,
-          "<2.5bb": 12
-        },
-        "pot_type_counts": {
-          "ISO Pot (隔离加注底池)": 91,
-          "SRP (单次加注底池)": 198,
-          "3BP (3-Bet底池)": 121,
-          "4BP (4-Bet底池)": 48,
-          "Squeeze 3BP (挤压3-Bet底池)": 62,
-          "Limped Pot (平跟底池)": 30,
-          "6BP (6-Bet底池)": 7,
-          "5BP (5-Bet底池)": 15,
-          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 8
-        }
-      },
-      "postflop": {
-        "saw_flop_hands": 565,
-        "saw_flop_rate_pct": 97.4,
-        "hu_flop_hands": 294,
-        "multiway_flop_hands": 271,
-        "multiway_rate_pct": 48.0,
-        "avg_flop_players": 2.92,
-        "cbet_opportunities": 536,
-        "cbet_done": 301,
-        "cbet_rate_pct": 56.2,
-        "cbet_median_pct_pot": 36.4,
-        "cbet_mean_pct_pot": 44.3,
-        "cbet_size_buckets": {
-          "75-105%": 15,
-          "40-75%": 109,
-          "<40%": 172,
-          ">105%": 5
-        },
-        "vs_cbet_decisions": 412,
-        "fold_to_cbet_pct": 22.6,
-        "call_cbet_pct": 62.6,
-        "raise_cbet_pct": 14.8,
-        "turn_double_barrel_opp": 270,
-        "turn_double_barrel_done": 142,
-        "turn_double_barrel_pct": 52.6,
-        "river_triple_barrel_opp": 106,
-        "river_triple_barrel_done": 46,
-        "river_triple_barrel_pct": 43.4,
-        "donk_bet_hands": 66,
-        "donk_bet_rate_pct": 11.7,
-        "donk_by_street": {
-          "Flop": 42,
-          "Turn": 24
-        },
-        "check_raise_hands": 137,
-        "check_raise_rate_pct": 24.2,
-        "check_raise_by_street": {
-          "Flop": 69,
-          "Turn": 51,
-          "River": 30
-        },
-        "checked_down_2plus_streets": 105,
-        "checked_down_rate_pct": 18.6,
-        "bet_sizing_by_street": {
-          "Flop": {
-            "count": 426,
-            "median_pct_pot": 39.3,
-            "mean_pct_pot": 46.4,
-            "buckets": {
-              "40-75%": 171,
-              "75-105%": 26,
-              "<40%": 218,
-              ">105%": 11
-            }
-          },
-          "Turn": {
-            "count": 374,
-            "median_pct_pot": 61.5,
-            "mean_pct_pot": 66.7,
-            "buckets": {
-              "75-105%": 71,
-              "40-75%": 184,
-              "<40%": 78,
-              ">105%": 41
-            }
-          },
-          "River": {
-            "count": 282,
-            "median_pct_pot": 70.1,
-            "mean_pct_pot": 85.7,
-            "buckets": {
-              ">105%": 65,
-              "<40%": 56,
-              "40-75%": 101,
-              "75-105%": 60
-            }
-          }
-        },
-        "response_by_street": {
-          "Flop": {
-            "decisions": 852,
-            "fold_pct": 29.9,
-            "call_pct": 53.2,
-            "raise_pct": 16.9
-          },
-          "Turn": {
-            "decisions": 594,
-            "fold_pct": 29.1,
-            "call_pct": 54.7,
-            "raise_pct": 16.2
-          },
-          "River": {
-            "decisions": 396,
-            "fold_pct": 33.8,
-            "call_pct": 41.9,
-            "raise_pct": 24.2
-          }
-        }
-      },
-      "endings": {
-        "单方亮牌": 325,
-        "摊牌未知": 9,
-        "River弃牌结束": 100,
-        "Turn弃牌结束": 58,
-        "Flop弃牌结束": 26,
-        "Preflop弃牌结束": 11,
-        "未完结决策点": 18,
-        "完整摊牌": 33
-      },
-      "archetypes": {
-        "娱乐/松鱼": 141,
-        "松凶/激进": 59,
-        "跟注站": 44,
-        "常客(Reg)": 55,
-        "偏紧/谨慎": 22,
-        "情绪化/上头": 21
-      }
-    },
-    "small_pots_under_100bb": {
-      "sample_count": 232,
-      "avg_pot_bb": 52.4,
-      "median_pot_bb": 51.0,
-      "max_pot_bb": 99.5,
-      "avg_eff_stack_bb": 165.5,
-      "median_eff_stack_bb": 150.0,
-      "stack_depth_buckets": {
-        "深筹 (>120bb)": 97,
-        "中常规 (50-120bb)": 62,
-        "偏浅 (<50bb)": 16,
-        "未知": 57
-      },
-      "pot_size_buckets": {
-        "30-60BB": 91,
-        "60-100BB": 92,
-        "<30BB": 49
-      },
-      "monthly_counts": {
-        "2026-12": 232
-      },
-      "preflop": {
-        "limp_hands": 77,
-        "limp_rate_pct": 33.2,
-        "straddle_hands": 12,
-        "straddle_rate_pct": 5.2,
-        "cold_call_hands": 102,
-        "cold_call_rate_pct": 44.0,
-        "three_bet_pot_rate_pct": 29.7,
-        "four_bet_plus_rate_pct": 2.6,
-        "open_size_samples": 212,
-        "median_open_bb": 3.0,
-        "mean_open_bb": 4.31,
-        "open_size_buckets": {
-          "2.5-3.5bb": 125,
-          ">5bb": 53,
-          "3.5-5bb": 28,
-          "<2.5bb": 6
-        },
-        "pot_type_counts": {
-          "SRP (单次加注底池)": 98,
-          "ISO Pot (隔离加注底池)": 45,
-          "Squeeze 3BP (挤压3-Bet底池)": 16,
-          "Limped Pot (平跟底池)": 20,
-          "3BP (3-Bet底池)": 46,
-          "4BP (4-Bet底池)": 6,
-          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 1
-        }
-      },
-      "postflop": {
-        "saw_flop_hands": 222,
-        "saw_flop_rate_pct": 95.7,
-        "hu_flop_hands": 112,
-        "multiway_flop_hands": 110,
-        "multiway_rate_pct": 49.5,
-        "avg_flop_players": 3.14,
-        "cbet_opportunities": 203,
-        "cbet_done": 110,
-        "cbet_rate_pct": 54.2,
-        "cbet_median_pct_pot": 36.4,
-        "cbet_mean_pct_pot": 43.2,
-        "cbet_size_buckets": {
-          "75-105%": 4,
-          "<40%": 65,
-          "40-75%": 39,
-          ">105%": 2
-        },
-        "vs_cbet_decisions": 149,
-        "fold_to_cbet_pct": 29.5,
-        "call_cbet_pct": 59.7,
-        "raise_cbet_pct": 10.7,
-        "turn_double_barrel_opp": 89,
-        "turn_double_barrel_done": 37,
-        "turn_double_barrel_pct": 41.6,
-        "river_triple_barrel_opp": 22,
-        "river_triple_barrel_done": 8,
-        "river_triple_barrel_pct": 36.4,
-        "donk_bet_hands": 21,
-        "donk_bet_rate_pct": 9.5,
-        "donk_by_street": {
-          "Flop": 12,
-          "Turn": 9
-        },
-        "check_raise_hands": 29,
-        "check_raise_rate_pct": 13.1,
-        "check_raise_by_street": {
-          "Turn": 8,
-          "Flop": 18,
-          "River": 4
-        },
-        "checked_down_2plus_streets": 43,
-        "checked_down_rate_pct": 19.4,
-        "bet_sizing_by_street": {
-          "Flop": {
-            "count": 155,
-            "median_pct_pot": 38.9,
-            "mean_pct_pot": 47.2,
-            "buckets": {
-              "75-105%": 12,
-              "<40%": 78,
-              "40-75%": 60,
-              ">105%": 5
-            }
-          },
-          "Turn": {
-            "count": 125,
-            "median_pct_pot": 54.5,
-            "mean_pct_pot": 62.8,
-            "buckets": {
-              "<40%": 34,
-              "40-75%": 56,
-              "75-105%": 23,
-              ">105%": 12
-            }
-          },
-          "River": {
-            "count": 101,
-            "median_pct_pot": 63.1,
-            "mean_pct_pot": 74.0,
-            "buckets": {
-              ">105%": 17,
-              "<40%": 24,
-              "40-75%": 37,
-              "75-105%": 23
-            }
-          }
-        },
-        "response_by_street": {
-          "Flop": {
-            "decisions": 284,
-            "fold_pct": 36.3,
-            "call_pct": 51.8,
-            "raise_pct": 12.0
-          },
-          "Turn": {
-            "decisions": 194,
-            "fold_pct": 41.8,
-            "call_pct": 49.5,
-            "raise_pct": 8.8
-          },
-          "River": {
-            "decisions": 129,
-            "fold_pct": 41.9,
-            "call_pct": 45.0,
-            "raise_pct": 13.2
-          }
-        }
-      },
-      "endings": {
-        "单方亮牌": 127,
-        "Flop弃牌结束": 18,
-        "River弃牌结束": 36,
-        "Turn弃牌结束": 25,
-        "摊牌未知": 4,
-        "完整摊牌": 8,
-        "Preflop弃牌结束": 7,
-        "未完结决策点": 7
-      },
-      "archetypes": {
-        "娱乐/松鱼": 77,
-        "松凶/激进": 43,
-        "跟注站": 35,
-        "常客(Reg)": 25,
-        "偏紧/谨慎": 13,
-        "情绪化/上头": 15
-      }
-    },
-    "big_pots_100_to_1200bb": {
-      "sample_count": 348,
-      "avg_pot_bb": 287.2,
-      "median_pot_bb": 232.0,
-      "max_pot_bb": 1106.0,
-      "avg_eff_stack_bb": 309.8,
-      "median_eff_stack_bb": 200.0,
-      "stack_depth_buckets": {
-        "深筹 (>120bb)": 229,
-        "中常规 (50-120bb)": 44,
-        "未知": 69,
-        "偏浅 (<50bb)": 6
-      },
-      "pot_size_buckets": {
-        "300-1200BB": 124,
-        "100-300BB": 224
-      },
-      "monthly_counts": {
-        "2026-12": 348
-      },
-      "preflop": {
-        "limp_hands": 93,
-        "limp_rate_pct": 26.7,
-        "straddle_hands": 42,
-        "straddle_rate_pct": 12.1,
-        "cold_call_hands": 184,
-        "cold_call_rate_pct": 52.9,
-        "three_bet_pot_rate_pct": 55.2,
-        "four_bet_plus_rate_pct": 18.4,
-        "open_size_samples": 332,
+        "four_bet_plus_rate_pct": 13.0,
+        "open_size_samples": 11650,
         "median_open_bb": 3.0,
         "mean_open_bb": 4.83,
         "open_size_buckets": {
-          ">5bb": 82,
-          "2.5-3.5bb": 197,
-          "3.5-5bb": 47,
-          "<2.5bb": 6
+          "2.5-3.5bb": 6825,
+          ">5bb": 2840,
+          "3.5-5bb": 1747,
+          "<2.5bb": 238
         },
         "pot_type_counts": {
-          "ISO Pot (隔离加注底池)": 46,
-          "SRP (单次加注底池)": 100,
-          "3BP (3-Bet底池)": 75,
-          "4BP (4-Bet底池)": 42,
-          "Squeeze 3BP (挤压3-Bet底池)": 46,
-          "Limped Pot (平跟底池)": 10,
-          "6BP (6-Bet底池)": 7,
-          "5BP (5-Bet底池)": 15,
-          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 7
+          "SRP (单次加注底池)": 4270,
+          "3BP (3-Bet底池)": 2652,
+          "Squeeze 3BP (挤压3-Bet底池)": 1111,
+          "ISO Pot (隔离加注底池)": 2041,
+          "5BP (5-Bet底池)": 306,
+          "4BP (4-Bet底池)": 1216,
+          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 170,
+          "Limped Pot (平跟底池)": 430,
+          "6BP (6-Bet底池)": 67,
+          "7BP (7-Bet底池)": 1
         }
       },
       "postflop": {
-        "saw_flop_hands": 343,
-        "saw_flop_rate_pct": 98.6,
-        "hu_flop_hands": 182,
-        "multiway_flop_hands": 161,
-        "multiway_rate_pct": 46.9,
-        "avg_flop_players": 2.78,
-        "cbet_opportunities": 333,
-        "cbet_done": 191,
-        "cbet_rate_pct": 57.4,
-        "cbet_median_pct_pot": 37.6,
-        "cbet_mean_pct_pot": 44.9,
+        "saw_flop_hands": 11539,
+        "saw_flop_rate_pct": 94.1,
+        "hu_flop_hands": 5879,
+        "multiway_flop_hands": 5660,
+        "multiway_rate_pct": 49.1,
+        "avg_flop_players": 2.91,
+        "cbet_opportunities": 11116,
+        "cbet_done": 6347,
+        "cbet_rate_pct": 57.1,
+        "cbet_median_pct_pot": 36.4,
+        "cbet_mean_pct_pot": 44.1,
         "cbet_size_buckets": {
-          "75-105%": 11,
-          "40-75%": 70,
-          "<40%": 107,
-          ">105%": 3
+          "40-75%": 2409,
+          "<40%": 3503,
+          "75-105%": 312,
+          ">105%": 114
         },
-        "vs_cbet_decisions": 263,
-        "fold_to_cbet_pct": 18.6,
-        "call_cbet_pct": 64.3,
-        "raise_cbet_pct": 17.1,
-        "turn_double_barrel_opp": 181,
-        "turn_double_barrel_done": 105,
-        "turn_double_barrel_pct": 58.0,
-        "river_triple_barrel_opp": 84,
-        "river_triple_barrel_done": 38,
-        "river_triple_barrel_pct": 45.2,
-        "donk_bet_hands": 45,
-        "donk_bet_rate_pct": 13.1,
+        "vs_cbet_decisions": 8162,
+        "fold_to_cbet_pct": 20.2,
+        "call_cbet_pct": 64.2,
+        "raise_cbet_pct": 15.6,
+        "turn_double_barrel_opp": 5666,
+        "turn_double_barrel_done": 2704,
+        "turn_double_barrel_pct": 47.7,
+        "river_triple_barrel_opp": 1964,
+        "river_triple_barrel_done": 924,
+        "river_triple_barrel_pct": 47.0,
+        "donk_bet_hands": 1165,
+        "donk_bet_rate_pct": 10.1,
         "donk_by_street": {
-          "Flop": 30,
-          "Turn": 15
+          "Turn": 543,
+          "Flop": 622
         },
-        "check_raise_hands": 108,
-        "check_raise_rate_pct": 31.5,
+        "check_raise_hands": 2346,
+        "check_raise_rate_pct": 20.3,
         "check_raise_by_street": {
-          "Flop": 51,
-          "Turn": 43,
-          "River": 26
+          "Flop": 1345,
+          "River": 318,
+          "Turn": 826
         },
-        "checked_down_2plus_streets": 62,
-        "checked_down_rate_pct": 18.1,
+        "checked_down_2plus_streets": 2022,
+        "checked_down_rate_pct": 17.5,
         "bet_sizing_by_street": {
           "Flop": {
-            "count": 271,
-            "median_pct_pot": 39.4,
-            "mean_pct_pot": 45.9,
+            "count": 8597,
+            "median_pct_pot": 39.2,
+            "mean_pct_pot": 46.6,
             "buckets": {
-              "40-75%": 111,
-              "75-105%": 14,
-              "<40%": 140,
-              ">105%": 6
+              "<40%": 4355,
+              "40-75%": 3458,
+              "75-105%": 548,
+              ">105%": 236
             }
           },
           "Turn": {
-            "count": 249,
-            "median_pct_pot": 62.2,
-            "mean_pct_pot": 68.6,
+            "count": 7269,
+            "median_pct_pot": 62.5,
+            "mean_pct_pot": 70.6,
             "buckets": {
-              "75-105%": 48,
-              "40-75%": 128,
-              "<40%": 44,
-              ">105%": 29
+              "40-75%": 3530,
+              "<40%": 1451,
+              ">105%": 898,
+              "75-105%": 1390
             }
           },
           "River": {
-            "count": 181,
-            "median_pct_pot": 72.0,
-            "mean_pct_pot": 92.2,
+            "count": 5709,
+            "median_pct_pot": 69.9,
+            "mean_pct_pot": 87.0,
             "buckets": {
-              "<40%": 32,
-              ">105%": 48,
-              "40-75%": 64,
-              "75-105%": 37
+              "40-75%": 2074,
+              "75-105%": 1148,
+              "<40%": 1152,
+              ">105%": 1335
             }
           }
         },
         "response_by_street": {
           "Flop": {
-            "decisions": 568,
-            "fold_pct": 26.8,
-            "call_pct": 53.9,
-            "raise_pct": 19.4
+            "decisions": 15946,
+            "fold_pct": 28.6,
+            "call_pct": 56.2,
+            "raise_pct": 15.2
           },
           "Turn": {
-            "decisions": 400,
-            "fold_pct": 23.0,
-            "call_pct": 57.2,
-            "raise_pct": 19.8
+            "decisions": 11219,
+            "fold_pct": 31.5,
+            "call_pct": 53.5,
+            "raise_pct": 15.0
           },
           "River": {
-            "decisions": 267,
-            "fold_pct": 30.0,
-            "call_pct": 40.4,
-            "raise_pct": 29.6
+            "decisions": 7264,
+            "fold_pct": 41.7,
+            "call_pct": 43.4,
+            "raise_pct": 14.9
           }
         }
       },
       "endings": {
-        "单方亮牌": 198,
-        "摊牌未知": 5,
-        "River弃牌结束": 64,
-        "Turn弃牌结束": 33,
-        "Preflop弃牌结束": 4,
-        "未完结决策点": 11,
-        "完整摊牌": 25,
-        "Flop弃牌结束": 8
+        "Flop弃牌结束": 646,
+        "River弃牌结束": 1967,
+        "单方亮牌": 6702,
+        "Turn弃牌结束": 1247,
+        "摊牌未知": 516,
+        "完整摊牌": 415,
+        "Preflop弃牌结束": 461,
+        "未完结决策点": 310
       },
       "archetypes": {
-        "娱乐/松鱼": 64,
-        "常客(Reg)": 30,
-        "偏紧/谨慎": 9,
-        "松凶/激进": 16,
-        "情绪化/上头": 6,
-        "跟注站": 9
+        "娱乐/松鱼": 3826,
+        "常客(Reg)": 2225,
+        "松凶/激进": 1128,
+        "情绪化/上头": 383,
+        "偏紧/谨慎": 894,
+        "跟注站": 656
+      }
+    },
+    "small_pots_under_100bb": {
+      "sample_count": 5797,
+      "avg_pot_bb": 48.7,
+      "median_pot_bb": 46.0,
+      "max_pot_bb": 99.5,
+      "avg_eff_stack_bb": 203.3,
+      "median_eff_stack_bb": 200.0,
+      "stack_depth_buckets": {
+        "深筹 (>120bb)": 3807,
+        "中常规 (50-120bb)": 1090,
+        "偏浅 (<50bb)": 223,
+        "未知": 677
+      },
+      "pot_size_buckets": {
+        "<30BB": 1700,
+        "30-60BB": 2073,
+        "60-100BB": 2024
+      },
+      "monthly_counts": {
+        "2026-01": 696,
+        "2026-02": 609,
+        "2026-03": 823,
+        "2026-04": 570,
+        "2026-05": 361,
+        "2026-06": 366,
+        "2026-07": 557,
+        "2026-08": 524,
+        "2026-09": 348,
+        "2026-10": 335,
+        "2026-11": 376,
+        "2026-12": 232
+      },
+      "preflop": {
+        "limp_hands": 1599,
+        "limp_rate_pct": 27.6,
+        "straddle_hands": 312,
+        "straddle_rate_pct": 5.4,
+        "cold_call_hands": 2579,
+        "cold_call_rate_pct": 44.5,
+        "three_bet_pot_rate_pct": 30.8,
+        "four_bet_plus_rate_pct": 4.8,
+        "open_size_samples": 5523,
+        "median_open_bb": 2.5,
+        "mean_open_bb": 3.8,
+        "open_size_buckets": {
+          "2.5-3.5bb": 3703,
+          "3.5-5bb": 809,
+          ">5bb": 875,
+          "<2.5bb": 136
+        },
+        "pot_type_counts": {
+          "SRP (单次加注底池)": 2731,
+          "3BP (3-Bet底池)": 1114,
+          "ISO Pot (隔离加注底池)": 1016,
+          "Squeeze 3BP (挤压3-Bet底池)": 344,
+          "4BP (4-Bet底池)": 251,
+          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 50,
+          "Limped Pot (平跟底池)": 264,
+          "5BP (5-Bet底池)": 27
+        }
+      },
+      "postflop": {
+        "saw_flop_hands": 5265,
+        "saw_flop_rate_pct": 90.8,
+        "hu_flop_hands": 2639,
+        "multiway_flop_hands": 2626,
+        "multiway_rate_pct": 49.9,
+        "avg_flop_players": 2.95,
+        "cbet_opportunities": 5008,
+        "cbet_done": 2585,
+        "cbet_rate_pct": 51.6,
+        "cbet_median_pct_pot": 36.4,
+        "cbet_mean_pct_pot": 42.2,
+        "cbet_size_buckets": {
+          "40-75%": 855,
+          "<40%": 1581,
+          "75-105%": 106,
+          ">105%": 40
+        },
+        "vs_cbet_decisions": 3264,
+        "fold_to_cbet_pct": 24.4,
+        "call_cbet_pct": 64.1,
+        "raise_cbet_pct": 11.5,
+        "turn_double_barrel_opp": 2144,
+        "turn_double_barrel_done": 923,
+        "turn_double_barrel_pct": 43.1,
+        "river_triple_barrel_opp": 520,
+        "river_triple_barrel_done": 199,
+        "river_triple_barrel_pct": 38.3,
+        "donk_bet_hands": 398,
+        "donk_bet_rate_pct": 7.6,
+        "donk_by_street": {
+          "Flop": 251,
+          "Turn": 147
+        },
+        "check_raise_hands": 634,
+        "check_raise_rate_pct": 12.0,
+        "check_raise_by_street": {
+          "Flop": 394,
+          "River": 71,
+          "Turn": 182
+        },
+        "checked_down_2plus_streets": 1081,
+        "checked_down_rate_pct": 20.5,
+        "bet_sizing_by_street": {
+          "Flop": {
+            "count": 3572,
+            "median_pct_pot": 36.8,
+            "mean_pct_pot": 45.4,
+            "buckets": {
+              "<40%": 1962,
+              "40-75%": 1302,
+              "75-105%": 214,
+              ">105%": 94
+            }
+          },
+          "Turn": {
+            "count": 2866,
+            "median_pct_pot": 63.2,
+            "mean_pct_pot": 71.6,
+            "buckets": {
+              ">105%": 385,
+              "40-75%": 1326,
+              "75-105%": 548,
+              "<40%": 607
+            }
+          },
+          "River": {
+            "count": 2286,
+            "median_pct_pot": 65.6,
+            "mean_pct_pot": 76.9,
+            "buckets": {
+              "<40%": 575,
+              "40-75%": 842,
+              "75-105%": 460,
+              ">105%": 409
+            }
+          }
+        },
+        "response_by_street": {
+          "Flop": {
+            "decisions": 5997,
+            "fold_pct": 33.7,
+            "call_pct": 55.6,
+            "raise_pct": 10.7
+          },
+          "Turn": {
+            "decisions": 4238,
+            "fold_pct": 43.1,
+            "call_pct": 47.9,
+            "raise_pct": 9.0
+          },
+          "River": {
+            "decisions": 2783,
+            "fold_pct": 49.0,
+            "call_pct": 40.9,
+            "raise_pct": 10.2
+          }
+        }
+      },
+      "endings": {
+        "Flop弃牌结束": 469,
+        "单方亮牌": 2814,
+        "Turn弃牌结束": 702,
+        "摊牌未知": 327,
+        "River弃牌结束": 832,
+        "Preflop弃牌结束": 342,
+        "完整摊牌": 157,
+        "未完结决策点": 154
+      },
+      "archetypes": {
+        "娱乐/松鱼": 1899,
+        "常客(Reg)": 930,
+        "松凶/激进": 701,
+        "情绪化/上头": 257,
+        "偏紧/谨慎": 411,
+        "跟注站": 421
+      }
+    },
+    "big_pots_100_to_1200bb": {
+      "sample_count": 6467,
+      "avg_pot_bb": 312.4,
+      "median_pot_bb": 237.5,
+      "max_pot_bb": 1198.5,
+      "avg_eff_stack_bb": 362.9,
+      "median_eff_stack_bb": 250.0,
+      "stack_depth_buckets": {
+        "深筹 (>120bb)": 4906,
+        "未知": 708,
+        "中常规 (50-120bb)": 812,
+        "偏浅 (<50bb)": 41
+      },
+      "pot_size_buckets": {
+        "300-1200BB": 2516,
+        "100-300BB": 3951
+      },
+      "monthly_counts": {
+        "2026-01": 781,
+        "2026-02": 568,
+        "2026-03": 722,
+        "2026-04": 631,
+        "2026-05": 460,
+        "2026-06": 465,
+        "2026-07": 649,
+        "2026-08": 537,
+        "2026-09": 362,
+        "2026-10": 441,
+        "2026-11": 503,
+        "2026-12": 348
+      },
+      "preflop": {
+        "limp_hands": 1945,
+        "limp_rate_pct": 30.1,
+        "straddle_hands": 1355,
+        "straddle_rate_pct": 21.0,
+        "cold_call_hands": 3070,
+        "cold_call_rate_pct": 47.5,
+        "three_bet_pot_rate_pct": 57.8,
+        "four_bet_plus_rate_pct": 20.3,
+        "open_size_samples": 6127,
+        "median_open_bb": 3.5,
+        "mean_open_bb": 5.75,
+        "open_size_buckets": {
+          ">5bb": 1965,
+          "2.5-3.5bb": 3122,
+          "3.5-5bb": 938,
+          "<2.5bb": 102
+        },
+        "pot_type_counts": {
+          "3BP (3-Bet底池)": 1538,
+          "Squeeze 3BP (挤压3-Bet底池)": 767,
+          "ISO Pot (隔离加注底池)": 1025,
+          "5BP (5-Bet底池)": 279,
+          "SRP (单次加注底池)": 1539,
+          "4BP (4-Bet底池)": 965,
+          "Limp-3bet Pot (溜入再加注3BP，非4BP)": 120,
+          "Limped Pot (平跟底池)": 166,
+          "6BP (6-Bet底池)": 67,
+          "7BP (7-Bet底池)": 1
+        }
+      },
+      "postflop": {
+        "saw_flop_hands": 6274,
+        "saw_flop_rate_pct": 97.0,
+        "hu_flop_hands": 3240,
+        "multiway_flop_hands": 3034,
+        "multiway_rate_pct": 48.4,
+        "avg_flop_players": 2.88,
+        "cbet_opportunities": 6108,
+        "cbet_done": 3762,
+        "cbet_rate_pct": 61.6,
+        "cbet_median_pct_pot": 38.8,
+        "cbet_mean_pct_pot": 45.3,
+        "cbet_size_buckets": {
+          "40-75%": 1554,
+          "<40%": 1922,
+          "75-105%": 206,
+          ">105%": 74
+        },
+        "vs_cbet_decisions": 4898,
+        "fold_to_cbet_pct": 17.4,
+        "call_cbet_pct": 64.2,
+        "raise_cbet_pct": 18.4,
+        "turn_double_barrel_opp": 3522,
+        "turn_double_barrel_done": 1781,
+        "turn_double_barrel_pct": 50.6,
+        "river_triple_barrel_opp": 1444,
+        "river_triple_barrel_done": 725,
+        "river_triple_barrel_pct": 50.2,
+        "donk_bet_hands": 767,
+        "donk_bet_rate_pct": 12.2,
+        "donk_by_street": {
+          "Turn": 396,
+          "Flop": 371
+        },
+        "check_raise_hands": 1712,
+        "check_raise_rate_pct": 27.3,
+        "check_raise_by_street": {
+          "Flop": 951,
+          "Turn": 644,
+          "River": 247
+        },
+        "checked_down_2plus_streets": 941,
+        "checked_down_rate_pct": 15.0,
+        "bet_sizing_by_street": {
+          "Flop": {
+            "count": 5025,
+            "median_pct_pot": 41.5,
+            "mean_pct_pot": 47.6,
+            "buckets": {
+              "40-75%": 2156,
+              "<40%": 2393,
+              ">105%": 142,
+              "75-105%": 334
+            }
+          },
+          "Turn": {
+            "count": 4403,
+            "median_pct_pot": 62.3,
+            "mean_pct_pot": 69.9,
+            "buckets": {
+              "40-75%": 2204,
+              "<40%": 844,
+              "75-105%": 842,
+              ">105%": 513
+            }
+          },
+          "River": {
+            "count": 3423,
+            "median_pct_pot": 72.5,
+            "mean_pct_pot": 93.8,
+            "buckets": {
+              "40-75%": 1232,
+              "75-105%": 688,
+              ">105%": 926,
+              "<40%": 577
+            }
+          }
+        },
+        "response_by_street": {
+          "Flop": {
+            "decisions": 9949,
+            "fold_pct": 25.6,
+            "call_pct": 56.5,
+            "raise_pct": 17.9
+          },
+          "Turn": {
+            "decisions": 6981,
+            "fold_pct": 24.5,
+            "call_pct": 56.9,
+            "raise_pct": 18.6
+          },
+          "River": {
+            "decisions": 4481,
+            "fold_pct": 37.1,
+            "call_pct": 45.0,
+            "raise_pct": 17.9
+          }
+        }
+      },
+      "endings": {
+        "River弃牌结束": 1135,
+        "单方亮牌": 3888,
+        "完整摊牌": 258,
+        "Turn弃牌结束": 545,
+        "未完结决策点": 156,
+        "Flop弃牌结束": 177,
+        "摊牌未知": 189,
+        "Preflop弃牌结束": 119
+      },
+      "archetypes": {
+        "娱乐/松鱼": 1927,
+        "常客(Reg)": 1295,
+        "松凶/激进": 427,
+        "偏紧/谨慎": 483,
+        "跟注站": 235,
+        "情绪化/上头": 126
       }
     }
   }
