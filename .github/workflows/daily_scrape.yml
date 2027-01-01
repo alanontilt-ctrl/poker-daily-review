@@ -1,8 +1,8 @@
-name: Daily Poker Scrape & 50/100 + 100/200 AI Review
+name: Daily Poker Scrape (Zero AI Cost)
 
 on:
   schedule:
-    # 每天 16:15 UTC = 北京时间 (UTC+8) 次日 00:15
+    # 每天 16:15 UTC = 北京时间 (UTC+8) 次日 00:15，仅抓取与代码校验，不调用 AI
     - cron: "15 16 * * *"
   workflow_dispatch:
     inputs:
@@ -10,18 +10,8 @@ on:
         description: "目标日期 YYYY-MM-DD (UTC+8)，留空则默认抓昨天"
         required: false
         default: ""
-      force_review:
-        description: "是否强制重新调用 AI 复盘该日 50/100 与 100/200 手牌"
-        required: false
-        type: boolean
-        default: false
       rebuild_only:
-        description: "仅基于本地 data/ 重跑复盘与页面生成（不重新抓网页）"
-        required: false
-        type: boolean
-        default: false
-      weekly_summary:
-        description: "强制刷新近 7 日 Claude Sonnet 高频场景周报"
+        description: "仅基于本地 data/ 重建静态网页（不重新抓网页）"
         required: false
         type: boolean
         default: false
@@ -30,7 +20,7 @@ permissions:
   contents: write
 
 jobs:
-  scrape-and-review:
+  daily-scrape:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -41,32 +31,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run daily scraper & 50/100 + 100/200 AI review
-        env:
-          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'auto' }}
-          BIG_POT_BB_THRESHOLD: ${{ vars.BIG_POT_BB_THRESHOLD || '50' }}
-          DEEP_THINK_BB_THRESHOLD: ${{ vars.DEEP_THINK_BB_THRESHOLD || '150' }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.6' }}
-          OPENROUTER_CHEAP_MODEL: ${{ vars.OPENROUTER_CHEAP_MODEL || 'deepseek/deepseek-chat' }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-helium' }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || 'https://api.openai.com/v1' }}
-          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+      - name: Run daily scraper & build static pages
         run: |
           ARGS=""
           if [ -n "${{ github.event.inputs.date }}" ]; then
             ARGS="$ARGS --date ${{ github.event.inputs.date }}"
           fi
-          if [ "${{ github.event.inputs.force_review }}" = "true" ]; then
-            ARGS="$ARGS --force-review"
-          fi
           if [ "${{ github.event.inputs.rebuild_only }}" = "true" ]; then
             ARGS="$ARGS --rebuild-only"
-          fi
-          if [ "${{ github.event.inputs.weekly_summary }}" = "true" ]; then
-            ARGS="$ARGS --weekly-summary"
           fi
           python3 -u scripts/daily_scrape.py $ARGS
 
@@ -79,6 +51,6 @@ jobs:
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "chore: daily poker hands & 50/100 + 100/200 AI review ($(date -u +'%Y-%m-%d'))"
+          git commit -m "chore: daily poker scrape ($(date -u +'%Y-%m-%d'))"
           git pull --rebase origin main
           git push

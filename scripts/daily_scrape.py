@@ -1,9 +1,13 @@
-"""Daily PokerBankrollTracker scraper + 50/100 & 100/200 AI reviewer + static site generator.
+"""Daily PokerBankrollTracker scraper + static site generator (zero daily AI cost).
 
 Scrapes public hands for a target date (default: yesterday in UTC+8) across:
-  - 50/100 (with automatic AI deep review!)
-  - 100/200 (with automatic AI deep review!)
+  - 50/100
+  - 100/200
   - 200/400+ (200/400, 300/600, 500/1000, 1000/2000+)
+
+Per-hand daily AI review is disabled by default; weekly 100+BB AI synthesis runs once
+a week via `.github/workflows/weekly_report.yml` (`scripts/weekly_report.py`).
+"""
 
 Usage:
   python3 -u scripts/daily_scrape.py
@@ -278,12 +282,16 @@ def update_manifest(
     reviewed_100_count = sum(
         1 for h in hands.get("100_200", []) if str(h["hid"]) in reviews_100_200
     )
+    count_100bb_50 = sum(1 for h in hands.get("50_100", []) if float(h.get("pot_bb") or 0) >= 100.0)
+    count_100bb_100 = sum(1 for h in hands.get("100_200", []) if float(h.get("pot_bb") or 0) >= 100.0)
     days.append(
         {
             "date": day_data["date"],
             "count_50_100": len(hands.get("50_100", [])),
             "count_100_200": len(hands.get("100_200", [])),
             "count_200_400_plus": len(hands.get("200_400_plus", [])),
+            "count_100bb_50_100": count_100bb_50,
+            "count_100bb_100_200": count_100bb_100,
             "reviewed_50_100": reviewed_50_count,
             "reviewed_100_200": reviewed_100_count,
             "private_skipped": int(day_data.get("private_skipped", 0)),
@@ -298,12 +306,12 @@ def update_manifest(
 
 def main() -> None:
     yesterday_cst = (dt.datetime.now(TZ_CST) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
-    parser = argparse.ArgumentParser(description="PokerBankrollTracker 每日手牌抓取与 50/100、100/200 AI 复盘")
+    parser = argparse.ArgumentParser(description="PokerBankrollTracker 每日手牌抓取与站点生成")
     parser.add_argument("--date", default=yesterday_cst, help="目标日期 YYYY-MM-DD (UTC+8)，默认昨天")
-    parser.add_argument("--rebuild-only", action="store_true", help="跳过网络抓取，仅基于本地 data/ 复盘并重建 HTML")
-    parser.add_argument("--force-review", action="store_true", help="强制重新调用 AI 复盘该日所有 50/100 与 100/200 手牌")
-    parser.add_argument("--skip-ai", action="store_true", help="跳过 AI 复盘调用")
-    parser.add_argument("--weekly-summary", action="store_true", help="强制生成/刷新近 7 日 AI 综合周报")
+    parser.add_argument("--rebuild-only", action="store_true", help="跳过网络抓取，仅基于本地 data/ 重建 HTML")
+    parser.add_argument("--with-ai", action="store_true", help="可选：手动开启单日逐手 AI 整理（默认关闭，仅走每周周报）")
+    parser.add_argument("--force-review", action="store_true", help="配合 --with-ai 强制重跑单日 AI 整理")
+    parser.add_argument("--weekly-summary", action="store_true", help="立即调用 AI 刷新每周 100+BB 周报")
     args = parser.parse_args()
 
     target_date = args.date.strip()
@@ -325,7 +333,7 @@ def main() -> None:
 
     existing_reviews_50 = load_json(reviews_50_file, {})
     existing_reviews_100 = load_json(reviews_100_file, {})
-    if not args.skip_ai:
+    if args.with_ai:
         reviews_50 = review_tier_hands(
             day_data["hands"].get("50_100", []),
             existing_reviews_50,
@@ -347,8 +355,8 @@ def main() -> None:
 
     manifest = update_manifest(day_data, reviews_50, reviews_100)
     build_all_pages(DATA_DIR, DOCS_DIR, manifest)
-    build_weekly_report(DATA_DIR, DOCS_DIR, manifest, force_summary=args.weekly_summary)
-    print(f"[DONE] {target_date} 处理完成！静态网页与近7日周报已生成至 {DOCS_DIR}")
+    build_weekly_report(DATA_DIR, DOCS_DIR, manifest, generate_summary=args.weekly_summary)
+    print(f"[DONE] {target_date} 处理完成！静态网页与 100+BB 周报索引已更新至 {DOCS_DIR}")
 
 
 if __name__ == "__main__":

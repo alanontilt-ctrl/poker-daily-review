@@ -183,10 +183,11 @@ WEEKLY_JSON_SCHEMA: dict[str, Any] = {
                 "additionalProperties": False,
                 "properties": {
                     "theme": {"type": "string"},
+                    "hand_indices": {"type": "array", "items": {"type": "string"}},
                     "pattern": {"type": "string"},
                     "solver_drill": {"type": "string"},
                 },
-                "required": ["theme", "pattern", "solver_drill"],
+                "required": ["theme", "hand_indices", "pattern", "solver_drill"],
             },
         },
         "top_study_hands": {
@@ -195,12 +196,14 @@ WEEKLY_JSON_SCHEMA: dict[str, Any] = {
                 "type": "object",
                 "additionalProperties": False,
                 "properties": {
+                    "index": {"type": "string"},
                     "hid": {"type": "integer"},
                     "date": {"type": "string"},
                     "stakes": {"type": "string"},
+                    "focus_tag": {"type": "string"},
                     "why_study": {"type": "string"},
                 },
-                "required": ["hid", "date", "stakes", "why_study"],
+                "required": ["index", "hid", "date", "stakes", "focus_tag", "why_study"],
             },
         },
         "knowledge_base_suggestions": {"type": "array", "items": {"type": "string"}},
@@ -764,37 +767,67 @@ def review_tier_hands(
     return reviews
 
 
-def generate_weekly_synthesis(records: list[dict[str, Any]], period_label: str) -> dict[str, Any] | None:
-    """Synthesize top recurring high-stakes patterns & study priorities across recent days."""
+def generate_weekly_synthesis(
+    records: list[dict[str, Any]],
+    period_label: str,
+    min_pot_bb: float = 100.0,
+) -> dict[str, Any] | None:
+    """Synthesize a crisp, numbered weekly report for all 100+BB hands using Claude Sonnet 5.6 + Extended Thinking."""
     if not records:
         return None
     provider, cfg = detect_provider(is_big_pot=True)
     if not provider:
+        print("[WEEKLY] 未检测到可用 AI API Key，跳过周报 AI 综合总结。")
         return None
 
+    pool_profile = load_pool_profile()
     weekly_sys = (
-        "你是一位严谨的德州扑克研究助手。请根据近几天 50/100 与 100/200 大底池（≥50BB）的结构化复盘摘要，"
-        "提炼客观高频场景、值得在 GTO Wizard 中成体系训练的节点，以及建议补充进本地知识库（player_db / solver_lessons）的条目。"
-        "严禁吹捧或结果导向，严禁编造具体 GTO 频率。严格按给定 JSON Schema 输出。"
+        "你是一位严谨的德州扑克研究助手，负责撰写《每周 100+BB 大底池深度复盘周报》。\n"
+        "硬性约束：\n"
+        "1. 严禁结果导向与吹捧词（不得出现“优秀/亮点/完美收割/教科书/价值榨取”）。\n"
+        "2. 严格依据程序预校验的 effective_stack_bb、start_pot、pot_type（区分 Limp-3bet 与 4BP）、hero_hand_category 与 showdown_type（仅双方亮牌才称完整摊牌）。\n"
+        "3. 不编造具体 GTO 频率百分比或 EV 数值；不确定处写“需在求解器中核验”。\n"
+        "4. **清晰数字编号引用**：输入中每手牌都有 2 位数字编号 index（如 \"01\"、\"02\"）。\n"
+        "   - 在 recurring_themes 的 hand_indices 数组中填写关联手牌的 2 位编号（如 [\"01\", \"03\", \"07\"]）；\n"
+        "   - 在正文中引用具体手牌时，统一使用 `[01]`、`[02]` 这种方括号两位数字编号格式，便于网页自动渲染为可点击跳转徽章！\n"
+        "   - 在 top_study_hands 中挑选最值得进 GTO Wizard 核验的 6–10 手核心牌局，准确填写对应的 index（两位字符串）、hid、date、stakes、简短主题标签 focus_tag（≤10字）和复核理由 why_study（2句以内，直指核心决策点）。\n"
+        "5. 排版精炼客观、重点突出，严格按指定 JSON Schema 输出。"
     )
-    compact = [
-        {
-            "date": r["date"],
-            "stakes": r["stakes_label"],
-            "hid": r["hid"],
-            "pot_bb": r["pot_bb"],
-            "pot_type": r["pot_type"],
-            "eff_stack_bb": r["eff_stack_bb"],
-            "headline": r["headline"],
-            "tags": r["tags"],
-            "top_questions": r["top_questions"],
-        }
-        for r in records[:35]
-    ]
+
+    compact = []
+    for r in records[:45]:
+        compact.append(
+            {
+                "index": r["index"],
+                "hid": r["hid"],
+                "date": r["date"],
+                "stakes": r["stakes_label"],
+                "pot_bb": r["pot_bb"],
+                "effective_stack_bb": r["eff_stack_bb"],
+                "stack_depth_bucket": r["stack_depth_bucket"],
+                "flop_spr": r["flop_spr"],
+                "pot_type": r["pot_type"],
+                "hero_position": r["hero_rel_pos"],
+                "hero_label": r["hero_label"],
+                "hero_cards": r["hero_cards"],
+                "hero_hand_category": r["hero_hand_cat"],
+                "board": r["board"],
+                "board_summary": r["board_summary"],
+                "showdown_type": r["showdown_type"],
+                "pot_audit": r["pot_audit"],
+                "villain_notes": r["villain_notes"],
+                "street_actions": r["street_actions"],
+            }
+        )
+
     user_prompt = (
-        f"统计区间：{period_label}，共筛选出 {len(compact)} 手 ≥50BB 重点牌局摘要：\n\n"
+        f"统计区间：{period_label}（筛查阈值：底池 ≥ {min_pot_bb:g} BB，50/100 与 100/200 级别），"
+        f"共 {len(compact)} 手大底池牌谱（已按底池 BB 从大到小编号为 01 ~ {len(compact):02d}）：\n\n"
         f"{json.dumps(compact, ensure_ascii=False, indent=2)}\n"
     )
+    if pool_profile:
+        user_prompt += f"\n【牌池参考背景】\n{pool_profile}\n"
+
     try:
         raw, thought = _invoke_once(
             user_prompt,
@@ -808,6 +841,7 @@ def generate_weekly_synthesis(records: list[dict[str, Any]], period_label: str) 
         raw["model"] = f"{provider}:{cfg['model']}"
         raw["thinking_used"] = thought
         raw["period"] = period_label
+        raw["min_pot_bb"] = min_pot_bb
         raw["sample_count"] = len(compact)
         return raw
     except Exception as e:

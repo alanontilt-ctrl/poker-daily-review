@@ -28,8 +28,8 @@ SUIT_META = {
 STAKES_CONFIG = {
     "50_100": {
         "short_label": "50/100",
-        "title": "50/100 级别 · AI 深度复盘",
-        "subtitle": "盲注 50/100 公开牌局（含 GTO 框架 AI 复盘 & GTO Wizard 一键导入）",
+        "title": "50/100 级别",
+        "subtitle": "盲注 50/100 公开牌局（含完整行动线、代码校验硬数据与 GTO Wizard HH 导出）",
         "accent": "#2563eb",
         "accent_soft": "#eff6ff",
         "show_blinds_prefix": False,
@@ -37,8 +37,8 @@ STAKES_CONFIG = {
     },
     "100_200": {
         "short_label": "100/200",
-        "title": "100/200 级别 · AI 深度复盘",
-        "subtitle": "盲注 100/200 公开牌局（含 GTO 框架 AI 复盘 & GTO Wizard 一键导入）",
+        "title": "100/200 级别",
+        "subtitle": "盲注 100/200 公开牌局（含完整行动线、代码校验硬数据与 GTO Wizard HH 导出）",
         "accent": "#0f766e",
         "accent_soft": "#f0fdfa",
         "show_blinds_prefix": False,
@@ -205,6 +205,19 @@ a:hover { text-decoration: underline; }
 """
 
 INDEX_EXTRA_CSS = """
+.weekly-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+  color: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 18px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .12);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+}
+.weekly-banner h2 { margin: 0 0 4px; font-size: 18px; color: #fff; }
+.weekly-banner p { margin: 0; font-size: 13px; color: #cbd5e1; }
+.weekly-cta {
+  background: #14b8a6; color: #042f2e; font-weight: 800; font-size: 13.5px;
+  padding: 10px 16px; border-radius: 10px; white-space: nowrap;
+}
+.weekly-cta:hover { background: #2dd4bf; text-decoration: none; }
 .day-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 14px;
   padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
@@ -367,10 +380,23 @@ REVIEW_EXTRA_CSS = """
 """
 
 
-def build_index_html(manifest: dict[str, Any]) -> str:
+def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> str:
     days = manifest.get("days") or []
     updated_at = manifest.get("updated_at") or ""
     kb_stats = get_knowledge_stats()
+
+    weekly_meta = "每周一 08:00 自动汇总过去 7 天 50/100 与 100/200 的全部 100+BB 大底池牌谱（编号索引 + Claude Sonnet 深度思考周报）"
+    if data_dir:
+        ws_path = data_dir / "weekly_summary.json"
+        if ws_path.exists():
+            try:
+                ws = json.loads(ws_path.read_text(encoding="utf-8"))
+                weekly_meta = (
+                    f"最新一期：{ws.get('period', '')} · 共 {ws.get('sample_count', 0)} 手 100+BB 大底池"
+                    f"（更新于 {ws.get('generated_at', '')}）"
+                )
+            except Exception:
+                pass
 
     cards_html: list[str] = []
     for d in days:
@@ -378,11 +404,11 @@ def build_index_html(manifest: dict[str, Any]) -> str:
         c50 = int(d.get("count_50_100", 0))
         c100 = int(d.get("count_100_200", 0))
         c200 = int(d.get("count_200_400_plus", 0))
-        rev50 = int(d.get("reviewed_50_100", 0))
-        rev100 = int(d.get("reviewed_100_200", 0))
+        bb100_50 = d.get("count_100bb_50_100")
+        bb100_100 = d.get("count_100bb_100_200")
         priv = int(d.get("private_skipped", 0))
-        ai_badge_50 = f'<span class="tier-ai-tag blue">AI 复盘 {rev50}/{c50}</span>' if c50 > 0 else ""
-        ai_badge_100 = f'<span class="tier-ai-tag">AI 复盘 {rev100}/{c100}</span>' if c100 > 0 else ""
+        tag_50 = f'<span class="tier-ai-tag blue">100+BB: {bb100_50}</span>' if bb100_50 else ""
+        tag_100 = f'<span class="tier-ai-tag">100+BB: {bb100_100}</span>' if bb100_100 else ""
 
         cards_html.append(
             f"""
@@ -395,11 +421,11 @@ def build_index_html(manifest: dict[str, Any]) -> str:
                 <div class="day-meta">跳过私密牌局：{priv} 局</div>
               </div>
               <div class="tier-links">
-                <a class="tier-pill tier-50" href="poker_50_100_{esc(date_str)}.html">
-                  50/100 级别 ({c50} 局) {ai_badge_50}
-                </a>
                 <a class="tier-pill tier-100" href="poker_100_200_{esc(date_str)}.html">
-                  100/200 级别 ({c100} 局) {ai_badge_100}
+                  100/200 级别 ({c100} 局) {tag_100}
+                </a>
+                <a class="tier-pill tier-50" href="poker_50_100_{esc(date_str)}.html">
+                  50/100 级别 ({c50} 局) {tag_50}
                 </a>
                 <a class="tier-pill tier-200" href="poker_200_400_plus_{esc(date_str)}.html">
                   200/400+ 级别 ({c200} 局)
@@ -416,20 +442,29 @@ def build_index_html(manifest: dict[str, Any]) -> str:
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PokerBankrollTracker 每日公开牌局与 50/100 · 100/200 AI 复盘</title>
+  <title>PokerBankrollTracker 每日公开牌谱 &amp; 每周 100+BB 深度周报</title>
   <style>{BASE_CSS}{INDEX_EXTRA_CSS}</style>
 </head>
 <body>
   <div class="wrap-narrow">
     <header class="hero">
-      <h1>PokerBankrollTracker 每日公开牌局 &amp; AI 深度复盘</h1>
-      <p>每天北京时间 00:15 自动抓取前一日 50/100、100/200 及 200/400+ 级别公开牌局，并对 50/100 与 100/200 级别自动生成 GTO 框架深度复盘，支持一键导出至 GTO Wizard。</p>
+      <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100+BB 周报</h1>
+      <p>每天凌晨 00:15 零成本自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局并完成硬数学校验；每周一自动调用 Claude Sonnet 5.6 汇总全周 100+BB 大底池深度周报。</p>
       <div class="hero-badges">
-        <a class="badge badge-teal" href="weekly.html" style="text-decoration:none">📊 近 7 日高频场景聚合 &amp; 深度周报 →</a>
-        <span class="badge badge-blue">🧠 ≥150BB 深度思考 · ≥50BB Claude Sonnet</span>
+        <span class="badge badge-blue">⚡ 每日自动抓取 &amp; 代码硬校验</span>
+        <span class="badge badge-teal">📋 一键复制 / 下载 GTO Wizard HH</span>
         <span class="badge badge-purple">📚 熟人档案 {kb_stats['player_profiles']} · GTO 经验 {kb_stats['solver_lessons']}</span>
       </div>
     </header>
+
+    <div class="weekly-banner">
+      <div>
+        <h2>📊 每周 100+BB 大底池深度周报（带编号索引与跳转）</h2>
+        <p>{esc(weekly_meta)}</p>
+      </div>
+      <a class="weekly-cta" href="weekly.html">打开本周 100+BB 周报 →</a>
+    </div>
+
     <main>
       {body_list}
     </main>
@@ -675,14 +710,15 @@ def build_review_page_html(
         is_v1 = bool(rev and not is_v2 and rev.get("streets"))
         has_rev = is_v2 or is_v1
         pot_bb = float(h.get("pot_bb") or 0)
-        is_big_pot = pot_bb >= 50.0
+        is_big_pot = pot_bb >= 100.0
         hh_store[str(hid)] = to_pokerstars_hh(h)
         expanded_cls = " expanded" if idx == 1 else ""
 
         sd_short = facts["showdown_short"]
         sd_cls = sd_cls_map.get(sd_short, "sd-one")
+        big_pill = '<span class="badge badge-amber" style="padding:2px 8px">🔥 100+BB</span>' if is_big_pot else ""
         think_pill = '<span class="badge badge-purple" style="padding:2px 8px">🧠 深度思考</span>' if (rev and rev.get("thinking_used")) else ""
-        status_badge_html = f'<span class="sd-badge {sd_cls}">{esc(sd_short)}</span>{think_pill}'
+        status_badge_html = f'<span class="sd-badge {sd_cls}">{esc(sd_short)}</span>{big_pill}{think_pill}'
 
         # Headline & tags strip (objective only)
         if has_rev:
@@ -821,16 +857,31 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
               </details>
             """
         else:
+            hero_cat = facts["hero_hand_category"]["category"]
+            beating_str = " / ".join(facts["hero_hand_category"]["beating_hand_categories"]) or "无"
+            spr_parts = [f"{k} {v['spr']}" for k, v in (facts.get("spr_by_street") or {}).items()]
+            spr_summary = " / ".join(spr_parts) if spr_parts else facts["flop_spr_display"]
             review_inner = f"""
-              <div class="pending-ai">
-                本手牌尚未生成结构化整理（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">{esc(facts['hero_label'])} · {esc(hero_cat)}</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">{esc(facts['effective_stack_display'])} · {esc(facts['hero_relative_position'])}</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">{esc(facts['pot_type'])} · SPR {esc(spr_summary)}</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">{esc(facts['showdown_type'])}</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
                 <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}">📋 复制标准 HH</button>
                 <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">⬇️ 下载 .txt</button>
                 <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                <a class="btn btn-sm" href="weekly.html">📊 查看 100+BB 周报 →</a>
               </div>
-              <pre class="timeline-pre">{esc(h.get('summary_text'))}</pre>
+              <pre class="timeline-pre">{esc(h.get('summary_text'))}
+
+[程序预校验硬数据]
+底池类型：{esc(facts['pot_type'])} | 位置：{esc(facts['hero_relative_position'])}
+底池核对：{esc(facts['pot_audit'])}
+牌面特征：{esc(facts['board_texture_facts']['final_board']['summary'])}
+Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_hand_category']['kicker_verified'])})
+可能击败 Hero 的牌力类别：{esc(beating_str)}</pre>
             """
 
         hero_caption = f" ({h['hero_label']})" if h.get("hero_label") else ""
@@ -887,23 +938,24 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
     main_content = "\n".join(cards_html) if cards_html else f'<div class="hero muted" style="text-align:center">当日 {esc(stakes_lbl)} 级别暂无公开牌局。</div>'
     storage_key = f"pbt_progress_{stakes_key}_{date_str}"
 
+    big_100_cnt = sum(1 for h in hands if float(h.get("pot_bb") or 0) >= 100.0)
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{esc(stakes_lbl)} 每日公开牌局 AI 复盘 ({esc(date_str)})</title>
+  <title>{esc(stakes_lbl)} 每日公开牌局汇总 ({esc(date_str)})</title>
   <style>{BASE_CSS}{REVIEW_EXTRA_CSS}</style>
 </head>
 <body>
   <div class="wrap">
     <a class="back-link" href="index.html">← 返回每日汇总目录</a>
     <header class="hero">
-      <h1>{esc(stakes_lbl)} 级别每日公开牌局 · AI 深度复盘 ({esc(date_str)})</h1>
-      <p>日期：{esc(date_str)} (UTC+8) · 共 <strong>{len(hands)}</strong> 局 {esc(stakes_lbl)} 公开牌局（已完成 AI 复盘 <strong>{reviewed_cnt}</strong> 局；当日跳过私密牌局 {private_skipped} 局）</p>
+      <h1>{esc(stakes_lbl)} 级别每日公开牌局汇总 ({esc(date_str)})</h1>
+      <p>日期：{esc(date_str)} (UTC+8) · 共 <strong>{len(hands)}</strong> 局 {esc(stakes_lbl)} 公开牌局（其中 <strong>100+BB 大底池 {big_100_cnt} 局</strong>；当日跳过私密牌局 {private_skipped} 局）</p>
       <div class="hero-badges">
-        <span class="badge badge-teal">🤖 逐街 GTO &amp; 实战复盘</span>
-        <span class="badge badge-blue">⚡ 一键复制 PokerStars HH 导入 GTO Wizard</span>
+        <a class="badge badge-teal" href="weekly.html" style="text-decoration:none">📊 打开每周 100+BB 深度周报 →</a>
+        <span class="badge badge-blue">⚡ 一键复制 / 下载 PokerStars HH 导入 GTO Wizard</span>
       </div>
     </header>
 
@@ -913,8 +965,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
         <button type="button" class="btn btn-filter active" data-filter="all">全部</button>
         <button type="button" class="btn btn-filter" data-filter="unseen">只看未看</button>
         <button type="button" class="btn btn-filter" data-filter="fav">⭐ 只看收藏</button>
-        <button type="button" class="btn btn-filter" data-filter="bigpot">🔥 大底池 (≥50BB)</button>
-        <button type="button" class="btn btn-filter" data-filter="ai">🤖 已复盘</button>
+        <button type="button" class="btn btn-filter" data-filter="bigpot">🔥 100+BB 大底池</button>
       </div>
       <div class="toolbar-group">
         <button type="button" class="btn btn-sm" id="btnToggleAll">全部展开 / 收起</button>
@@ -1055,7 +1106,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
 def build_all_pages(data_dir: Path, docs_dir: Path, manifest: dict[str, Any]) -> None:
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / ".nojekyll").write_text("", encoding="utf-8")
-    (docs_dir / "index.html").write_text(build_index_html(manifest), encoding="utf-8")
+    (docs_dir / "index.html").write_text(build_index_html(manifest, data_dir=data_dir), encoding="utf-8")
 
     for day_entry in manifest.get("days") or []:
         date_str = day_entry["date"]

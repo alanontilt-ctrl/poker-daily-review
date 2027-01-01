@@ -1,0 +1,59 @@
+name: Weekly 100+BB AI Poker Report
+
+on:
+  schedule:
+    # 每周一 00:00 UTC = 北京时间周一 08:00，自动总结过去 7 天全部 100+BB 牌谱
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "统计最近几天（默认 7 天）"
+        required: false
+        default: "7"
+      min_pot_bb:
+        description: "最低底池 BB 阈值（默认 100）"
+        required: false
+        default: "100"
+
+permissions:
+  contents: write
+
+jobs:
+  weekly-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate weekly 100+BB AI synthesis & rebuild pages
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'auto' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.6' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-helium' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || 'https://api.openai.com/v1' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+        run: |
+          DAYS="${{ github.event.inputs.days || '7' }}"
+          MIN_BB="${{ github.event.inputs.min_pot_bb || '100' }}"
+          python3 -u scripts/weekly_report.py --days "$DAYS" --min-pot-bb "$MIN_BB" --generate-summary
+
+      - name: Commit and push updated weekly report & docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ docs/
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: weekly 100+BB AI poker report ($(date -u +'%Y-%m-%d'))"
+          git pull --rebase origin main
+          git push
