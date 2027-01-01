@@ -1,8 +1,8 @@
 {
   "bounds": {
     "2026-12": {
-      "start_hid": 810316,
-      "end_hid": 814604,
+      "start_hid": 812872,
+      "end_hid": 814585,
       "start_ms": 1796054400000,
       "end_ms": 1798732800000
     }
@@ -10,23 +10,23 @@
   "completed_months": [],
   "month_cursors": {},
   "total_scanned_ids": 0,
-  "total_target_ids": 4289,
+  "total_target_ids": 1714,
   "oversized_skipped": 0,
   "private_skipped": 0,
   "status": "probed",
-  "updated_at": "2027-01-02 03:08:38 UTC+8",
+  "updated_at": "2027-01-02 03:11:02 UTC+8",
   "benchmark": {
     "workers": 8,
     "delay_s": 0.02,
-    "rate_ids_per_sec": 31.69,
+    "rate_ids_per_sec": 44.15,
     "ok_cnt": 80,
     "sample_n": 80,
-    "est_full_year_minutes": 2.3
+    "est_full_year_minutes": 0.6
   },
   "discovery": {
-    "earliest_valid_hid": 810316,
-    "earliest_valid_date": "2026-12-22 22:38 UTC+8",
-    "end_2026_hid": 814604,
+    "earliest_valid_hid": 812872,
+    "earliest_valid_date": "2026-12-28 20:42 UTC+8",
+    "end_2026_hid": 814585,
     "reached_pre_2026": false
   }
 }
