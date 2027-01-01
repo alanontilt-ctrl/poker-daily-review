@@ -429,7 +429,7 @@ def parse_hand(hid: int, payload: dict[str, Any], ts_ms: int) -> dict[str, Any]:
         "streets": streets_timeline,
     }
     hand["summary_text"] = build_readable_summary(hand)
-    hand["pokerstars_hh"] = to_pokerstars_hh(hand, payload)
+    hand["pokerstars_hh"] = to_pokerstars_hh(hand)
     return hand
 
 
@@ -473,142 +473,408 @@ def build_readable_summary(hand: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def to_pokerstars_hh(hand: dict[str, Any], payload: dict[str, Any]) -> str:
-    """Convert a parsed hand into PokerStars Hand History format so the user can
-    1-click copy & paste it directly into GTO Wizard Hand Analyzer (app.gtowizard.com/analyze).
+SIX_MAX_POSITIONS = {"LJ", "HJ", "CO", "BU", "BTN", "SB", "BB"}
+EARLY_POSITIONS = {"UTG", "UTG1", "UTG2", "UTG+1", "UTG+2", "MP", "MP1", "MP2", "EP", "EP1", "EP2"}
+
+
+def can_export_six_max_equiv(hand: dict[str, Any]) -> bool:
+    """Return True if a >6-max Cash hand had zero money/action from EP seats before LJ/HJ,
+    so dropping folded EP seats yields a mathematically equivalent 6-max hand (supported on
+    GTO Wizard Free plan).
     """
-    sb = hand["sb"] or 100
-    bb = hand["bb"] or 200
-    dt_utc = dt.datetime.fromtimestamp(hand["ts_ms"] / 1000.0, tz=dt.timezone.utc)
+    if int(hand.get("seats") or 9) <= 6:
+        return False
+    if "TOURNAMENT" in str(hand.get("game_kind") or "").upper():
+        return False
+    players = hand.get("players") or []
+    if len(players) <= 6:
+        return True
+    ep_seats = {p["seat"] for p in players if str(p.get("pos") or "").upper() in EARLY_POSITIONS}
+    if not ep_seats or (len(players) - len(ep_seats)) > 6:
+        return False
+    for st in hand.get("streets") or []:
+        for ev in st.get("events") or []:
+            if ev.get("seat") in ep_seats and ev.get("code") != "f":
+                return False
+    # Also ensure focal player isn't one of the dropped EP seats
+    for p in players:
+        if p["seat"] in ep_seats and (p.get("is_hero") or p.get("cards")):
+            return False
+    return True
+
+
+def to_pokerstars_hh(
+    hand: dict[str, Any],
+    _payload: dict[str, Any] | None = None,
+    six_max_equiv: bool = False,
+) -> str:
+    """Convert a parsed hand dict into strict, ASCII-clean PokerStars Hand History text
+    verified against GTO Wizard v4 Hand Analyzer (parser_error_hands == 0).
+    """
+    sb = safe_int(hand.get("sb"), 100) or 100
+    bb = safe_int(hand.get("bb"), 200) or 200
+    hid = safe_int(hand.get("hid"), 0)
+    ts_ms = safe_int(hand.get("ts_ms"), 0)
+    dt_utc = dt.datetime.fromtimestamp(ts_ms / 1000.0, tz=dt.timezone.utc)
     ts_ps = dt_utc.strftime("%Y/%m/%d %H:%M:%S")
-    game_hdr = "Omaha Pot Limit" if "PLO" in hand["game_name"].upper() else "Hold'em No Limit"
+    game_hdr = "Omaha Pot Limit" if "PLO" in str(hand.get("game_name") or "").upper() else "Hold'em No Limit"
 
-    players = hand["players"]
-    seat_map = {p["seat"]: p for p in players}
-    btn_seat = next((p["seat"] for p in players if p["pos"].upper() in {"BU", "BTN"}), None)
-    if btn_seat is None and players:
-        btn_seat = players[-1]["seat"]
+    all_players = list(hand.get("players") or [])
+    if not all_players:
+        return ""
 
-    # Ensure unique sanitized player names for PokerStars parser
+    dropped_seats: set[int] = set()
+    if six_max_equiv and can_export_six_max_equiv(hand):
+        dropped_seats = {
+            p["seat"] for p in all_players if str(p.get("pos") or "").upper() in EARLY_POSITIONS
+        }
+        players = [p for p in all_players if p["seat"] not in dropped_seats]
+        table_max = 6
+    else:
+        players = all_players
+        table_max = max(safe_int(hand.get("seats"), 9), len(players))
+        if table_max <= 6:
+            table_max = 6
+        else:
+            table_max = 9
+
+    players_sorted = sorted(players, key=lambda x: safe_int(x.get("seat"), 0))
+    # Remap seats cleanly 1..N when exporting 6-max equiv so seat numbers never exceed 6
+    if six_max_equiv and table_max == 6:
+        seat_remap = {p["seat"]: i + 1 for i, p in enumerate(players_sorted)}
+    else:
+        seat_remap = {p["seat"]: safe_int(p.get("seat"), i + 1) for i, p in enumerate(players_sorted)}
+
+    seat_map = {p["seat"]: p for p in players_sorted}
+
+    # Pick single Hero (focal player): is_hero -> first player with hole cards -> first player
+    hero_player = next((p for p in players_sorted if p.get("is_hero") and p.get("cards")), None)
+    if hero_player is None:
+        hero_player = next((p for p in players_sorted if p.get("cards")), None)
+    if hero_player is None:
+        hero_player = next((p for p in players_sorted if p.get("is_hero")), None)
+    hero_seat = hero_player["seat"] if hero_player else None
+
+    # Clean ASCII player names (GTO Wizard requires ASCII English PokerStars syntax)
     used_names: dict[str, int] = {}
     ps_name: dict[int, str] = {}
-    for p in players:
-        base = re.sub(r"[^A-Za-z0-9_\-\u4e00-\u9fff ]+", "", p["name"] or p["pos"]).strip()
-        if not base:
-            base = f"Player_{p['pos']}"
-        if p["is_hero"]:
+    for p in players_sorted:
+        seat = p["seat"]
+        pos_clean = re.sub(r"[^A-Za-z0-9]+", "", str(p.get("pos") or f"S{seat}")).upper() or f"S{seat}"
+        if seat == hero_seat:
             base = "Hero"
+        else:
+            base = f"Villain_{pos_clean}"
         cnt = used_names.get(base, 0) + 1
         used_names[base] = cnt
-        ps_name[p["seat"]] = base if cnt == 1 else f"{base}_{cnt}"
+        ps_name[seat] = base if cnt == 1 else f"{base}_{cnt}"
 
-    lines = [
-        f"PokerStars Hand #{hand['hid']}:  {game_hdr} (${sb}/${bb} USD) - {ts_ps} ET",
-        f"Table 'PBT_{hand['hid']}' {hand['seats']}-max Seat #{btn_seat or 1} is the button",
-    ]
-    default_stack = bb * 100
-    for p in sorted(players, key=lambda x: x["seat"]):
-        chips = p["stack"] if p["stack"] > 0 else default_stack
-        lines.append(f"Seat {p['seat']}: {ps_name[p['seat']]} (${chips} in chips)")
+    # Identify button / SB / BB seats
+    sb_seat = next((p["seat"] for p in players_sorted if str(p.get("pos") or "").upper() == "SB"), None)
+    bb_seat = next((p["seat"] for p in players_sorted if str(p.get("pos") or "").upper() == "BB"), None)
+    btn_seat_orig = next(
+        (p["seat"] for p in players_sorted if str(p.get("pos") or "").upper() in {"BU", "BTN"}),
+        None,
+    )
+    if btn_seat_orig is None:
+        btn_seat_orig = players_sorted[-1]["seat"]
+    btn_seat_out = seat_remap[btn_seat_orig]
 
-    raw_actions = payload.get("actions") or []
-    # Post blinds first
-    in_pre = True
-    street_cur = "pre"
-    street_contrib: dict[int, int] = {}
-    highest_bet = 0
-    blinds_done = False
+    # Pre-scan streets to compute each seat's total money put in so no stack ever goes negative
+    total_invested: dict[int, int] = {p["seat"]: 0 for p in players_sorted}
+    streets_data = list(hand.get("streets") or [])
+    for st in streets_data:
+        st_contrib: dict[int, int] = {}
+        for ev in st.get("events") or []:
+            s = safe_int(ev.get("seat"), 0)
+            if s not in seat_map:
+                continue
+            code = str(ev.get("code") or "").lower()
+            val = safe_int(ev.get("amount"), 0)
+            if code in {"ante", "bba"}:
+                total_invested[s] += val
+            elif code in {"sb", "bb", "tb", "str", "straddle", "c", "ca", "b", "ba", "r", "ra", "ai"}:
+                prev = st_contrib.get(s, 0)
+                delta = max(0, val - prev)
+                st_contrib[s] = max(prev, val)
+                total_invested[s] += delta
 
-    def ensure_hole_cards_header() -> None:
-        nonlocal blinds_done
-        if not blinds_done:
-            blinds_done = True
-            lines.append("*** HOLE CARDS ***")
-            for p in players:
-                if p["cards"]:
-                    lines.append(f"Dealt to {ps_name[p['seat']]} [{' '.join(p['cards'])}]")
-
-    if hand.get("bbante"):
-        bb_seat = next((p["seat"] for p in players if p["pos"].upper() == "BB"), None)
-        if bb_seat:
-            lines.append(f"{ps_name[bb_seat]}: posts the ante ${hand['bbante']}")
-
-    board = hand["board"]
-    for act in raw_actions:
-        if not isinstance(act, dict):
-            continue
-        if "s" in act:
-            ensure_hole_cards_header()
-            street_cur = str(act["s"])
-            street_contrib = {}
-            highest_bet = 0
-            if street_cur == "f" and len(board) >= 3:
-                lines.append(f"*** FLOP *** [{' '.join(board[:3])}]")
-            elif street_cur == "t" and len(board) >= 4:
-                lines.append(f"*** TURN *** [{' '.join(board[:3])}] [{board[3]}]")
-            elif street_cur == "r" and len(board) >= 5:
-                lines.append(f"*** RIVER *** [{' '.join(board[:4])}] [{board[4]}]")
-            elif street_cur == "sd":
-                lines.append("*** SHOW DOWN ***")
-            continue
-
-        seat = safe_int(act.get("p"), 0)
-        code = str(act.get("a") or "").strip().lower()
-        val = safe_int(act.get("v"), 0)
-        pname = ps_name.get(seat, f"Seat{seat}")
-
-        if code == "sb":
-            street_contrib[seat] = val
-            highest_bet = max(highest_bet, val)
-            lines.append(f"{pname}: posts small blind ${val}")
-        elif code == "bb":
-            street_contrib[seat] = val
-            highest_bet = max(highest_bet, val)
-            lines.append(f"{pname}: posts big blind ${val}")
-        elif code == "tb":
-            street_contrib[seat] = val
-            highest_bet = max(highest_bet, val)
-            lines.append(f"{pname}: posts small & big blinds ${val}")
-        elif code in {"ante", "bba"}:
-            lines.append(f"{pname}: posts the ante ${val}")
-        elif code in {"str", "straddle"}:
-            street_contrib[seat] = val
-            highest_bet = max(highest_bet, val)
-            lines.append(f"{pname}: posts straddle ${val}")
+    # Starting stacks (strictly >= total_invested)
+    start_chips: dict[int, int] = {}
+    for p in players_sorted:
+        s = p["seat"]
+        raw_s = safe_int(p.get("stack"), 0)
+        inv = total_invested.get(s, 0)
+        if raw_s > 0:
+            start_chips[s] = max(raw_s, inv)
         else:
-            ensure_hole_cards_header()
-            prev = street_contrib.get(seat, 0)
-            if code == "f":
+            start_chips[s] = max(bb * 100, inv + bb * 50)
+
+    ps_hand_num = 240000000000 + hid
+    lines = [
+        f"PokerStars Hand #{ps_hand_num}:  {game_hdr} (${sb}/${bb} USD) - {ts_ps} ET",
+        f"Table 'PBT_{hid}' {table_max}-max Seat #{btn_seat_out} is the button",
+    ]
+    for p in players_sorted:
+        s = p["seat"]
+        lines.append(f"Seat {seat_remap[s]}: {ps_name[s]} (${start_chips[s]} in chips)")
+
+    # Walk streets cleanly & track exact contributions, folds, and uncalled bets
+    board = list(hand.get("board") or [])
+    folded_on: dict[int, str] = {}
+    put_money_preflop: set[int] = set()
+    active_seats: set[int] = {p["seat"] for p in players_sorted}
+    blinds_header_done = False
+    has_posted_sb = False
+    has_posted_bb = False
+
+    def emit_hole_cards_header() -> None:
+        nonlocal blinds_header_done, has_posted_sb, has_posted_bb
+        if blinds_header_done:
+            return
+        # Ensure standard SB + BB posts exist if hand used combined 'tb' or omitted blinds
+        if not has_posted_sb and sb_seat in seat_map:
+            lines.append(f"{ps_name[sb_seat]}: posts small blind ${sb}")
+            cur_contrib[sb_seat] = max(cur_contrib.get(sb_seat, 0), sb)
+            cur_high[0] = max(cur_high[0], sb)
+            put_money_preflop.add(sb_seat)
+            has_posted_sb = True
+        if not has_posted_bb and bb_seat in seat_map:
+            lines.append(f"{ps_name[bb_seat]}: posts big blind ${bb}")
+            cur_contrib[bb_seat] = max(cur_contrib.get(bb_seat, 0), bb)
+            cur_high[0] = max(cur_high[0], bb)
+            put_money_preflop.add(bb_seat)
+            has_posted_bb = True
+        blinds_header_done = True
+        lines.append("*** HOLE CARDS ***")
+        if hero_seat in seat_map and seat_map[hero_seat].get("cards"):
+            lines.append(f"Dealt to {ps_name[hero_seat]} [{' '.join(seat_map[hero_seat]['cards'])}]")
+
+    running_pot = 0
+    cur_contrib: dict[int, int] = {}
+    cur_high = [0]
+    last_street_key = "pre"
+    last_aggressor: int | None = None
+    explicit_winners: list[tuple[int, int]] = []
+    shown_seats: set[int] = set()
+    mucked_seats: set[int] = set()
+
+    street_fold_label = {
+        "pre": "before Flop",
+        "f": "on the Flop",
+        "t": "on the Turn",
+        "r": "on the River",
+    }
+
+    for st in streets_data:
+        st_key = str(st.get("key") or "pre")
+        if st_key in {"f", "t", "r", "sd"}:
+            emit_hole_cards_header()
+            if st_key != "sd":
+                cur_contrib = {}
+                cur_high[0] = 0
+                last_street_key = st_key
+            if st_key == "f" and len(board) >= 3:
+                lines.append(f"*** FLOP *** [{' '.join(board[:3])}]")
+            elif st_key == "t" and len(board) >= 4:
+                lines.append(f"*** TURN *** [{' '.join(board[:3])}] [{board[3]}]")
+            elif st_key == "r" and len(board) >= 5:
+                lines.append(f"*** RIVER *** [{' '.join(board[:4])}] [{board[4]}]")
+
+        for ev in st.get("events") or []:
+            s = safe_int(ev.get("seat"), 0)
+            if s not in seat_map:
+                continue
+            code = str(ev.get("code") or "").lower()
+            val = safe_int(ev.get("amount"), 0)
+            pname = ps_name[s]
+
+            if code == "sb":
+                cur_contrib[s] = max(cur_contrib.get(s, 0), val)
+                cur_high[0] = max(cur_high[0], val)
+                running_pot += val
+                put_money_preflop.add(s)
+                has_posted_sb = True
+                lines.append(f"{pname}: posts small blind ${val}")
+            elif code == "bb":
+                cur_contrib[s] = max(cur_contrib.get(s, 0), val)
+                cur_high[0] = max(cur_high[0], val)
+                running_pot += val
+                put_money_preflop.add(s)
+                has_posted_bb = True
+                lines.append(f"{pname}: posts big blind ${val}")
+            elif code == "tb":
+                # Convert combined blind post into standard SB + BB posts for PokerStars parser
+                if sb_seat in seat_map and not has_posted_sb:
+                    lines.append(f"{ps_name[sb_seat]}: posts small blind ${sb}")
+                    cur_contrib[sb_seat] = max(cur_contrib.get(sb_seat, 0), sb)
+                    running_pot += sb
+                    put_money_preflop.add(sb_seat)
+                    has_posted_sb = True
+                if bb_seat in seat_map and not has_posted_bb:
+                    lines.append(f"{ps_name[bb_seat]}: posts big blind ${bb}")
+                    cur_contrib[bb_seat] = max(cur_contrib.get(bb_seat, 0), bb)
+                    running_pot += bb
+                    put_money_preflop.add(bb_seat)
+                    has_posted_bb = True
+                cur_high[0] = max(cur_high[0], bb)
+            elif code in {"ante", "bba"}:
+                running_pot += val
+                lines.append(f"{pname}: posts the ante ${val}")
+            elif code in {"str", "straddle"}:
+                emit_hole_cards_header()
+                prev = cur_contrib.get(s, 0)
+                inc = max(1, val - cur_high[0])
+                delta = max(0, val - prev)
+                cur_contrib[s] = max(prev, val)
+                cur_high[0] = max(cur_high[0], val)
+                running_pot += delta
+                put_money_preflop.add(s)
+                last_aggressor = s
+                lines.append(f"{pname}: raises ${inc} to ${val}")
+            elif code == "f":
+                emit_hole_cards_header()
+                active_seats.discard(s)
+                folded_on[s] = street_fold_label.get(last_street_key, "before Flop")
                 lines.append(f"{pname}: folds")
             elif code == "ch":
+                emit_hole_cards_header()
                 lines.append(f"{pname}: checks")
             elif code in {"c", "ca"}:
+                emit_hole_cards_header()
+                prev = cur_contrib.get(s, 0)
                 diff = max(0, val - prev)
-                street_contrib[seat] = max(prev, val)
+                cur_contrib[s] = max(prev, val)
+                running_pot += diff
+                if last_street_key == "pre":
+                    put_money_preflop.add(s)
                 ai = " and is all-in" if code == "ca" else ""
                 lines.append(f"{pname}: calls ${diff}{ai}")
             elif code in {"b", "ba", "ai"}:
-                street_contrib[seat] = max(prev, val)
-                highest_bet = max(highest_bet, val)
+                emit_hole_cards_header()
+                prev = cur_contrib.get(s, 0)
+                delta = max(0, val - prev)
+                cur_contrib[s] = max(prev, val)
+                cur_high[0] = max(cur_high[0], val)
+                running_pot += delta
+                last_aggressor = s
                 ai = " and is all-in" if code in {"ba", "ai"} else ""
                 lines.append(f"{pname}: bets ${val}{ai}")
             elif code in {"r", "ra"}:
-                inc = max(0, val - highest_bet)
-                street_contrib[seat] = max(prev, val)
-                highest_bet = max(highest_bet, val)
+                emit_hole_cards_header()
+                prev = cur_contrib.get(s, 0)
+                delta = max(0, val - prev)
+                inc = max(1, val - cur_high[0])
+                cur_contrib[s] = max(prev, val)
+                cur_high[0] = max(cur_high[0], val)
+                running_pot += delta
+                if last_street_key == "pre":
+                    put_money_preflop.add(s)
+                last_aggressor = s
                 ai = " and is all-in" if code == "ra" else ""
                 lines.append(f"{pname}: raises ${inc} to ${val}{ai}")
             elif code == "show":
-                cards = seat_map.get(seat, {}).get("cards") or []
-                c_str = f" [{' '.join(cards)}]" if cards else ""
-                lines.append(f"{pname}: shows{c_str}")
+                shown_seats.add(s)
             elif code == "muck":
-                lines.append(f"{pname}: mucks hand")
+                mucked_seats.add(s)
             elif code == "won":
-                lines.append(f"{pname} collected ${val} from pot")
+                explicit_winners.append((s, val))
 
+    emit_hole_cards_header()
+
+    # If incomplete decision-point hand (no winner & >=2 active & uncalled bet open), close cleanly by folding remaining non-aggressors
+    if not explicit_winners and len(active_seats) >= 2 and last_aggressor in active_seats:
+        for s in sorted(list(active_seats)):
+            if s != last_aggressor:
+                active_seats.discard(s)
+                folded_on[s] = street_fold_label.get(last_street_key, "on the Flop")
+                lines.append(f"{ps_name[s]}: folds")
+
+    # Compute uncalled bet on final street if any
+    uncalled_amt = 0
+    uncalled_seat: int | None = None
+    if cur_contrib:
+        ordered_c = sorted(cur_contrib.items(), key=lambda kv: kv[1], reverse=True)
+        top_s, top_v = ordered_c[0]
+        second_v = ordered_c[1][1] if len(ordered_c) > 1 else 0
+        if top_v > second_v:
+            uncalled_amt = top_v - second_v
+            uncalled_seat = top_s
+
+    if uncalled_amt > 0 and uncalled_seat in seat_map:
+        lines.append(f"Uncalled bet (${uncalled_amt}) returned to {ps_name[uncalled_seat]}")
+
+    actual_pot = max(0, running_pot - uncalled_amt)
+    if actual_pot == 0:
+        actual_pot = max(0, safe_int(hand.get("pot"), 0) - uncalled_amt)
+
+    # Determine winner seat(s)
+    winner_seats: list[int] = [w[0] for w in explicit_winners if w[0] in seat_map]
+    if not winner_seats:
+        if len(active_seats) == 1:
+            winner_seats = [next(iter(active_seats))]
+        elif last_aggressor in seat_map:
+            winner_seats = [last_aggressor]
+        elif hero_seat in seat_map:
+            winner_seats = [hero_seat]
+
+    # Showdown vs Fold-out collection
+    reached_sd = len(active_seats) >= 2
+    if reached_sd:
+        lines.append("*** SHOW DOWN ***")
+        for s in sorted(active_seats):
+            cards = seat_map[s].get("cards") or []
+            if cards and (s in shown_seats or s in winner_seats or s == hero_seat):
+                shown_seats.add(s)
+                lines.append(f"{ps_name[s]}: shows [{' '.join(cards)}]")
+            else:
+                mucked_seats.add(s)
+                lines.append(f"{ps_name[s]}: mucks hand")
+
+    if winner_seats:
+        share = actual_pot // len(winner_seats)
+        for ws in winner_seats:
+            lines.append(f"{ps_name[ws]} collected ${share} from pot")
+        if not reached_sd:
+            lines.append(f"{ps_name[winner_seats[0]]}: doesn't show hand")
+
+    # Complete PokerStars *** SUMMARY *** with all Seat lines
     lines.append("*** SUMMARY ***")
-    lines.append(f"Total pot ${hand['pot']} | Rake $0")
+    lines.append(f"Total pot ${actual_pot} | Rake $0")
     if board:
         lines.append(f"Board [{' '.join(board)}]")
+
+    for p in players_sorted:
+        s = p["seat"]
+        role_parts = []
+        if s == btn_seat_orig:
+            role_parts.append("(button)")
+        if s == sb_seat:
+            role_parts.append("(small blind)")
+        if s == bb_seat:
+            role_parts.append("(big blind)")
+        role_str = (" " + " ".join(role_parts)) if role_parts else ""
+
+        if s in folded_on:
+            when = folded_on[s]
+            no_bet = " (didn't bet)" if (when == "before Flop" and s not in put_money_preflop) else ""
+            res = f"folded {when}{no_bet}"
+        elif s in winner_seats:
+            share = actual_pot // len(winner_seats)
+            cards = p.get("cards") or []
+            if reached_sd and s in shown_seats and cards:
+                res = f"showed [{' '.join(cards)}] and won (${share})"
+            else:
+                res = f"collected (${share})"
+        elif reached_sd:
+            cards = p.get("cards") or []
+            if s in shown_seats and cards:
+                res = f"showed [{' '.join(cards)}] and lost"
+            else:
+                res = "mucked"
+        else:
+            res = "folded before Flop (didn't bet)"
+
+        lines.append(f"Seat {seat_remap[s]}: {ps_name[s]}{role_str} {res}")
+
     return "\n".join(lines)

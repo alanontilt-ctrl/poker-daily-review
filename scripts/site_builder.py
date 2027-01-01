@@ -14,6 +14,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from scripts.hand_parser import can_export_six_max_equiv, to_pokerstars_hh
+
 SUIT_META = {
     "s": ("♠", "black"),
     "c": ("♣", "black"),
@@ -66,6 +68,10 @@ VERDICT_CLASS = {
 
 def esc(val: Any) -> str:
     return html.escape("" if val is None else str(val), quote=True)
+
+
+def json_for_script(obj: Any) -> str:
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
 
 
 def render_cards_html(cards: list[str], empty_text: str = "-") -> str:
@@ -422,13 +428,24 @@ def build_table_page_html(
     cfg = STAKES_CONFIG[stakes_key]
     show_blinds = cfg["show_blinds_prefix"]
     rows: list[str] = []
+    hh_store: dict[str, dict[str, str]] = {}
 
     for idx, h in enumerate(hands, start=1):
         hid = h["hid"]
+        hh_std = to_pokerstars_hh(h, six_max_equiv=False)
+        has_6m = can_export_six_max_equiv(h)
+        hh_6m = to_pokerstars_hh(h, six_max_equiv=True) if has_6m else ""
+        hh_store[str(hid)] = {"std": hh_std, "sixmax": hh_6m}
+
         blinds_prefix = f"[{h['stakes_label']}] " if show_blinds else ""
         g_desc = f"{blinds_prefix}{h['game_type']} · {h['seats']}人"
         hero_sub = f'<div class="muted" style="font-size:11px">{esc(h["hero_label"])}</div>' if h.get("hero_label") else ""
-        hh_attr = esc(h.get("pokerstars_hh") or "")
+        six_btn = (
+            f'<button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}" data-mode="sixmax" '
+            f'title="前位全弃，裁剪为等价 6-max（GTO Wizard Free 版可用）">6-max HH</button>'
+            if has_6m
+            else ""
+        )
         rows.append(
             f"""
             <tr class="hand-row" data-hid="{hid}" data-url="{esc(h['url'])}">
@@ -444,7 +461,9 @@ def build_table_page_html(
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">打开 ↗</a>
-                  <button type="button" class="btn btn-sm copy-hh-btn" data-hh="{hh_attr}">复制 HH</button>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}" data-mode="std">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}" data-mode="std">下载 .txt</button>
+                  {six_btn}
                 </div>
               </td>
             </tr>
@@ -500,9 +519,11 @@ def build_table_page_html(
     <div class="table-card">{table_inner}</div>
   </div>
   <div class="toast" id="toast"></div>
+  <script type="application/json" id="hhStore">{json_for_script(hh_store)}</script>
   <script>
   (function() {{
     const KEY = {json.dumps(storage_key)};
+    const HH_STORE = JSON.parse(document.getElementById('hhStore').textContent || '{{}}');
     const rows = Array.from(document.querySelectorAll('.hand-row'));
     let state = {{ seen: {{}}, fav: {{}} }};
     try {{ state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{{}}')); }} catch (e) {{}}
@@ -513,7 +534,23 @@ def build_table_page_html(
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.add('show');
       clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => t.classList.remove('show'), 2200);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 3600);
+    }}
+    function getHH(id, mode) {{
+      const item = HH_STORE[String(id)] || {{}};
+      return (mode === 'sixmax' && item.sixmax) ? item.sixmax : (item.std || '');
+    }}
+    function downloadHH(id, mode) {{
+      const hh = getHH(id, mode);
+      if (!hh) {{ showToast('该手牌无可用 HH 文本'); return; }}
+      const blob = new Blob([hh + '\\n'], {{ type: 'text/plain;charset=utf-8' }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = mode === 'sixmax' ? `hand_${{id}}_6max_pbt.txt` : `hand_${{id}}_pbt.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已下载 ${{a.download}}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
     }}
     function render() {{
       let seenN = 0, favN = 0;
@@ -547,12 +584,19 @@ def build_table_page_html(
       r.querySelector('.open-link').addEventListener('click', () => {{
         state.seen[id] = true; save(); render();
       }});
-      r.querySelector('.copy-hh-btn').addEventListener('click', async e => {{
-        const hh = e.currentTarget.dataset.hh || '';
-        try {{
-          await navigator.clipboard.writeText(hh);
-          showToast(`已复制 Hand #${{id}} 标准 HH，可直接粘贴到 GTO Wizard`);
-        }} catch (_) {{ showToast('复制失败，请检查浏览器剪贴板权限'); }}
+      r.querySelectorAll('.copy-hh-btn').forEach(btn => {{
+        btn.addEventListener('click', async () => {{
+          const mode = btn.dataset.mode || 'std';
+          const hh = getHH(id, mode);
+          try {{
+            await navigator.clipboard.writeText(hh);
+            const tag = mode === 'sixmax' ? ' (6-max 等价)' : '';
+            showToast(`已复制 Hand #${{id}}${{tag}}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
+          }} catch (_) {{ showToast('复制失败，请直接点「下载 .txt」上传'); }}
+        }});
+      }});
+      r.querySelectorAll('.dl-hh-btn').forEach(btn => {{
+        btn.addEventListener('click', () => downloadHH(id, btn.dataset.mode || 'std'));
       }});
     }});
 
@@ -596,6 +640,7 @@ def build_review_page_html(
     stakes_lbl = cfg["short_label"]
     reviewed_cnt = sum(1 for h in hands if str(h["hid"]) in reviews)
     cards_html: list[str] = []
+    hh_store: dict[str, dict[str, str]] = {}
 
     for idx, h in enumerate(hands, start=1):
         hid = h["hid"]
@@ -603,7 +648,10 @@ def build_review_page_html(
         has_rev = bool(rev and rev.get("streets"))
         pot_bb = float(h.get("pot_bb") or 0)
         is_big_pot = pot_bb >= 50.0
-        hh_attr = esc(h.get("pokerstars_hh") or "")
+        hh_std = to_pokerstars_hh(h, six_max_equiv=False)
+        has_6m = can_export_six_max_equiv(h)
+        hh_6m = to_pokerstars_hh(h, six_max_equiv=True) if has_6m else ""
+        hh_store[str(hid)] = {"std": hh_std, "sixmax": hh_6m}
         expanded_cls = " expanded" if idx == 1 else ""
 
         rating_html = render_rating_badge(rev["rating"]) if has_rev else (
@@ -649,6 +697,17 @@ def build_review_page_html(
                 if expl_notes
                 else ""
             )
+            six_btns_box = (
+                f'<button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}" data-mode="sixmax" '
+                f'title="前位全弃，裁剪为等价 6-max（GTO Wizard Free 版可直接分析）">📋 复制 6-max 等价 HH</button>'
+                f'<button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}" data-mode="sixmax">⬇️ 6-max .txt</button>'
+                if has_6m
+                else ""
+            )
+            gtow_tip = (
+                "GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。"
+                + ("（Free 版可直接用「6-max 等价 HH」）" if has_6m else "（该手为 9-max 且前位已入池，需支持 9-max 的订阅档位）")
+            )
             review_inner = f"""
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">{esc(sp.get('focus_player'))}</div></div>
@@ -665,9 +724,12 @@ def build_review_page_html(
                   <div class="gtow-box">
                     <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
                     <p>{esc(gtow_hint)}</p>
+                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 {esc(gtow_tip)}</p>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="{hh_attr}">📋 复制 GTO Wizard HH</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}" data-mode="std">📋 复制标准 HH</button>
+                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}" data-mode="std">⬇️ 下载 .txt</button>
+                      {six_btns_box}
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
                     </div>
                   </div>
                   <div class="side-box">
@@ -683,13 +745,20 @@ def build_review_page_html(
               </details>
             """
         else:
+            six_btns_box = (
+                f'<button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}" data-mode="sixmax">📋 复制 6-max 等价 HH</button>'
+                if has_6m
+                else ""
+            )
             review_inner = f"""
               <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或导出 HH 到 GTO Wizard 分析。
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="{hh_attr}">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}" data-mode="std">📋 复制标准 HH</button>
+                <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}" data-mode="std">⬇️ 下载 .txt</button>
+                {six_btns_box}
+                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
               </div>
               <pre class="timeline-pre">{esc(h.get('summary_text'))}</pre>
             """
@@ -734,7 +803,8 @@ def build_review_page_html(
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
                   <button type="button" class="btn btn-sm toggle-review-btn">展开/收起复盘</button>
-                  <button type="button" class="btn btn-sm copy-hh-btn" data-hh="{hh_attr}">复制 HH</button>
+                  <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}" data-mode="std">复制 HH</button>
+                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}" data-mode="std">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
@@ -786,9 +856,11 @@ def build_review_page_html(
     <main>{main_content}</main>
   </div>
   <div class="toast" id="toast"></div>
+  <script type="application/json" id="hhStore">{json_for_script(hh_store)}</script>
   <script>
   (function() {{
     const KEY = {json.dumps(storage_key)};
+    const HH_STORE = JSON.parse(document.getElementById('hhStore').textContent || '{{}}');
     const rows = Array.from(document.querySelectorAll('.hand-row'));
     let state = {{ seen: {{}}, fav: {{}} }};
     try {{ state = Object.assign(state, JSON.parse(localStorage.getItem(KEY) || '{{}}')); }} catch (e) {{}}
@@ -799,7 +871,23 @@ def build_review_page_html(
       const t = document.getElementById('toast');
       t.textContent = msg; t.classList.add('show');
       clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => t.classList.remove('show'), 2400);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 3800);
+    }}
+    function getHH(id, mode) {{
+      const item = HH_STORE[String(id)] || {{}};
+      return (mode === 'sixmax' && item.sixmax) ? item.sixmax : (item.std || '');
+    }}
+    function downloadHH(id, mode) {{
+      const hh = getHH(id, mode);
+      if (!hh) {{ showToast('该手牌无可用 HH 文本'); return; }}
+      const blob = new Blob([hh + '\\n'], {{ type: 'text/plain;charset=utf-8' }});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = mode === 'sixmax' ? `hand_${{id}}_6max_pbt.txt` : `hand_${{id}}_pbt.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已下载 ${{a.download}}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
     }}
     function render() {{
       let seenN = 0, favN = 0;
@@ -840,12 +928,17 @@ def build_review_page_html(
       }});
       r.querySelectorAll('.copy-hh-btn').forEach(btn => {{
         btn.addEventListener('click', async () => {{
-          const hh = btn.dataset.hh || '';
+          const mode = btn.dataset.mode || 'std';
+          const hh = getHH(id, mode);
           try {{
             await navigator.clipboard.writeText(hh);
-            showToast(`已复制 Hand #${{id}} PokerStars HH，可直接粘贴到 GTO Wizard Analyzer`);
-          }} catch (_) {{ showToast('复制失败，请手动允许剪贴板权限'); }}
+            const tag = mode === 'sixmax' ? ' (6-max 等价)' : '';
+            showToast(`已复制 Hand #${{id}}${{tag}}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
+          }} catch (_) {{ showToast('复制失败，请直接点「下载 .txt」上传'); }}
         }});
+      }});
+      r.querySelectorAll('.dl-hh-btn').forEach(btn => {{
+        btn.addEventListener('click', () => downloadHH(id, btn.dataset.mode || 'std'));
       }});
     }});
 
