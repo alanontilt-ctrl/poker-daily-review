@@ -156,7 +156,7 @@ tbody tr.hidden-row { display: none; }
             </tr>
           </thead>
           <tbody>
-            <tr class="hand-row" data-hid="814174" data-url="https://pokerbankrolltracker.net/replayer/814174">
+            <tr id="hand-814174" class="hand-row" data-hid="814174" data-url="https://pokerbankrolltracker.net/replayer/814174">
               <td class="mono muted">1</td>
               <td class="mono">02:29</td>
               <td class="mono"><strong>814174</strong></td>
@@ -175,7 +175,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814200" data-url="https://pokerbankrolltracker.net/replayer/814200">
+            <tr id="hand-814200" class="hand-row" data-hid="814200" data-url="https://pokerbankrolltracker.net/replayer/814200">
               <td class="mono muted">2</td>
               <td class="mono">03:00</td>
               <td class="mono"><strong>814200</strong></td>
@@ -194,7 +194,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814256" data-url="https://pokerbankrolltracker.net/replayer/814256">
+            <tr id="hand-814256" class="hand-row" data-hid="814256" data-url="https://pokerbankrolltracker.net/replayer/814256">
               <td class="mono muted">3</td>
               <td class="mono">04:10</td>
               <td class="mono"><strong>814256</strong></td>
@@ -213,7 +213,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814280" data-url="https://pokerbankrolltracker.net/replayer/814280">
+            <tr id="hand-814280" class="hand-row" data-hid="814280" data-url="https://pokerbankrolltracker.net/replayer/814280">
               <td class="mono muted">4</td>
               <td class="mono">05:03</td>
               <td class="mono"><strong>814280</strong></td>
@@ -232,7 +232,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814468" data-url="https://pokerbankrolltracker.net/replayer/814468">
+            <tr id="hand-814468" class="hand-row" data-hid="814468" data-url="https://pokerbankrolltracker.net/replayer/814468">
               <td class="mono muted">5</td>
               <td class="mono">13:49</td>
               <td class="mono"><strong>814468</strong></td>
@@ -251,7 +251,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814471" data-url="https://pokerbankrolltracker.net/replayer/814471">
+            <tr id="hand-814471" class="hand-row" data-hid="814471" data-url="https://pokerbankrolltracker.net/replayer/814471">
               <td class="mono muted">6</td>
               <td class="mono">14:12</td>
               <td class="mono"><strong>814471</strong></td>
@@ -270,7 +270,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814475" data-url="https://pokerbankrolltracker.net/replayer/814475">
+            <tr id="hand-814475" class="hand-row" data-hid="814475" data-url="https://pokerbankrolltracker.net/replayer/814475">
               <td class="mono muted">7</td>
               <td class="mono">14:16</td>
               <td class="mono"><strong>814475</strong></td>
@@ -289,7 +289,7 @@ tbody tr.hidden-row { display: none; }
               </td>
             </tr>
             
-            <tr class="hand-row" data-hid="814484" data-url="https://pokerbankrolltracker.net/replayer/814484">
+            <tr id="hand-814484" class="hand-row" data-hid="814484" data-url="https://pokerbankrolltracker.net/replayer/814484">
               <td class="mono muted">8</td>
               <td class="mono">14:35</td>
               <td class="mono"><strong>814484</strong></td>
@@ -412,13 +412,6 @@ tbody tr.hidden-row { display: none; }
     });
 
     render();
-    if (location.hash && location.hash.startsWith('#hand-')) {
-      const target = document.querySelector(location.hash);
-      if (target) {
-        target.classList.add('expanded');
-        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
-      }
-    }
   })();
   </script>
 </body>

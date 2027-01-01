@@ -133,20 +133,20 @@ a:hover { text-decoration: underline; }
 .tier-50 { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
 .tier-100 { background: #f0fdfa; color: #0f766e; border-color: #99f6e4; }
 .tier-200 { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
-.tier-ai-tag {
+.tier-big-tag {
   font-size: 11px; padding: 1px 6px; border-radius: 999px;
   background: #0f766e; color: #fff; font-weight: 700;
 }
-.tier-ai-tag.blue { background: #2563eb; }
+.tier-big-tag.blue { background: #2563eb; }
 </style>
 </head>
 <body>
   <div class="wrap-narrow">
     <header class="hero">
       <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100+BB 周报</h1>
-      <p>每天凌晨 00:15 零成本自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局并完成硬数学校验；每周一自动调用 Claude Sonnet 5.6 汇总全周 100+BB 大底池深度周报。</p>
+      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（纯牌谱归档，无每日 AI 复盘）；每周一自动调用 Claude Sonnet 5.6 汇总全周 100+BB 大底池深度周报。</p>
       <div class="hero-badges">
-        <span class="badge badge-blue">⚡ 每日自动抓取 &amp; 代码硬校验</span>
+        <span class="badge badge-blue">⚡ 每日自动抓取 &amp; 纯牌谱归档</span>
         <span class="badge badge-teal">📋 一键复制 / 下载 GTO Wizard HH</span>
         <span class="badge badge-purple">📚 熟人档案 4 · GTO 经验 8</span>
       </div>
@@ -172,10 +172,10 @@ a:hover { text-decoration: underline; }
               </div>
               <div class="tier-links">
                 <a class="tier-pill tier-100" href="poker_100_200_2027-01-01.html">
-                  100/200 级别 (14 局) <span class="tier-ai-tag">100+BB: 8</span>
+                  100/200 级别 (14 局) <span class="tier-big-tag">100+BB: 8</span>
                 </a>
                 <a class="tier-pill tier-50" href="poker_50_100_2027-01-01.html">
-                  50/100 级别 (3 局) <span class="tier-ai-tag blue">100+BB: 2</span>
+                  50/100 级别 (3 局) <span class="tier-big-tag blue">100+BB: 2</span>
                 </a>
                 <a class="tier-pill tier-200" href="poker_200_400_plus_2027-01-01.html">
                   200/400+ 级别 (8 局)
@@ -194,10 +194,10 @@ a:hover { text-decoration: underline; }
               </div>
               <div class="tier-links">
                 <a class="tier-pill tier-100" href="poker_100_200_2026-12-31.html">
-                  100/200 级别 (11 局) 
+                  100/200 级别 (11 局) <span class="tier-big-tag">100+BB: 11</span>
                 </a>
                 <a class="tier-pill tier-50" href="poker_50_100_2026-12-31.html">
-                  50/100 级别 (23 局) 
+                  50/100 级别 (23 局) <span class="tier-big-tag blue">100+BB: 8</span>
                 </a>
                 <a class="tier-pill tier-200" href="poker_200_400_plus_2026-12-31.html">
                   200/400+ 级别 (8 局)
@@ -206,7 +206,7 @@ a:hover { text-decoration: underline; }
             </div>
             
     </main>
-    <footer class="footer">最近更新：2027-01-02 02:07:20 UTC+8</footer>
+    <footer class="footer">最近更新：2027-01-02 02:12:54 UTC+8</footer>
   </div>
 </body>
 </html>

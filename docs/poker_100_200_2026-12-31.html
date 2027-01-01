@@ -104,15 +104,15 @@ a:hover { text-decoration: underline; }
 .footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 12.5px; }
 
 .hand-card {
-  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-  box-shadow: var(--shadow); margin-bottom: 14px; overflow: hidden;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden;
   transition: border-color .15s ease;
 }
 .hand-card.seen { border-color: #cbd5e1; }
-.hand-card.seen .hand-head { background: #f8fafc; opacity: .88; }
+.hand-card.seen .hand-head { background: #f8fafc; opacity: .82; }
 .hand-card.hidden-row { display: none; }
 .hand-head {
-  padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center;
+  padding: 13px 16px; display: flex; flex-wrap: wrap; align-items: center;
   justify-content: space-between; gap: 12px;
 }
 .hand-main { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; flex: 1; min-width: 280px; }
@@ -121,97 +121,40 @@ a:hover { text-decoration: underline; }
   display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
 }
 .hand-id-block { display: flex; flex-direction: column; }
-.hand-id-line { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
-.hand-sub-line { font-size: 12.5px; color: var(--muted); }
+.hand-id-line { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.hand-sub-line { font-size: 12px; color: var(--muted); }
 .hand-cards-zone { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .zone-item { display: flex; flex-direction: column; gap: 2px; }
 .zone-label { font-size: 11px; color: var(--muted); font-weight: 600; }
 .hand-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.rate-badge {
-  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
-  font-size: 12px; font-weight: 800;
-}
-.rate-a { background: #dcfce7; color: #166534; }
-.rate-b { background: #dbeafe; color: #1e40af; }
-.rate-c { background: #fee2e2; color: #991b1b; }
-.rate-dec { background: #fef3c7; color: #92400e; }
-.rate-std { background: #f1f5f9; color: #334155; }
-.headline-strip {
-  padding: 0 18px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-  font-size: 13.5px;
-}
-.headline-text { font-weight: 600; color: #0f172a; }
-.tag-chip {
-  font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
-  background: #f0fdfa; color: #0f766e; border: 1px solid #ccfbf1; font-weight: 600;
-}
-.review-body {
-  border-top: 1px solid var(--border); background: #fbfdff; padding: 18px;
-  display: none;
-}
-.hand-card.expanded .review-body { display: block; }
-.profile-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 10px; margin-bottom: 16px;
-}
-.profile-box {
-  background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;
-}
-.profile-k { font-size: 11px; color: var(--muted); font-weight: 600; }
-.profile-v { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
-.two-col { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
-@media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
-.sec-title { font-size: 13px; font-weight: 700; color: #334155; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
-.street-card {
-  background: #fff; border: 1px solid var(--border); border-radius: 12px;
-  padding: 11px 14px; margin-bottom: 10px;
-}
-.street-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.street-name { font-weight: 700; font-size: 13.5px; }
-.verdict-pill { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-.v-good { background: #dcfce7; color: #166534; }
-.v-std { background: #f1f5f9; color: #334155; }
-.v-warn { background: #fef3c7; color: #92400e; }
-.v-bad { background: #fee2e2; color: #991b1b; }
-.v-decision { background: #ede9fe; color: #5b21b6; }
-.street-analysis { font-size: 13.5px; color: #1e293b; margin: 0; }
-.pot-before-pill {
-  font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  background: #f1f5f9; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.risk-note {
-  margin: 8px 0 0; padding: 8px 10px; border-radius: 8px;
-  background: #f8fafc; border-left: 3px solid #94a3b8;
-  font-size: 12.5px; color: #334155;
-}
-.risk-note strong { color: #0f172a; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.pot-val { font-weight: 700; color: #0f172a; }
 .sd-badge {
-  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
   font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #334155;
 }
 .sd-full { background: #e0f2fe; color: #0369a1; }
 .sd-one { background: #f1f5f9; color: #334155; }
 .sd-fold { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
 .sd-dec { background: #fef3c7; color: #92400e; }
-.side-box {
-  background: #fff; border: 1px solid var(--border); border-radius: 12px;
-  padding: 12px 14px; margin-bottom: 12px;
+.hand-detail {
+  border-top: 1px solid var(--border); background: #fbfdff; padding: 14px 16px;
+  display: none;
 }
-.side-box ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: #1e293b; }
-.side-box li { margin-bottom: 5px; }
-.gtow-box {
-  background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
-  border: 1px solid #99f6e4; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+.hand-card.expanded .hand-detail { display: block; }
+.profile-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px; margin-bottom: 12px;
 }
-.gtow-box p { margin: 4px 0 10px; font-size: 13px; color: #134e4a; }
+.profile-box {
+  background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+}
+.profile-k { font-size: 11px; color: var(--muted); font-weight: 600; }
+.profile-v { font-size: 13px; font-weight: 700; margin-top: 2px; }
 .timeline-pre {
   background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 12px 14px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
   white-space: pre-wrap; line-height: 1.55; margin: 0; overflow-x: auto;
-}
-.pending-ai {
-  background: #fffbeb; border: 1px solid #fde68a; color: #92400e;
-  border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-bottom: 12px;
 }
 </style>
 </head>
@@ -243,10 +186,9 @@ a:hover { text-decoration: underline; }
     </div>
 
     <main>
-            <article id="hand-814098" class="hand-card hand-row expanded"
+            <article id="hand-814098" class="hand-card hand-row"
               data-hid="814098"
               data-url="https://pokerbankrolltracker.net/replayer/814098"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -279,87 +221,26 @@ a:hover { text-decoration: underline; }
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814098">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814098">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814098" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">UTG对CO·1500BB·河牌跟加注</span>
-              <span class="tag-chip">3BP</span><span class="tag-chip">深筹 (&gt;120bb)</span><span class="tag-chip">OOP</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG (Meer) · 超对（Overpair AA）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">1500.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 9.44 / Turn 5.49 / River 5.49</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0 (0.0bb)</span>
-                      </div>
-                      <p class="street-analysis">Hero在UTG跛入，LJ跟进，CO加注至10BB，BB跟注后Hero再加注至70BB。仅CO跟注，Hero翻后处于不利位置。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>1500BB深度下，需复核AA跛入再加注与直接开池的差异，以及跛入再加注范围是否过于集中于强牌、70BB尺度对CO继续范围的影响。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：30,300 (151.5bb)</span>
-                      </div>
-                      <p class="street-analysis">K♥9♣6♦彩虹面，Hero以超对下注10,000（33%底池），CO跟注。CO的继续范围可能包含Kx、中口袋对、暗三条及顺子听牌，具体构成需核验。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需复核深筹不利位置下AA在下注与过牌之间的分配，以及面对加注时的应对。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：50,300 (251.5bb)</span>
-                      </div>
-                      <p class="street-analysis">8♥使T7、75成顺，并出现红桃听牌；双方过牌。双方范围中的强牌比例可能因过牌而改变，但不能据此排除任何一方的强牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需复核过牌控池与下注之间的取舍：下注可从哪些更差牌获得跟注，过牌又会让哪些听牌免费实现权益。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：50,300 (251.5bb)</span>
-                      </div>
-                      <p class="street-analysis">J♥后Hero下注38,000（约76%底池），CO加注至110,000，Hero跟注。跟注需补72,000，最终底池270,300，不计抽水时所需胜率约26.6%；记录中的“125%”对应加注总额110,000与加注前底池88,300之比。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需复核76%下注是否有足够的更差牌跟注，例如部分Kx或QQ；面对加注时，AA主要起抓诈作用，CO范围中是否有足够诈唬或更差的价值加注需要核验。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码1500BB（300,000），Flop SPR为9.44（286,000 / 30,300）。盲注100/200，9人桌7人在座；币种、抽水比例与封顶未知，Ante与Straddle无记录。</li><li>河牌公共牌为K♥9♣6♦8♥J♥，后门红桃成花与QT顺子在河牌到位，T7、75顺子在转牌已可成立。击败Hero的成牌包括任意两张红桃组成的同花、QT/T7/75顺子、KK/JJ/99/88/66暗三条，以及KJ、K9、J9、98等两对；Hero的A♥阻断坚果同花。公共牌无对子，不存在明三条或葫芦；单纯顶对不能击败AA。</li><li>对手河牌盖牌，仅单方亮牌，无法确认其实际牌力或加注范围；CO备注仅为昵称，没有可用的行为倾向。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>不要直接套用100bb、无Ante、默认抽水的预设。本手有效筹码为1500BB，且翻前为多人跛入、CO加注、BB跟注后UTG再加注；请先确认所用版本是否支持该深度与行动树，不支持时只能作近似参考。翻后可优先自定义：OOP为UTG、IP为CO，起始底池151.5BB，剩余有效筹码1430BB；翻牌下注50BB，转牌过牌—过牌，河牌下注190BB、加注至550BB。翻前记录为CO在两人跛入后加注至10BB、UTG再加注至70BB。抽水与封顶需按实际房间规则手动填写，未知时分别测试无抽水和合理假设；Ante暂按无处理并标明假设。双方翻前范围应手动设定，并比较不同的CO跟注范围和河牌加注范围对AA决策的影响。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814098">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814098">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>待验证：若后续样本显示CO在深筹河牌的大额加注很少包含诈唬，也很少用一对做价值加注，则可考虑增加AA这类牌的弃牌；当前备注不支持这一判断。</li><li>待验证：若后续样本显示CO会把错过的听牌或弱成牌转为河牌加注诈唬，则AA跟注的依据会增强，其中A♥阻断坚果同花的影响需结合具体范围核验。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814098 | 2026-12-31 00:23 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (7人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">UTG (Meer) · 超对（Overpair AA）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">1500.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 9.44 / Turn 5.49 / River 5.49</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814098">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814098">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814098 | 2026-12-31 00:23 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (7人在座)
 有效筹码: 300,000 (1500.0 BB) | Flop SPR≈9.4
 
 [玩家与已知信息]
@@ -404,21 +285,19 @@ a:hover { text-decoration: underline; }
 - CO (Roy) 盖牌
 - UTG (Meer) 赢得底池 270,300
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
 底池核对：行动累计与终池一致
 牌面特征：K高面 · 无公对 · 三张同花面（红桃♥ 已有3张，存在成花可能） · 存在两张成顺可能（如 QT, T7, 75）
 Hero 牌力：超对（Overpair AA） (不适用)
 可能击败 Hero 的牌力类别：红桃♥同花（牌面已有3张及以上同花） / 顺子（如 QT, T7, 75） / 暗三 / 明三条 / 两对（公共牌组合出的任意两对）</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814182" class="hand-card hand-row"
               data-hid="814182"
               data-url="https://pokerbankrolltracker.net/replayer/814182"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -451,87 +330,26 @@ Hero 牌力：超对（Overpair AA） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814182">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814182">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814182" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">UTG2对UTG1·2000BB深筹·河牌加注</span>
-              <span class="tag-chip">4BP</span><span class="tag-chip">深筹</span><span class="tag-chip">IP</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG2 (Whale reg) · 葫芦（A 满 T）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2000.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">4BP (4-Bet底池) · 单挑(HU) · SPR Flop 3.03 / Turn 1.58 / River 1.58</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（盲注投入前）</span>
-                      </div>
-                      <p class="street-analysis">Hero 跟注 400，LJ 加注至 2,000，CO 与 BB 跟注，UTG1 加注至 16,000。Hero 再加注至 54,000（270BB），仅 UTG1 跟注。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>先确认是否存在 Straddle，再核验深筹下 AA 先跟注后 4bet 的线路与 54,000 尺度；同时检查该线路中 Hero 的跟注与 4bet 范围是否过于容易被识别。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：114,100（570.5BB）</span>
-                      </div>
-                      <p class="street-analysis">K♣ T♥ T♦ 彩虹公对面，UTG1 过牌，Hero 下注 40,000（约35%底池），UTG1 跟注。Hero 此时为 A、T 两对。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>核验 AA 在此面的下注与过牌取舍及尺度：哪些更差的牌会继续，以及面对过牌加注时如何应对 Tx、KK 等更强牌。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：194,100（970.5BB）</span>
-                      </div>
-                      <p class="street-analysis">J♥ 发出后双方过牌。牌面增加 AQ、Q9 等成顺组合及红桃后续发展可能，Hero 仍为两对，并有任意 Q 的卡顺听牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>核验过牌与小注的取舍：过牌控制了面对 Tx、葫芦和顺子的底池规模，但也给对手未成牌免费看河牌的机会。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：194,100（970.5BB）</span>
-                      </div>
-                      <p class="street-analysis">A♠ 发出后 UTG1 下注 40,000（约21%起始底池），Hero 加注至 150,000（约为起始底池的77%，字段所列64%是相对下注后的 234,100）。UTG1 再投入 110,000 跟注后盖牌未亮。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>Hero 仅落后 T♠T♣，应核验加注至 150,000、更大尺度与全下（本街总额 306,000）的取舍，重点看顺子和较小葫芦对各尺度的跟注范围。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码 400,000（2000BB，深筹）；翻牌起始底池 114,100，有效后手 346,000，Flop SPR 3.03。盲注 100/200，9人桌实际8人；币种与抽水未知，Ante 与 Straddle 无记录。</li><li>河牌 K♣ T♥ T♦ J♥ A♠：Hero 为葫芦（A 满 T），公共牌组合上仅四条 T（T♠T♣）更大。任意单张 Q 可成顺子但低于 Hero；牌面只有两张红桃，不可能成花。</li><li>待核对：Hero 首次跟注额为 400（大盲 200），且 UTG1 在盲位之后才行动，疑似 UTG1 有 400 Straddle，但牌谱未记录，也可能是行动记录缺漏。对手盖牌，非完整摊牌；备注“Meer”不含行为倾向。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>本手与 100BB、无 Ante、默认抽水的预设差异很大，不宜直接套用。请先核实 Straddle 与行动顺序，再用支持自定义的求解功能（若 GTO Wizard 当前版本或套餐不支持，需换用可自定义的翻后求解器）。翻后设置：底池 114,100（570.5BB），有效后手 346,000（1730BB），SPR 3.03，UTG1 为 OOP、Hero 为 IP。翻前起始深度 2000BB，开池侧尺度依次为跟注 400、加注至 2,000、16,000、54,000；底池中含其他玩家与小盲的死钱 6,100。抽水比例和封顶按实际规则填写，未知时可先做无抽水版本并注明。行动树至少加入 Flop 35%下注、Turn 过牌、River 21%下注，以及加注至 150,000 和全下等选项。双方翻前范围需手动假设，建议做松紧两组对比，观察河牌结论是否稳定。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814182">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814182">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>现有备注不支持任何针对 Meer 的剥削判断。待验证假设：若后续样本显示其很少用顺子或较小葫芦弃牌，可考虑加大河牌价值加注尺度。</li><li>待验证假设：若后续样本显示其河牌小注后面对大额加注弃牌偏多，则价值加注可能需要缩小；是否存在对应的诈唬机会，需另按 Hero 的实际范围核验。本手单次跟注不足以证明任一倾向。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814182 | 2026-12-31 09:35 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (8人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">UTG2 (Whale reg) · 葫芦（A 满 T）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2000.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">4BP (4-Bet底池) · 单挑(HU) · SPR Flop 3.03 / Turn 1.58 / River 1.58</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814182">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814182">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814182 | 2026-12-31 09:35 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (8人在座)
 有效筹码: 400,000 (2000.0 BB) | Flop SPR≈3.0
 
 [玩家与已知信息]
@@ -580,21 +398,19 @@ Hero 牌力：超对（Overpair AA） (不适用)
 - UTG1 (Meer) 盖牌
 - UTG2 (Whale reg) 赢得底池 494,100
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：4BP (4-Bet底池) · 单挑(HU) | 位置：IP（翻后有位置，最后行动）
 底池核对：行动累计与终池一致
 牌面特征：A高面 · 公对面（对 T） · 双花听牌面（红桃♥ 听花，尚无成花） · 四连张成顺面（单张 Q 即可成顺）
 Hero 牌力：葫芦（A 满 T） (不适用)
 可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对）</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814206" class="hand-card hand-row"
               data-hid="814206"
               data-url="https://pokerbankrolltracker.net/replayer/814206"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -627,69 +443,26 @@ Hero 牌力：葫芦（A 满 T） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814206">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814206">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814206" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">UTG1对BB｜190bb｜四人池面对下注</span>
-              <span class="tag-chip">挤压底池</span><span class="tag-chip">深筹 (&gt;120bb)</span><span class="tag-chip">四人底池</span><span class="tag-chip">翻牌决策点</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG1 (Hero) · 口袋对 T 搭配公共牌公对（两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">190.0 BB · 深筹 (&gt;120bb) · 多人夹心位（部分对手在身后）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Squeeze 3BP (挤压3-Bet底池) · 4人多人底池 · SPR Flop 2.11</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">未完结决策点（记录停在下注处，无摊牌结果）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（下盲注前）</span>
-                      </div>
-                      <p class="street-analysis">Hero在UTG1开池2.5bb，UTG2与BU跟注后，BB挤压至20bb（挤压前底池1,800）。Hero、UTG2、BU依次跟注，形成16,100的四人底池。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>面对8倍开池额的挤压，且身后还有两名玩家未行动时，TT在125bb与190bb下应跟注、弃牌还是再加注，需在求解器中核验。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：16,100 (80.5bb)</span>
-                      </div>
-                      <p class="street-analysis">BB向三名对手下注6,000（约37%底池）。轮到Hero决策，身后仍有UTG2与BU。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>跟注需投入6,000争取当前22,100，即时所需权益约21.4%，但未计身后加注和后续街下注的风险。需比较弃牌、跟注与加注，尤其是加注后哪些更差牌会继续、哪些更好牌不会弃掉。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码：对覆盖Hero的对手为190bb，Flop SPR 2.11（34,000/16,100）；对短码对手为125bb，对应SPR约1.30。记录未指明短码者是谁，需先确认。</li><li>币种、抽水比例与封顶未知，Ante与Straddle无记录。记录停在BB翻牌下注处，Hero尚未行动，无摊牌结果。</li><li>翻牌7♥7♦3♥，Hero的T♥T♠为TT77两对，并有后门红桃听花。当前可击败Hero的有77（四条）、33与73（葫芦）、其他7x（三条）、JJ+（更大两对）；尚无成花或成顺，但存在红桃听花和卡顺听牌。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>预设的100bb、无Ante、默认抽水方案与本局不同。请手动设为100/200现金局、无Ante（记录缺失，需确认），按实际房间填写抽水与封顶；有效筹码分别核对190bb与125bb。翻前设为UTG1开池2.5bb、UTG2与BU跟注、BB挤压至20bb；若无9人桌预设，可用身后人数相同的8人桌UTG作近似。翻牌输入7♥7♦3♥与BB下注6,000（约37%底池），优先查看T♥T♠的弃牌、跟注与加注。请确认所用版本是否支持此四人底池；若只能做单挑近似，结果不能直接套用，因为它忽略了UTG2与BU的范围及后位行动。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814206">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814206">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>若“Tilt fish”在本场确实表现为过宽挤压并用高张或听牌持续下注，TT跟注的价值可能高于对均衡范围时。前提是有样本支持该倾向；若其大尺度挤压和四人池下注偏向强牌，则应收紧继续范围。</li><li>若UTG2与BU确实会利用范围优势攻击跟注范围，Hero平跟后可能面临加注施压。需结合两人的实际加注倾向与剩余筹码复核，单凭“Try hard”备注不足以确定。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814206 | 2026-12-31 03:08 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">UTG1 (Hero) · 口袋对 T 搭配公共牌公对（两对）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">190.0 BB · 深筹 (&gt;120bb) · 多人夹心位（部分对手在身后）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Squeeze 3BP (挤压3-Bet底池) · 4人多人底池 · SPR Flop 2.11</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">未完结决策点（记录停在下注处，无摊牌结果）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814206">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814206">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814206 | 2026-12-31 03:08 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 25,000 (125.0 BB) | Flop SPR≈1.3
 牌局状态: 【未完结决策点】上传者在最后一次下注/加注处停止了记录，需要给出决策建议。
 
@@ -723,21 +496,19 @@ Hero 牌力：葫芦（A 满 T） (不适用)
 [翻牌 Flop] [7♥ 7♦ 3♥] (底池 16,100 → 22,100)
 - BB (Tilt fish) 下注 6,000 (37% 底池)
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：Squeeze 3BP (挤压3-Bet底池) · 4人多人底池 | 位置：多人夹心位（部分对手在身后）
 底池核对：行动累计与终池一致
 牌面特征：7高面 · 公对面（对 7） · 双花听牌面（红桃♥ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：口袋对 T 搭配公共牌公对（两对） (不适用)
 可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 暗三 / 明三条 / 更大两对</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814228" class="hand-card hand-row"
               data-hid="814228"
               data-url="https://pokerbankrolltracker.net/replayer/814228"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -770,87 +541,26 @@ Hero 牌力：口袋对 T 搭配公共牌公对（两对） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814228">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814228">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814228" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">SB对UTG1｜筹码未知｜转牌下注跟加注</span>
-              <span class="tag-chip">翻前隔离加注</span><span class="tag-chip">多人底池</span><span class="tag-chip">筹码未知</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">SB (李) · 明三条 Q 顶踢脚（踢脚 A）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">未知（未记录双方筹码） · OOP（翻后无位置，先行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 4人多人底池 · SPR 未知</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0 (0.0bb)</span>
-                      </div>
-                      <p class="street-analysis">UTG1、HJ、BU 依次平跟后，Hero 在 SB 隔离加注至 8.5bb。BB 弃牌，三名平跟者全部跟注，形成 35bb 的四人底池。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>面对三名平跟者且处于不利位置，8.5bb 的尺度与 AQo 的加注频率需结合实际筹码深度复核。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：7,000 (35.0bb)</span>
-                      </div>
-                      <p class="street-analysis">Q♦6♦8♦ 单花色面，Hero 持顶对 A 踢脚且无方块，四人全部过牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>多人底池、无位置、无方块时，过牌与小尺度下注应如何分配？过牌给出的免费牌风险也需一并比较。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：7,000 (35.0bb)</span>
-                      </div>
-                      <p class="street-analysis">Q♥ 使公共牌成对，Hero 成明三条后下注 1,500（起始底池的 21%）。UTG1 加注至 4,000，HJ、BU 弃牌，Hero 补 2,500 跟注（所需权益约16.7%，未计抽水）。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>21% 下注能否从更差的 Q、单张方块及其他对子获得足够跟注？面对加注时，跟注与再加注的取舍需考虑同花、88/66 及 Q♣8x/Q♣6x。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：15,000 (75.0bb)</span>
-                      </div>
-                      <p class="street-analysis">河牌 4♣ 使 75 成顺，并增加 44、Q♣4x 葫芦。Hero 过牌，UTG1 下注 5,500（37% 底池），Hero 跟注（所需权益约21.2%，未计抽水）。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>UTG1 在转牌加注后的河牌下注中，更差的 Q 与诈唬能否达到跟注所需比例？过牌与主动下注也值得比较。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>未记录双方筹码，有效筹码、深度分层与 Flop SPR 均未知；抽水与币种未知，Ante、Straddle 无记录。翻牌4人入池，Hero 在 SB，处于最差相对行动顺序（最先行动）。</li><li>Hero 翻牌为顶对 A 踢脚且无方块，转牌起为明三条 Q、A 踢脚。击败 Hero 的类别有：方块同花；葫芦（转牌起 88、66、Q♣8x、Q♣6x，河牌另增 44、Q♣4x）；河牌的 75 顺子。剩余的 Q♣Ax 与 Hero 平分。</li><li>对程序牌力列表的复核：Q 仅剩 Q♣，对手无法持有 QQ 组成四条；本牌面也不存在更大的三条或更大踢脚的 Q 三条。对手河牌盖牌，属单方亮牌，其实际持牌未知。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>先记录或估计有效筹码；缺失时可将50bb、100bb、200bb作为假设情景分别比较。相对预设的100bb、无Ante、默认抽水，应手动核对有效筹码、9人桌位置、三家平跟后隔离至8.5bb及抽水（实际未知，可做不同设置的敏感性对比）。翻后优先设置起始底池35bb、转牌下注7.5bb、加注至20bb、河牌下注27.5bb。本手为平跟后的四人底池，需确认所用版本能否建模；若只能简化为 SB 对 UTG1 单挑，须手动设定双方范围，结果仅作近似参考，不能直接代表四人底池的翻牌与转牌策略。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814228">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814228">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>未提供对手备注，以下仅为待样本验证的假设：若 UTG1 的转牌小注加注范围很少包含更差的 Q 或半诈唬，Hero 面对后续大尺度下注时可考虑收紧跟注；本手河牌仍须结合约21.2%的所需权益判断。</li><li>若 UTG1 经常把单张高方块或其他未成牌用于加注并在河牌继续下注，则过牌跟注可保留其诈唬范围；若其这类牌多选择过牌放弃，该假设不成立。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814228 | 2026-12-31 03:30 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">SB (李) · 明三条 Q 顶踢脚（踢脚 A）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">未知（未记录双方筹码） · OOP（翻后无位置，先行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 4人多人底池 · SPR 未知</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814228">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814228">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814228 | 2026-12-31 03:30 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 
 [玩家与已知信息]
 - SB (李): 筹码未记录 | 底牌: A♥ Q♠
@@ -902,21 +612,19 @@ Hero 牌力：口袋对 T 搭配公共牌公对（两对） (不适用)
 - UTG1 盖牌
 - SB (李) 赢得底池 26,000
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：ISO Pot (隔离加注底池) · 4人多人底池 | 位置：OOP（翻后无位置，先行动）
 底池核对：行动累计与终池一致
 牌面特征：Q高面 · 公对面（对 Q） · 三张同花面（方块♦ 已有3张，存在成花可能） · 存在两张成顺可能（如 75）
 Hero 牌力：明三条 Q 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚（不存在更大单张踢脚）)
 可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 方块♦同花（牌面已有3张及以上同花） / 顺子（如 75）</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814247" class="hand-card hand-row"
               data-hid="814247"
               data-url="https://pokerbankrolltracker.net/replayer/814247"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -949,87 +657,26 @@ Hero 牌力：明三条 Q 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚�
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814247">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814247">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814247" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">UTG1对BB｜190bb｜转牌全下跟注</span>
-              <span class="tag-chip">挤压底池</span><span class="tag-chip">深筹 &gt;120bb</span><span class="tag-chip">转牌全下</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG1 (Hero) · 同花（A高同花）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">190.0 BB · 深筹 (&gt;120bb) · 多人夹心位（部分对手在身后）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Squeeze 3BP (挤压3-Bet底池) · 4人多人底池 · SPR Flop 2.11 / Turn 1.0 / River 0.0</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（盲注投入后为 300 / 1.5bb）</span>
-                      </div>
-                      <p class="street-analysis">Hero 在 UTG1 开池至 2.5bb，UTG2 与 BU 跟注，BB 挤压至 20bb，三人全部跟注。Hero 行动时底池为 5,600，需补 3,500，身后还有两名玩家。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>190bb 下 TT 面对该挤压尺度应如何分配跟注、弃牌与再加注？需在求解器中核验，并考虑身后玩家继续加注以及多人底池中权益实现的问题。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：16,100（80.5bb）</span>
-                      </div>
-                      <p class="street-analysis">牌面 7♥7♦3♥，BB 下注 6,000（约 37% 底池），Hero 跟注，UTG2 与 BU 弃牌。Hero 为 TT 两对，带 T♥ 后门同花听牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>身后仍有两人未行动时，TT 应跟注还是加注？需复核被 7x、33、77 及更大超对压制的风险，以及面对不利转牌时的应对计划。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：28,100（140.5bb）</span>
-                      </div>
-                      <p class="street-analysis">8♥ 使公共牌出现三张红桃，BB 名义全下约 214% 底池，Hero 全下跟注 28,000。按有效金额计算，下注约为 99.6% 底池，抽水前跟注所需权益约 33.3%。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>核心复核点是 TT（含 T♥）对 BB 全下范围的权益是否达到门槛。已成同花、7x、葫芦、四条及 JJ+ 超对当时均领先 Hero；T♥ 听牌并非对所有这些组合都有效，更大同花和葫芦需特别区分。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：116,100（580.5bb，账面值；实际争夺底池 84,100 / 420.5bb）</span>
-                      </div>
-                      <p class="street-analysis">河牌为 A♥，双方此前已无后续下注空间。Hero 成 A 高同花，对手盖牌，Hero 收下 84,100。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>本街无决策；转牌跟注应按发出 A♥ 之前的信息和权益复核，不以河牌结果判断。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>Hero 与覆盖方 BB 的有效筹码为 190bb（38,000），翻牌 SPR 为 2.11；对短码对手的有效筹码为 125bb。BB 转牌名义全下 60,000，Hero 只需跟注 28,000，超出部分 32,000 不参与争夺；实际底池为 84,100（420.5bb），街末记录的 116,100 含未被跟注部分。</li><li>盲注为 100/200，9 人桌；币种与抽水未知，Ante、Straddle 无记录。单方亮牌，对手盖牌，不能据此确定 BB 的实际手牌。</li><li>Hero 转牌为 TT 与公对 7 组成的两对，并带 T 高同花听牌；河牌 A♥ 后成 A 高同花。能击败它的包括含 K♥、Q♥ 或 J♥ 的更大同花，葫芦（如 AA、88、33、A7、87、73），以及四条 77；程序字段列出的类别未包含更大同花，需补充。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>优先设置：100/200、190bb 有效筹码、UTG1 开 2.5bb、UTG2 与 BU 跟注、BB 挤压至 20bb、三人跟注；翻牌 7♥7♦3♥ 下注 6,000，转牌 8♥ 全下按有效金额 28,000 进入 28,100 底池。这与预设的 100bb、无 Ante、默认抽水方案存在差异，需手动修正有效筹码、开池与挤压尺度、桌型及抽水；抽水未知时可对比不同假设，Ante 暂按无处理。另需确认工具是否支持该四人底池；若只能用 Hero 对 BB 的单挑模型近似，应注明它忽略了翻前多人范围及翻牌身后两人的影响，结论仅供参考。重点比较 TT 各花色组合在转牌的跟注与弃牌，并对 BB 全下范围做节点锁定敏感性测试。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814247">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814247">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>假设一：若 BB 的上头倾向确实表现为用较差对子（如 99）、单张高红桃听牌或纯诈唬在转牌全下，TT 的跟注范围可能比均衡基准更宽。单凭备注无法确认，需要相似尺度的亮牌样本支持。</li><li>假设二：若 BB 翻前挤压过宽且翻后持续激进，其范围中可能有更多未成牌的高张；但宽范围也可能包含更多 7x，应在节点锁定中同时测试偏诈唬与偏价值两种范围。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814247 | 2026-12-31 03:57 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">UTG1 (Hero) · 同花（A高同花）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">190.0 BB · 深筹 (&gt;120bb) · 多人夹心位（部分对手在身后）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Squeeze 3BP (挤压3-Bet底池) · 4人多人底池 · SPR Flop 2.11 / Turn 1.0 / River 0.0</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814247">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814247">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814247 | 2026-12-31 03:57 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 25,000 (125.0 BB) | Flop SPR≈1.1
 
 [玩家与已知信息]
@@ -1077,21 +724,19 @@ Hero 牌力：明三条 Q 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚�
 - BB (Super tilt fish) 盖牌
 - UTG1 (Hero) 赢得底池 84,100
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：Squeeze 3BP (挤压3-Bet底池) · 4人多人底池 | 位置：多人夹心位（部分对手在身后）
 底池核对：存在底池差额：记录终池 84,100 与逐条动作累计 116,100 相差 -32,000（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：A高面 · 公对面（对 7） · 四张同花面（红桃♥ 已有4张，单张同花色即成花） · 无现成顺子可能
 Hero 牌力：同花（A高同花） (不适用)
 可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对）</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814270" class="hand-card hand-row"
               data-hid="814270"
               data-url="https://pokerbankrolltracker.net/replayer/814270"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1124,69 +769,26 @@ Hero 牌力：同花（A高同花） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814270">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814270">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814270" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">BU对HJ·2500BB·翻牌5Bet全下</span>
-              <span class="tag-chip">多人底池</span><span class="tag-chip">深筹 (&gt;120bb)</span><span class="tag-chip">IP</span><span class="tag-chip">翻牌全下</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BU (Cos) · 顶对顶踢脚（顶对 J，踢脚 A）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2500.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 3人多人底池 · SPR Flop 53.44</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（程序口径，盲注投入前）</span>
-                      </div>
-                      <p class="street-analysis">HJ 先投入 400，CO 加注至 3,000（15BB），Hero 在 BU 用 A♠J♦ 跟注，HJ 随后跟注。三人进入翻牌，程序记录底池为 9,300。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>面对 15BB 的大尺度加注，2500BB 深度下用 AJo 冷跟是否在可接受范围内，需与弃牌对比核验。主要风险是被更强的 A 或超对压制，且身后仍有玩家未行动。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：9,300（46.5BB；若确认有 400 Straddle，应复核是否为 9,700）</span>
-                      </div>
-                      <p class="street-analysis">两家过牌后 Hero 下注 5,000（约 54% 底池），HJ 过牌加注至 25,000，CO 弃牌。Hero 3Bet 至 55,000，HJ 4Bet 至 120,000，Hero 5Bet 全下至 497,000，HJ 弃牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>首要复核面对 25,000 时跟注与 3Bet 的选择（补 20,000，行动前底池 39,300，所需权益约 33.7%）。其次复核面对 120,000 时弃牌、跟注与全下的选择（补 65,000，行动前底池 184,300，所需权益约 26.1%，未计抽水及后续行动）。全下比跟注多投入 377,000，需确认哪些更差的牌会继续；若主要只让听牌和诈唬弃牌、被更强成牌跟注，则这手顶对的价值下注理由不足。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码 500,000（2500BB），属深筹。程序口径下翻牌底池 9,300、有效后手 497,000、SPR 53.44。翻后 Hero 相对 HJ 与 CO 均有位置。HJ 在翻牌弃牌，未摊牌，其底牌未知。</li><li>翻牌 4♦3♥J♠ 为彩虹面，无公对、无现成顺子，但存在 65、52 等两头顺听牌及 A5、A2 等卡顺听牌。Hero 为顶对顶踢脚，落后于 JJ/44/33、J4/J3/43 两对及 QQ/KK/AA 超对；不存在踢脚更大的 J。Hero 的 J、A 分别减少 JJ、AA 组合。</li><li>货币、抽水未知，Ante 与 Straddle 无记录。HJ「跟注 400」及 UTG1 最后行动，提示可能有未记录的 400 Straddle，且最终底池 626,700 比翻牌街末多 400，需核对原始牌谱。街末及最终底池还包含 Hero 未被跟注的 377,000，不代表实际争夺的底池。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>本手与 100BB、无 Ante、默认抽水的预设差异很大：有效筹码应为 2500BB，翻前有 400 投入及 15BB 加注，且为三人底池。请先确认所用 GTO Wizard 版本是否支持这些条件；若不支持，任何较浅筹码或单挑近似都只能作定性参考，不能直接套用到全下决策。优先核对 Straddle，再手动设置有效筹码、开池尺度、实际抽水与封顶及 Ante。翻牌起始底池按 9,300（或核实后的数值）、后手 497,000 设置，行动树加入下注 5,000、加注至 25,000、55,000、120,000 和全下。程序标示的加注百分比是「加注到的总额÷行动前底池」，可能不同于求解器的底池加注口径，应直接输入筹码额。若只能做 HJ 对 BU 单挑，需保留 CO 过牌后弃牌造成的范围近似说明，并对 HJ 范围做敏感性测试。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814270">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814270">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>HJ 备注仅为昵称，没有可用的行为倾向。只有另有样本证明其在深筹下会用较差的 Jx 或听牌持续加注时，才可检验 Hero 继续跟注是否优于弃牌；这一前提本身不足以支持全下。</li><li>若另有证据表明 HJ 面对超大全下会弃掉两对或超对，可检验全下的诈唬收益，并与用阻断更合适的组合执行作比较。本手 HJ 弃牌但底牌未知，不能作为该倾向的证据。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814270 | 2026-12-31 04:44 UTC+8 | 100/200 Mix Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">BU (Cos) · 顶对顶踢脚（顶对 J，踢脚 A）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2500.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 3人多人底池 · SPR Flop 53.44</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814270">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814270">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814270 | 2026-12-31 04:44 UTC+8 | 100/200 Mix Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 500,000 (2500.0 BB) | Flop SPR≈53.3
 
 [玩家与已知信息]
@@ -1229,21 +831,19 @@ Hero 牌力：同花（A高同花） (不适用)
 - BU (Cos) 亮牌 A♠ J♦
 - BU (Cos) 赢得底池 626,700
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：ISO Pot (隔离加注底池) · 3人多人底池 | 位置：IP（翻后有位置，最后行动）
 底池核对：存在底池差额：记录终池 626,700 与逐条动作累计 626,300 相差 +400（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：J高面 · 无公对 · 彩虹面（无同花听牌） · 无现成顺子可能
 Hero 牌力：顶对顶踢脚（顶对 J，踢脚 A） (顶踢脚已校验（牌面顶牌 J，理论最大踢脚为 A）)
 可能击败 Hero 的牌力类别：暗三 / 明三条 / 两对（公共牌组合出的任意两对） / 更大超对或更大踢脚的顶对</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814306" class="hand-card hand-row"
               data-hid="814306"
               data-url="https://pokerbankrolltracker.net/replayer/814306"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1276,60 +876,26 @@ Hero 牌力：顶对顶踢脚（顶对 J，踢脚 A） (顶踢脚已校验（牌
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814306">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814306">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814306" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">BB对MP 137.5bb挤压后跟注全下</span>
-              <span class="tag-chip">深筹</span><span class="tag-chip">翻前全下</span><span class="tag-chip">4BP</span><span class="tag-chip">平分底池</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BB (Hero) · 翻前口袋对子 QQ</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">137.5 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">4BP (4-Bet底池) · 单挑(HU) · SPR Flop 0.0 / Turn 0.0 / River 0.0</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">完整摊牌（双方均亮牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（盲注投入前）；Hero挤压前为2,100（10.5bb），面对全下时为32,800（164bb）</span>
-                      </div>
-                      <p class="street-analysis">Hero持Q♥Q♠，面对3bb开池和两名跟注者挤压至20bb；MP全下至137.5bb，HJ与BU弃牌。Hero需再跟23,500（117.5bb），不计抽水的所需底池权益约41.7%。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>核心复核点是QQ对MP的深筹4bet全下范围是否达到所需权益（有抽水时门槛会受影响）；若该范围集中于KK+和AK，跟注与弃牌的结论需重点核验，不能由平分结果反推。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码27,500（137.5bb，深筹），Flop SPR为0.0；行动为MP开池3bb、HJ与BU跟注、Hero在BB加注至20bb、MP全下、Hero跟注，翻后无决策。</li><li>币种与抽水未知，无Ante和Straddle记录；两位赢家各分得28,150，合计等于56,300底池。字段final_pot记为28,150（140.8bb），与单人分得额一致，而非总底池，建议核对字段定义。</li><li>记录标注为双方亮牌并平分底池，但未提供MP手牌和公共牌，无法复核平分原因或最终牌型；翻前领先QQ的对子为AA和KK，AK等非对子牌虽暂时落后，仍有胜率。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>优先设置：9人桌现金局、有效筹码137.5bb、无Ante、MP开池3bb、HJ与BU跟注、BB挤压至20bb、MP全下。与预设100bb无Ante/默认抽水相比，需手动修正有效筹码和开池尺度；抽水未知，宜分别测试无抽水和拟定抽水结构。请确认所用版本是否支持该多人节点及自定义尺度；若不支持，可用相近深度的MP开池对BB 3bet节点作参考，并注明它忽略了两名跟注者的死钱和范围影响。另用权益计算器测试QQ对不同全下范围（KK+与AK；再逐步加入JJ、TT及较弱Ax），计入HJ、BU弃牌留下的底池，并与约41.7%的无抽水门槛比较。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814306">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814306">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>假设MP的娱乐玩家倾向延伸到4bet全下，且范围包含JJ、TT或较弱的Ax等牌，QQ跟注的吸引力会提高。现有备注只说明入池范围偏宽，不能证明其全下范围也偏宽，需更多摊牌样本。</li><li>假设MP以偏宽范围开池但面对大尺度挤压时继续不足，可核验Hero的挤压尺度与诈唬组合选择；若MP很少弃牌，则应另测以价值牌为主的范围。两种情况都需实际弃牌与跟注样本支持。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814306 | 2026-12-31 06:02 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">BB (Hero) · 翻前口袋对子 QQ</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">137.5 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">4BP (4-Bet底池) · 单挑(HU) · SPR Flop 0.0 / Turn 0.0 / River 0.0</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">完整摊牌（双方均亮牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814306">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814306">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814306 | 2026-12-31 06:02 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 27,500 (137.5 BB)
 
 [玩家与已知信息]
@@ -1375,21 +941,19 @@ Hero 牌力：顶对顶踢脚（顶对 J，踢脚 A） (顶踢脚已校验（牌
 - BB (Hero) 赢得底池 28,150
 - MP (Fish) 赢得底池 28,150
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：4BP (4-Bet底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
 底池核对：存在底池差额：记录终池 28,150 与逐条动作累计 56,300 相差 -28,150（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：翻前结束（未发出公共牌）
 Hero 牌力：翻前口袋对子 QQ (翻前无公共牌)
 可能击败 Hero 的牌力类别：无</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814329" class="hand-card hand-row"
               data-hid="814329"
               data-url="https://pokerbankrolltracker.net/replayer/814329"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1422,87 +986,26 @@ Hero 牌力：翻前口袋对子 QQ (翻前无公共牌)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814329">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814329">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814329" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">MP对UTG2：7500BB深筹河牌跟注全下</span>
-              <span class="tag-chip">3BP</span><span class="tag-chip">深筹 &gt;120bb</span><span class="tag-chip">IP</span><span class="tag-chip">河牌面对全下</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">MP (Bobby) · 顺子（K高顺）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">7500.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 23.3 / Turn 11.7 / River 6.23</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（0BB）</span>
-                      </div>
-                      <p class="street-analysis">Hero 持 KK 先投入 1,000，UTG2 加注至 10,000（50BB）后，Hero 再加注至 30,000（150BB）。其余玩家弃牌，UTG2 跟注，形成单挑。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需先确认 1,000 是跟注强制盲注、平跟还是开池。再核验面对该加注时 3 倍再加注尺度下的双方范围，以及超深筹下 KK 再加注与跟注的取舍。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：63,100（315.5BB）</span>
-                      </div>
-                      <p class="street-analysis">牌面 T♣J♦9♠，UTG2 下注 30,000（约48%底池），Hero 跟注。Hero 为超对，另有只靠 Q 成顺的听牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>该面已可能存在顺子（KQ、Q8、87），也有暗三条和两对。需核验 KK 在超深 SPR 下跟注与加注的策略，以及双方在此连张面的范围分布。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：123,100（615.5BB）</span>
-                      </div>
-                      <p class="street-analysis">Q♣ 使 Hero 成 K 高顺，并带来梅花听牌。UTG2 过牌，Hero 下注 50,000（约41%底池），对手跟注。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>核验约41%尺度与更大尺度、过牌之间的取舍：哪些更差的两对、暗三条、Q 高顺或带听牌组合会继续跟注，以及面对过牌加注时如何应对。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：223,100（1115.5BB）</span>
-                      </div>
-                      <p class="street-analysis">6♣ 使公共牌出现三张梅花。UTG2 全下 1,390,000（约623%底池），Hero 跟注；不计抽水时，跟注所需底池权益约46.3%（平分按半份计）。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>核心复核点是 KK 能否作为抓诈牌跟注：对手需有足够的诈唬或更差价值牌，才能抵消同花与 AK；平分组合也需单独计入。K♣ 阻断部分同花，同时两张 K 减少了对手的 AK 与平分组合。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码 1,500,000（7500BB，按 200 大盲计），Flop SPR 23.3；对手未亮牌，属单方亮牌。币种与抽水未知，Ante 无记录。</li><li>UTG1 有 400 盲注记录，但 straddle 字段为“无记录”；无人加注记录时却出现“跟注 1,000”。可能漏记了 UTG2 的 1,000 强制盲注，需回查原始牌谱，确认前 Hero 的翻前动作性质与范围无法定性。</li><li>终局为无公对、三张梅花的四连张面，Hero 为 K 高顺；击败 Hero 的主要牌型是 AK（A 高顺）和两张梅花组成的同花，其他含 K 的组合通常平分。Hero 的 K♣ 只阻断部分同花。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>先核实盲注与 straddle 结构，不要直接套用预设的 100BB、无 Ante、默认抽水方案。有效筹码设为 1,500,000（7500BB；若确认有 1,000 straddle，则为该盲注的 1500 倍），按实际录入开池 10,000、再加注 30,000，抽水按实际规则填写，未知时分别测试无抽水与有抽水情形。若预设不支持该深度或结构，可用支持自定义的翻后求解：起始底池 63,100、后手 1,470,000、Hero 在有利位置，手动设定双方范围；尺度纳入翻牌约48%、转牌约41%、河牌全下约623%。优先查看河牌 KK（含 K♣）的跟注与弃牌策略，再回查转牌下注尺度，并用节点锁定比较对手不同诈唬量下的结果。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814329">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814329">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>假设：UTG2 的高侵略性延伸到河牌超池全下，诈唬多于均衡（例如将两对或暗三条转为诈唬），则 Hero 的跟注范围可相应放宽。前提是有类似尺度的样本支持；仅凭“hyper aggro”备注无法确认。</li><li>假设：UTG2 在 Hero 跟注或过牌后会持续施压，则部分中强牌可考虑控池并保留对手的诈唬。前提是其翻后诈唬频率确实偏高，且需考虑免费发出同花牌或四连张牌的风险。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814329 | 2026-12-31 07:16 UTC+8 | 100/200 Mix Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">MP (Bobby) · 顺子（K高顺）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">7500.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 23.3 / Turn 11.7 / River 6.23</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814329">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814329">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814329 | 2026-12-31 07:16 UTC+8 | 100/200 Mix Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 1,500,000 (7500.0 BB) | Flop SPR≈23.3
 
 [玩家与已知信息]
@@ -1553,21 +1056,19 @@ Hero 牌力：翻前口袋对子 QQ (翻前无公共牌)
 - UTG2 (Bao (hyper aggro)) 盖牌
 - MP (Bobby) 赢得底池 3,003,100
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) | 位置：IP（翻后有位置，最后行动）
 底池核对：行动累计与终池一致
 牌面特征：Q高面 · 无公对 · 三张同花面（梅花♣ 已有3张，存在成花可能） · 四连张成顺面（单张 K/8 即可成顺）
 Hero 牌力：顺子（K高顺） (不适用)
 可能击败 Hero 的牌力类别：梅花♣同花（牌面已有3张及以上同花） / 更高端顺子（若存在更高连张组合）</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814331" class="hand-card hand-row"
               data-hid="814331"
               data-url="https://pokerbankrolltracker.net/replayer/814331"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1600,87 +1101,26 @@ Hero 牌力：顺子（K高顺） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814331">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814331">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814331" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">UTG2对MP｜2000BB｜河牌领打全下</span>
-              <span class="tag-chip">深筹</span><span class="tag-chip">OOP</span><span class="tag-chip">河牌全下</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG2 (Bao (hyper aggro)) · 同花（A高同花）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2000.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 5.86 / Turn 2.76 / River 1.3</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0 (0.0BB)</span>
-                      </div>
-                      <p class="street-analysis">多人跟注1,000后，Hero加注至10,000，MP此前跟注、此时再加注至30,000。Hero补20,000跟注，所需权益约31.7%，其余玩家弃牌后单挑进入翻牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>2000BB深度、不利位置下，用A7同花面对MP的跟注后再加注，应跟注、弃牌还是再加注？需先确认1,000这一级动作，并核验反向隐含赔率。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：63,100 (315.5BB)</span>
-                      </div>
-                      <p class="street-analysis">牌面T♣J♦9♠，Hero持A高、卡顺听牌（任意8）和后门坚果同花听牌，下注30,000（约48%底池），MP跟注。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>该连接牌面上，MP的跟注后再加注范围与Hero的跟注范围谁更占优？需核验A♣7♣应下注还是过牌，以及下注后面对加注如何应对。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：123,100 (615.5BB)</span>
-                      </div>
-                      <p class="street-analysis">Q♣带来坚果同花听牌，K或8可让Hero成顺。Hero过牌，MP下注50,000（约41%底池），Hero跟注，所需权益约22.4%。此时持K或8的组合已可能成顺。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需比较跟注与过牌加注。部分K、8补牌可能只形成平分或非最大顺子，例如公共牌可成顺时对手持更高端的牌，应逐张核验补牌质量。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：223,100 (1115.5BB)</span>
-                      </div>
-                      <p class="street-analysis">6♣使Hero成为坚果同花。Hero领打全下，有效尺度290,000（约130%底池），MP跟注，其所需权益约36.1%。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>价值目标是更差的同花、顺子及其他愿意跟注的较弱成牌。需比较超池全下、较小下注和过牌加注，尤其是MP在河牌面对过牌时的下注频率与各尺度下的跟注范围。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码2000BB（400,000），Flop SPR 5.86。河牌有效后手为290,000，即河牌起始底池223,100的约130%。记录中的名义全下1,390,000（623%底池）和街末底池1,903,100含未被跟注部分，实际最终底池为803,100。</li><li>河牌公共牌T♣J♦9♠Q♣6♣无公对，且不存在可成的同花顺，Hero的A♣7♣为当前绝对坚果（A高同花）。对手盖牌，属于单方亮牌，其具体手牌未知。</li><li>币种与抽水未知，无Ante和straddle记录。但UTG1下注400后出现“跟注1,000”，记录中没有对应的开池或盲注动作，需核对是否漏记了1,000的straddle或加注。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>本手牌与GTO Wizard常见的100BB、无Ante、默认抽水预设差异很大，且翻前为多人跟注后的加注与再加注，不宜直接套用预设。优先使用自定义翻后求解（先确认所用版本是否支持该深度）：Hero为OOP，MP为IP，起始底池315.5BB，有效后手1850BB。翻前有效筹码设为2000BB，并按核实后的记录还原1,000动作、加注至10,000和再加注至30,000。抽水未知，可先按无抽水求解，再做抽水敏感性对比。翻牌加入约48%下注，转牌加入约41%下注，河牌加入约130%全下、较小下注尺度及过牌后的应对。双方范围需手动设定，并对MP再加注范围的宽窄分别测试。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814331">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814331">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>MP仅有昵称备注，没有可用的行为倾向。若后续样本显示其面对超池下注仍常用顺子或较小同花跟注，可检验坚果牌使用大尺度是否更有利；若其常弃掉这些牌，则应比较较小的价值下注尺度。</li><li>若后续样本显示MP在Hero河牌过牌后，会频繁用较差成牌下注或主动诈唬，可检验过牌加注线路。前提是其下注后的投入与后续跟注能弥补过牌后免费摊牌损失的价值。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814331 | 2026-12-31 07:17 UTC+8 | 100/200 Mix Holdem Cash Game | 9人桌 (9人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">UTG2 (Bao (hyper aggro)) · 同花（A高同花）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2000.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 5.86 / Turn 2.76 / River 1.3</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814331">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814331">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814331 | 2026-12-31 07:17 UTC+8 | 100/200 Mix Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 400,000 (2000.0 BB) | Flop SPR≈5.8
 
 [玩家与已知信息]
@@ -1731,21 +1171,19 @@ Hero 牌力：顺子（K高顺） (不适用)
 - MP (Bobby) 盖牌
 - UTG2 (Bao (hyper aggro)) 赢得底池 803,100
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
 底池核对：存在底池差额：记录终池 803,100 与逐条动作累计 1,903,100 相差 -1,100,000（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：Q高面 · 无公对 · 三张同花面（梅花♣ 已有3张，存在成花可能） · 四连张成顺面（单张 K/8 即可成顺）
 Hero 牌力：同花（A高同花） (不适用)
 可能击败 Hero 的牌力类别：无</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814334" class="hand-card hand-row"
               data-hid="814334"
               data-url="https://pokerbankrolltracker.net/replayer/814334"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1778,87 +1216,26 @@ Hero 牌力：同花（A高同花） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814334">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814334">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814334" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">BU对LJ 1750BB 连续跟至全下</span>
-              <span class="tag-chip">多人底池</span><span class="tag-chip">深筹 (&gt;120bb)</span><span class="tag-chip">河牌全下</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BU (Luke) · 真两对（A 与 6 两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2000.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 3人多人底池 · SPR Flop 25.16 / Turn 3.19 / River 0.79</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0 (0.0bb)</span>
-                      </div>
-                      <p class="street-analysis">LJ跟注400后，HJ加注至5,000（25BB，即400盲注的12.5倍）。BU持A♠6♣跟注，LJ随后跟注，三人看翻牌。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>优先复核A6o面对这一大尺度加注的跟注：身后仍有SB、BB、UTG和limp的LJ，深筹下还需考虑被更强Ax压制及再加注的风险。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：15,700 (78.5bb)</span>
-                      </div>
-                      <p class="street-analysis">HJ下注7,000（约45%底池），BU跟注，LJ过牌加注至37,000，HJ弃牌。BU需再跟30,000，面对的即时底池赔率约31.0%。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>复核A6两对在跟注与再加注之间的选择。LJ范围中是否包含AA、66、55、A5及87等听牌组合，需结合翻前limp-call范围核验。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：96,700 (483.5bb)</span>
-                      </div>
-                      <p class="street-analysis">4♥使87、73、32成顺，并带来红桃听牌。LJ下注90,000（约93%底池），BU跟注，即时底池赔率约32.5%。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>复核LJ过牌加注后继续大注的价值与诈唬构成。Hero的A、6减少部分AA、66组合，但不阻断87、73、32；跟注还需考虑河牌继续面对下注。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：276,700 (1383.5bb)</span>
-                      </div>
-                      <p class="street-analysis">河牌T♦后，LJ全下218,000（约79%底池），BU跟注，即时底池赔率约30.6%。AT与TT在本街超过A6。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>复核A6的抓诈门槛：LJ是否会用A5、A4等较差牌全下，以及有多少未成听牌或其他诈唬组合。赢得底池本身不能用来判断跟注是否合理。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>程序记录的有效筹码为400,000（2000BB），Flop SPR 25.16；但对实际打到河牌的LJ，有效筹码为350,000（1750BB），对应Flop SPR约21.97。两种口径均属深筹。</li><li>级别100/200，记录中UTG另下400盲注，而straddle字段标为无记录，该盲注性质需确认。币种与抽水未知，Ante无记录。</li><li>最终牌面A♣5♠6♥4♥T♦无公对、无成花可能，Hero为A与6两对。可击败Hero的牌包括顺子（87、73、32）、三条（AA、TT、66、55、44）和AT两对；对手盖牌，具体手牌未知。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>不要直接套用GTO Wizard的100bb无Ante或默认抽水预设。完整翻前应按7人桌、100/200加UTG 400盲注、LJ limp、HJ加注至5,000、BU与LJ跟注设置；对LJ的有效筹码为350,000（1750BB，或875个400单位），抽水需按实际规则手动填写。若工具不支持该深度或多人结构，可从转牌做BU对LJ的单挑自定义近似：底池96,700，有效后手308,000（1540BB），SPR约3.19，LJ先行动，并纳入90,000下注与后续218,000全下。河牌节点为底池276,700、有效后手218,000。双方到达范围需按多人行动线手动设定，并比较不同范围假设下A6的决策；结果仅作近似参考。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814334">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814334">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>LJ备注仅为昵称，目前没有可靠的剥削方向。待验证假设：若后续样本显示其在深筹下以“过牌加注、转牌大注、河牌全下”线路诈唬偏少，则应考虑收紧A6这类两对的继续范围。</li><li>反向待验证假设：若样本显示LJ常将未成听牌持续打到河牌，或用较差两对做大注，则A6的跟注依据会增强。单手且对手盖牌的记录不足以确认任一倾向。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814334 | 2026-12-31 07:20 UTC+8 | 100/200 Mix Holdem Cash Game | 7人桌 (7人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">BU (Luke) · 真两对（A 与 6 两对）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">2000.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 3人多人底池 · SPR Flop 25.16 / Turn 3.19 / River 0.79</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814334">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814334">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814334 | 2026-12-31 07:20 UTC+8 | 100/200 Mix Holdem Cash Game | 7人桌 (7人在座)
 有效筹码: 350,000 (1750.0 BB) | Flop SPR≈21.8
 
 [玩家与已知信息]
@@ -1904,21 +1281,19 @@ Hero 牌力：同花（A高同花） (不适用)
 - LJ (Bobby) 盖牌
 - BU (Luke) 赢得底池 712,700
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：ISO Pot (隔离加注底池) · 3人多人底池 | 位置：IP（翻后有位置，最后行动）
 底池核对：行动累计与终池一致
 牌面特征：A高面 · 无公对 · 双花听牌面（红桃♥ 听花，尚无成花） · 存在两张成顺可能（如 87, 73, 32）
 Hero 牌力：真两对（A 与 6 两对） (不适用)
 可能击败 Hero 的牌力类别：顺子（如 87, 73, 32） / 暗三 / 明三条 / 更大两对</pre>
-              </details>
-            </div>
+        </div>
             </article>
             
 
             <article id="hand-814367" class="hand-card hand-row"
               data-hid="814367"
               data-url="https://pokerbankrolltracker.net/replayer/814367"
-              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1951,87 +1326,26 @@ Hero 牌力：真两对（A 与 6 两对） (不适用)
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
+                  <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814367">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814367">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814367" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
-              
-            <div class="headline-strip">
-              <span class="headline-text">UTG对CO 1500bb 转河连续下注</span>
-              <span class="tag-chip">3BP</span><span class="tag-chip">深筹</span><span class="tag-chip">OOP</span><span class="tag-chip">单方亮牌</span>
-            </div>
-            
-              <div class="review-body">
-              <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG (Viet kin) · 单张配对搭配公共牌公对（T 与 6 两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">1500.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
-                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 5.37 / Turn 5.37 / River 2.2</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
-              </div>
-              <div class="two-col">
-                <div>
-                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
-                  
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Preflop</span>
-                        <span class="pot-before-pill">行动前底池：0（100/200/400 投入后为 700）</span>
-                      </div>
-                      <p class="street-analysis">CO、BU、SB、BB 平跟后，Hero 加注至 10,000，CO 由平跟转为再加注至 25,000。Hero 需补 15,000 争夺跟注后 51,200 的底池，未计抽水和权益实现的所需权益约 29.3%。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需复核 QTs 在多人平跟后加注至 50bb 的选择，以及面对 CO 平跟-再加注时能否继续。深筹且 OOP，需关注被更强 Qx、Tx 及高对压制的风险。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Flop</span>
-                        <span class="pot-before-pill">行动前底池：51,200（256bb）</span>
-                      </div>
-                      <p class="street-analysis">牌面 T♠8♠6♣，Hero 持顶对、Q 踢脚，双方过牌。Hero 没有黑桃阻断。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需在求解器中核验过牌与下注的组合分配，以及过牌后面对 CO 不同下注尺度时 QTs 的应对。CO 过牌后的范围不宜直接认定已排除高对或强牌。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">Turn</span>
-                        <span class="pot-before-pill">行动前底池：51,200（256bb）</span>
-                      </div>
-                      <p class="street-analysis">转牌 3♣ 增加梅花听牌，Hero 下注 30,000（约 59% 底池），CO 跟注。CO 跟注的所需权益约 27.0%（未计抽水及后续行动）。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需核验该尺度有多少价值来自更差 Tx、8x、99 和听牌的跟注，多少作用是保护权益；同时复核 QTs 面对加注时的处理。</div>
-                    </div>
-                    
-                    <div class="street-card">
-                      <div class="street-top">
-                        <span class="street-name">River</span>
-                        <span class="pot-before-pill">行动前底池：111,200（556bb）</span>
-                      </div>
-                      <p class="street-analysis">河牌 6♦ 使公共牌成对，Hero 下注 55,000（约 49% 底池），CO 跟注后盖牌。CO 跟注的所需权益约 24.9%（未计抽水），其具体手牌未知。</p>
-                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>需核验 QTs 应下注还是过牌抓诈：可能支付的更差牌包括 JT、T9、99、77 或部分 8x，但要与 CO 范围中的更强牌比较。下注后面对加注的应对也需单独检查。</div>
-                    </div>
-                    
-                </div>
-                <div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
-                    <ul><li>有效筹码 300,000（1500bb），按 400 盲注计为 750 倍；翻牌起始底池 51,200，有效后手 275,000，Flop SPR 约 5.37，Hero 在翻后处于不利位置（OOP）。</li><li>UTG 在翻前投入 400，形式上类似 Straddle，但规则字段记为“无记录”，需复核其性质；币种与抽水未知，Ante 无记录。</li><li>河牌 Hero 为 T 与 6 两对、Q 踢脚；黑桃与梅花听牌均未成花。可击败 Hero 的牌包括 66 四条，TT/88/33/T6/86/63 葫芦，其他 6x 三条，97 顺子，JJ+ 及 AT/KT 两对。</li></ul>
-                  </div>
-                  <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
-                    <p>本局与预设 100bb、无 Ante、默认抽水的条件差异很大，不宜直接套用。优先确认工具是否支持自定义 7 人桌、400 盲注、多人平跟及 1500bb 深度。开池尺度按多人平跟后加注至 10,000、CO 再加注至 25,000 设置。若无法求解翻前，可做单挑翻后近似：起始底池 51,200、有效后手 275,000（以 200 为 1bb 即 256bb 与 1375bb），Hero 为 OOP。双方范围需手动假设，并分别测试 CO 范围含有或缺少高对与强牌的版本。转牌加入 30,000、河牌加入 55,000 下注尺度，同时检查过牌线和面对加注的节点。抽水未知，可先按无抽水计算，再按核实后的比例与封顶比较；Ante 和 400 投注性质也应手动确认。</p>
-                    <p style="font-size:12px;color:#475569;margin-top:-4px">💡 GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。</p>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap">
-                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814367">📋 复制标准 HH</button>
-                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814367">⬇️ 下载 .txt</button>
-                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
-                    </div>
-                  </div>
-                  <div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul><li>CO 备注仅为昵称，目前不足以确立定向剥削。待验证假设：若后续样本显示 CO 常用更差 Tx、99 或 8x 跟注两街，河牌中等尺度价值下注的依据会增强。</li><li>待验证假设：若样本显示 CO 在河牌多弃掉上述更差牌、主要以更强牌继续，则应考虑用 QTs 过牌或缩小下注尺度；小尺度能否换来更差牌跟注仍需核验。</li></ul></div>
-                </div>
-              </div>
-              <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
-                <pre class="timeline-pre" style="margin-top:8px">Hand #814367 | 2026-12-31 08:42 UTC+8 | 100/200 Mix Holdem Cash Game | 7人桌 (7人在座)
+              <div class="hand-detail">
+          <div class="profile-grid">
+            <div class="profile-box"><div class="profile-k">焦点玩家与牌力</div><div class="profile-v">UTG (Viet kin) · 单张配对搭配公共牌公对（T 与 6 两对）</div></div>
+            <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">1500.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+            <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) · SPR Flop 5.37 / Turn 5.37 / River 2.2</div></div>
+            <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814367">📋 复制标准 HH</button>
+            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814367">⬇️ 下载 .txt</button>
+            <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+            <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
+          </div>
+          <pre class="timeline-pre">Hand #814367 | 2026-12-31 08:42 UTC+8 | 100/200 Mix Holdem Cash Game | 7人桌 (7人在座)
 有效筹码: 300,000 (1500.0 BB) | Flop SPR≈5.4
 
 [玩家与已知信息]
@@ -2077,14 +1391,13 @@ Hero 牌力：真两对（A 与 6 两对） (不适用)
 - CO (Me) 盖牌
 - UTG (Viet kin) 赢得底池 221,200
 
-[程序预校验硬数据]
+[代码校验数据]
 底池类型：Limp-3bet Pot (溜入再加注3BP，非4BP) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
 底池核对：行动累计与终池一致
 牌面特征：T高面 · 公对面（对 6） · 双花听牌面（黑桃♠/梅花♣ 听花，尚无成花） · 存在两张成顺可能（如 97）
 Hero 牌力：单张配对搭配公共牌公对（T 与 6 两对） (不适用)
 可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 顺子（如 97） / 暗三 / 明三条 / 更大两对</pre>
-              </details>
-            </div>
+        </div>
             </article>
             </main>
   </div>
@@ -2138,7 +1451,6 @@ Hero 牌力：单张配对搭配公共牌公对（T 与 6 两对） (不适用)
         if (currentFilter === 'unseen') show = !isSeen;
         else if (currentFilter === 'fav') show = isFav;
         else if (currentFilter === 'bigpot') show = r.dataset.bigPot === '1';
-        else if (currentFilter === 'ai') show = r.dataset.hasAi === '1';
         r.classList.toggle('hidden-row', !show);
       });
       document.getElementById('progressPill').textContent = `已看 ${seenN} / ${rows.length} · 收藏 ${favN}`;
@@ -2155,7 +1467,7 @@ Hero 牌力：单张配对搭配公共牌公对（T 与 6 两对） (不适用)
       r.querySelector('.open-link').addEventListener('click', () => {
         state.seen[id] = true; save(); render();
       });
-      r.querySelector('.toggle-review-btn').addEventListener('click', () => {
+      r.querySelector('.toggle-detail-btn').addEventListener('click', () => {
         r.classList.toggle('expanded');
       });
       r.querySelectorAll('.copy-hh-btn').forEach(btn => {
