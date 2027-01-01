@@ -460,7 +460,7 @@ def analyze_day_small_pots(
     player_db = load_player_db()
 
     samples: list[dict[str, Any]] = []
-    for tier, stakes_lbl in (("100_200", "100/200"), ("50_100", "50/100")):
+    for tier, stakes_lbl in (("50_100", "50/100"), ("100_200", "100/200")):
         for h in hands_by_tier.get(tier) or []:
             pot_bb = float(h.get("pot_bb") or 0.0)
             if 0 < pot_bb < small_pot_max_bb:

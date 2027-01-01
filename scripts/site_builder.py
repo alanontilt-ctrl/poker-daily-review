@@ -349,11 +349,11 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
                 <div class="day-meta">{' · '.join(meta_parts)}</div>
               </div>
               <div class="tier-links">
-                <a class="tier-pill tier-100" href="poker_100_200_{esc(date_str)}.html">
-                  100/200 级别 ({c100} 局) {tag_100}
-                </a>
                 <a class="tier-pill tier-50" href="poker_50_100_{esc(date_str)}.html">
                   50/100 级别 ({c50} 局) {tag_50}
+                </a>
+                <a class="tier-pill tier-100" href="poker_100_200_{esc(date_str)}.html">
+                  100/200 级别 ({c100} 局) {tag_100}
                 </a>
                 <a class="tier-pill tier-200" href="poker_200_400_plus_{esc(date_str)}.html">
                   200/400+ 级别 ({c200} 局)

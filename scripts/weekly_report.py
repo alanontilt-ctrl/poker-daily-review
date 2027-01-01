@@ -143,7 +143,8 @@ def _render_small_pot_section(
     by_stakes = metrics.get("by_stakes") or {}
     endings = metrics.get("endings") or {}
 
-    stakes_str = " · ".join(f"{k}: {v}手" for k, v in by_stakes.items())
+    stakes_order = ["50/100", "100/200"] + [k for k in by_stakes if k not in {"50/100", "100/200"}]
+    stakes_str = " · ".join(f"{k}: {by_stakes[k]}手" for k in stakes_order if k in by_stakes)
     open_med = f"{pre['median_open_bb']} BB" if pre.get("median_open_bb") is not None else "—"
     cbet_med = f"中位 {post['cbet_median_pct_pot']}% 池" if post.get("cbet_median_pct_pot") is not None else ""
     vs_cbet_str = (
@@ -322,7 +323,7 @@ def build_weekly_report(
         day_data = json.loads(hands_path.read_text(encoding="utf-8"))
         hands_by_tier = day_data.get("hands") or {}
 
-        for tier, stakes_lbl in (("100_200", "100/200"), ("50_100", "50/100")):
+        for tier, stakes_lbl in (("50_100", "50/100"), ("100_200", "100/200")):
             for h in hands_by_tier.get(tier) or []:
                 pot_bb = float(h.get("pot_bb") or 0.0)
                 if pot_bb > max_pot_bb:
@@ -796,7 +797,7 @@ def build_weekly_report(
       <p>统计区间：<strong>{_esc(period_label)}</strong>（近 {len(days)} 天） · 聚焦 <strong>50/100</strong> 与 <strong>100/200</strong> 正常筹码区间（已自动剔除 <strong>&gt;{max_pot_bb:g} BB</strong> 异常超大底池），大底池按底池从大到小编号为 <strong>[01] ~ [{len(raw_records):02d}]</strong>，并汇总全部 <strong>&lt;{min_pot_bb:g} BB</strong> 小底池玩家池行为倾向。</p>
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-k">{min_pot_bb:g}–{max_pot_bb:g}BB 大底池</div><div class="stat-v">{len(raw_records)}</div></div>
-        <div class="stat-box"><div class="stat-k">100/200 · 50/100</div><div class="stat-v">{cnt_100_200} · {cnt_50_100}</div></div>
+        <div class="stat-box"><div class="stat-k">50/100 · 100/200</div><div class="stat-v">{cnt_50_100} · {cnt_100_200}</div></div>
         <div class="stat-box"><div class="stat-k">&lt;{min_pot_bb:g}BB 小底池样本</div><div class="stat-v">{n_small_pots}</div></div>
         <div class="stat-box"><div class="stat-k">本期最大入库底池</div><div class="stat-v">{max_pot_seen:g} BB</div></div>
       </div>
@@ -811,8 +812,8 @@ def build_weekly_report(
       </div>
       <div class="filter-bar">
         <button type="button" class="btn f-stakes active" data-v="all">全部级别</button>
-        <button type="button" class="btn f-stakes" data-v="100/200">100/200</button>
         <button type="button" class="btn f-stakes" data-v="50/100">50/100</button>
+        <button type="button" class="btn f-stakes" data-v="100/200">100/200</button>
         <span style="width:1px;height:18px;background:#e2e8f0"></span>
         <button type="button" class="btn f-pot active" data-v="0">全部 ({min_pot_bb:g}–{max_pot_bb:g}BB)</button>
         <button type="button" class="btn f-pot" data-v="200">≥200BB</button>
