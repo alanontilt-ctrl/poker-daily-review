@@ -33,7 +33,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.hand_parser import TZ_CST, extract_rpstart, parse_hand
-from scripts.pool_analyzer import save_day_pool_stats
+from scripts.pool_report import build_pool_2026_page
 from scripts.site_builder import build_all_pages
 from scripts.weekly_report import build_weekly_report
 
@@ -302,7 +302,6 @@ def _manifest_entry_from_day(day_data: dict[str, Any], max_pot_bb: float) -> dic
     h200 = hands.get("200_400_plus") or []
     c100bb_50 = sum(1 for h in h50 if 100.0 <= float(h.get("pot_bb") or 0) <= max_pot_bb)
     c100bb_100 = sum(1 for h in h100 if 100.0 <= float(h.get("pot_bb") or 0) <= max_pot_bb)
-    small_cnt = sum(1 for h in (h50 + h100) if 0 < float(h.get("pot_bb") or 0) < 100.0)
     return {
         "date": day_data["date"],
         "count_50_100": len(h50),
@@ -310,7 +309,6 @@ def _manifest_entry_from_day(day_data: dict[str, Any], max_pot_bb: float) -> dic
         "count_200_400_plus": len(h200),
         "count_100bb_50_100": c100bb_50,
         "count_100bb_100_200": c100bb_100,
-        "count_small_pots": small_cnt,
         "oversized_skipped": int(day_data.get("oversized_skipped") or 0),
         "private_skipped": int(day_data.get("private_skipped") or 0),
     }
@@ -330,15 +328,15 @@ def update_manifest(day_data: dict[str, Any], max_pot_bb: float = DEFAULT_MAX_PO
             if removed > 0:
                 print(f"[PRUNE] 历史日期 {d['date']} 过滤掉 {removed} 手 >{max_pot_bb:g}BB 底池")
                 save_json(hp, hd)
-            ps = save_day_pool_stats(DATA_DIR, hd)
-            print(f"[POOL] {d['date']} 小底池(<100BB) 玩家池统计已更新：{ps['metrics']['sample_count']} 手")
             cleaned_days.append(_manifest_entry_from_day(hd, max_pot_bb))
         else:
-            entry = {k: v for k, v in d.items() if k not in {"reviewed_50_100", "reviewed_100_200"}}
+            entry = {
+                k: v
+                for k, v in d.items()
+                if k not in {"reviewed_50_100", "reviewed_100_200", "count_small_pots"}
+            }
             cleaned_days.append(entry)
 
-    ps_target = save_day_pool_stats(DATA_DIR, day_data)
-    print(f"[POOL] {day_data['date']} 小底池(<100BB) 玩家池统计已生成：{ps_target['metrics']['sample_count']} 手")
     cleaned_days.append(_manifest_entry_from_day(day_data, max_pot_bb))
     cleaned_days.sort(key=lambda d: d["date"], reverse=True)
     manifest["days"] = cleaned_days
@@ -386,7 +384,8 @@ def main() -> None:
         max_pot_bb=max_pot_bb,
         generate_summary=args.weekly_summary,
     )
-    print(f"[DONE] {target_date} 处理完成！纯牌谱日常页面、小底池玩家池统计与 100-{max_pot_bb:g}BB 周报索引已更新至 {DOCS_DIR}")
+    build_pool_2026_page(DATA_DIR, DOCS_DIR, generate_ai=False, max_pot_bb=max_pot_bb)
+    print(f"[DONE] {target_date} 处理完成！纯牌谱日常页面、100-{max_pot_bb:g}BB 周报索引与 2026 玩家池页已更新至 {DOCS_DIR}")
 
 
 if __name__ == "__main__":

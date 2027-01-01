@@ -181,19 +181,31 @@ a:hover { text-decoration: underline; }
 """
 
 INDEX_EXTRA_CSS = """
+.banner-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
 .weekly-banner {
   background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
-  color: #fff; border-radius: 16px; padding: 20px 24px; margin-bottom: 18px;
+  color: #fff; border-radius: 16px; padding: 18px 22px;
   box-shadow: 0 6px 20px rgba(15, 23, 42, .12);
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
 }
-.weekly-banner h2 { margin: 0 0 4px; font-size: 18px; color: #fff; }
-.weekly-banner p { margin: 0; font-size: 13px; color: #cbd5e1; }
+.pool-banner {
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+  color: #fff; border-radius: 16px; padding: 18px 22px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .12);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+}
+.weekly-banner h2, .pool-banner h2 { margin: 0 0 4px; font-size: 17.5px; color: #fff; }
+.weekly-banner p, .pool-banner p { margin: 0; font-size: 13px; color: #cbd5e1; }
 .weekly-cta {
   background: #14b8a6; color: #042f2e; font-weight: 800; font-size: 13.5px;
-  padding: 10px 16px; border-radius: 10px; white-space: nowrap;
+  padding: 9px 16px; border-radius: 10px; white-space: nowrap;
 }
 .weekly-cta:hover { background: #2dd4bf; text-decoration: none; }
+.pool-cta {
+  background: #60a5fa; color: #0f172a; font-weight: 800; font-size: 13.5px;
+  padding: 9px 16px; border-radius: 10px; white-space: nowrap;
+}
+.pool-cta:hover { background: #93c5fd; text-decoration: none; }
 .day-card {
   background: var(--card); border: 1px solid var(--border); border-radius: 14px;
   padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
@@ -304,18 +316,27 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
     updated_at = manifest.get("updated_at") or ""
     kb_stats = get_knowledge_stats()
 
-    weekly_meta = "每周一 08:00 自动汇总过去 7 天 50/100 与 100/200 的 100–1200BB 大底池编号牌谱 + <100BB 小底池玩家池倾向规律"
+    weekly_meta = "每周一 08:00 自动汇总过去 7 天 50/100 与 100/200 的 100–1200BB 大底池编号牌谱（Claude Sonnet 5.6 深度思考周报）"
+    pool_meta = "2026 全年 50/100 与 100/200 分级别宏观玩家池行为统计（严格不分析单一手牌，已剔除 >1200BB）"
     if data_dir:
         ws_path = data_dir / "weekly_summary.json"
         if ws_path.exists():
             try:
                 ws = json.loads(ws_path.read_text(encoding="utf-8"))
-                small_n = ws.get("small_pot_count")
-                small_part = f" + {small_n} 手小底池玩家池样本" if small_n is not None else ""
                 weekly_meta = (
-                    f"最新一期：{ws.get('period', '')} · 共 {ws.get('sample_count', 0)} 手 100–1200BB 大底池{small_part}"
+                    f"最新一期：{ws.get('period', '')} · 共 {ws.get('sample_count', 0)} 手 100–1200BB 大底池"
                     f"（更新于 {ws.get('generated_at', '')}）"
                 )
+            except Exception:
+                pass
+        ps_path = data_dir / "pool_2026" / "aggregated_stats.json"
+        if ps_path.exists():
+            try:
+                ps = json.loads(ps_path.read_text(encoding="utf-8"))
+                n50 = int(((ps.get("stakes_50_100") or {}).get("overall") or {}).get("sample_count") or 0)
+                n100 = int(((ps.get("stakes_100_200") or {}).get("overall") or {}).get("sample_count") or 0)
+                m_cnt = len((ps.get("meta") or {}).get("months_covered") or [])
+                pool_meta = f"50/100 累计 {n50:,} 手 · 100/200 累计 {n100:,} 手 · 已覆盖 2026 年 {m_cnt}/12 个月（不分析单一手牌）"
             except Exception:
                 pass
 
@@ -329,14 +350,11 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
         bb100_100 = d.get("count_100bb_100_200")
         priv = int(d.get("private_skipped", 0))
         over = int(d.get("oversized_skipped", 0))
-        small_cnt = int(d.get("count_small_pots", 0))
         tag_50 = f'<span class="tier-big-tag blue">100+BB: {bb100_50}</span>' if bb100_50 else ""
         tag_100 = f'<span class="tier-big-tag">100+BB: {bb100_100}</span>' if bb100_100 else ""
         meta_parts = [f"跳过私密：{priv} 局"]
         if over > 0:
             meta_parts.append(f"过滤 &gt;1200BB：{over} 局")
-        if small_cnt > 0:
-            meta_parts.append(f"小底池倾向样本：{small_cnt} 局")
 
         cards_html.append(
             f"""
@@ -376,21 +394,30 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
 <body>
   <div class="wrap-narrow">
     <header class="hero">
-      <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100–1200BB 周报</h1>
-      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（自动过滤 &gt;1200BB 异常底池，并提取小底池玩家池统计，无每日 AI 复盘）；每周一自动调用 Claude Sonnet 5.6 汇总大底池深度复盘与小底池玩家池规律。</p>
+      <h1>PokerBankrollTracker 每日牌谱库 &amp; 玩家池研究站</h1>
+      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（自动过滤 &gt;1200BB 异常底池，无每日 AI 复盘）；每周一生成 100–1200BB 大底池编号周报，并独立维护 2026 全年分级别玩家池倾向规律库。</p>
       <div class="hero-badges">
-        <span class="badge badge-blue">⚡ 每日自动抓取（≤1200BB）&amp; 小底池统计</span>
+        <span class="badge badge-blue">⚡ 每日自动抓取（≤1200BB）</span>
         <span class="badge badge-teal">📋 一键复制 / 下载 GTO Wizard HH</span>
         <span class="badge badge-purple">📚 熟人档案 {kb_stats['player_profiles']} · GTO 经验 {kb_stats['solver_lessons']}</span>
       </div>
     </header>
 
-    <div class="weekly-banner">
-      <div>
-        <h2>📊 每周 100–1200BB 大底池 &amp; 小底池玩家池深度周报</h2>
-        <p>{esc(weekly_meta)}</p>
+    <div class="banner-stack">
+      <div class="weekly-banner">
+        <div>
+          <h2>📊 每周 100–1200BB 大底池深度周报（编号索引与跳转）</h2>
+          <p>{esc(weekly_meta)}</p>
+        </div>
+        <a class="weekly-cta" href="weekly.html">打开本周大底池周报 →</a>
       </div>
-      <a class="weekly-cta" href="weekly.html">打开本周深度周报 →</a>
+      <div class="pool-banner">
+        <div>
+          <h2>🌊 2026 年度分级别玩家池倾向规律（50/100 · 100/200）</h2>
+          <p>{esc(pool_meta)}</p>
+        </div>
+        <a class="pool-cta" href="pool_2026.html">查看分级别玩家池规律 →</a>
+      </div>
     </div>
 
     <main>

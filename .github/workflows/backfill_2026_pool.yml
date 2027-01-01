@@ -1,0 +1,97 @@
+name: Backfill 2026 Player Pool (50/100 & 100/200)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式：probe（仅探测2026 ID范围与测速）/ backfill（断点续传抓取）/ report_only（仅重算页面与AI总结）"
+        required: true
+        type: choice
+        options:
+          - backfill
+          - probe
+          - report_only
+        default: "backfill"
+      months:
+        description: "指定月份（逗号分隔，如 2026-12,2026-11）；留空则自动按倒序抓完 2026 全部未完成月份"
+        required: false
+        default: ""
+      workers:
+        description: "并发 keep-alive 线程数（建议 6-10）"
+        required: false
+        default: "8"
+      time_budget_minutes:
+        description: "单次运行时间上限分钟（留余量以便自动提交保存进度，默认 270）"
+        required: false
+        default: "270"
+      generate_ai:
+        description: "完成后调用 Claude Sonnet 5.6 生成分级别宏观玩家池倾向报告（不分析单一手牌）"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  backfill-2026:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run 2026 pool backfill or report
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'auto' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.6' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-helium' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ vars.OPENAI_BASE_URL || 'https://api.openai.com/v1' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          MONTHS="${{ github.event.inputs.months }}"
+          WORKERS="${{ github.event.inputs.workers || '8' }}"
+          BUDGET="${{ github.event.inputs.time_budget_minutes || '270' }}"
+          GEN_AI="${{ github.event.inputs.generate_ai }}"
+
+          if [ "$MODE" = "probe" ]; then
+            python3 -u scripts/backfill_2026_pool.py --probe-only --workers "$WORKERS"
+          elif [ "$MODE" = "report_only" ]; then
+            AI_FLAG=""
+            if [ "$GEN_AI" = "true" ]; then
+              AI_FLAG="--generate-ai"
+            fi
+            python3 -u scripts/pool_report.py $AI_FLAG --max-pot-bb 1200
+          else
+            ARGS="--workers $WORKERS --time-budget-minutes $BUDGET --max-pot-bb 1200"
+            if [ -n "$MONTHS" ]; then
+              ARGS="$ARGS --months $MONTHS"
+            fi
+            if [ "$GEN_AI" = "true" ]; then
+              ARGS="$ARGS --generate-ai"
+            fi
+            python3 -u scripts/backfill_2026_pool.py $ARGS
+          fi
+
+      - name: Commit and push 2026 pool data & pages
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pool_2026/ docs/pool_2026.html docs/index.html || true
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: 2026 player pool backfill & report ($(date -u +'%Y-%m-%d'))"
+          git pull --rebase origin main
+          git push

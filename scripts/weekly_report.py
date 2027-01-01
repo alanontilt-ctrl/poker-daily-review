@@ -1,16 +1,15 @@
-"""Weekly 100-1200BB AI Poker Report + Small-Pot (<100BB) Pool Tendencies generator (`docs/weekly.html`).
+"""Weekly 100-1200BB AI Poker Report generator (`docs/weekly.html`).
 
-Collects:
-  1. All 50/100 and 100/200 hands with `min_pot_bb <= Pot <= max_pot_bb` (default 100-1200 BB)
-     over the past N days (default 7), numbered sequentially `[01]`, `[02]`, ...
-  2. Aggregated daily small-pot (`<100 BB`) player pool statistics extracted during daily
-     scraping (`data/pool_stats_<date>.json`, computed on the fly if missing).
+Collects all 50/100 and 100/200 hands with `min_pot_bb <= Pot <= max_pot_bb`
+(default 100-1200 BB) over the past N days (default 7), assigns clean sequential
+numeric indices `[01]`, `[02]`, ..., synthesizes a structured Claude Sonnet 5.6
+(Extended Thinking) weekly report, and renders a magazine-style HTML page where
+every `[01]` / `#Hand-ID` reference is a clickable jump link to the full hand card.
 
-Synthesizes a magazine-style weekly report with Claude Sonnet 5.6 (Extended Thinking)
-where every `[01]` big-pot reference and small-pot `#Hand-ID` evidence citation is a
-clickable jump link straight to its full card/timeline and official replayer.
+Macro player-pool tendencies (50/100 vs 100/200) live on their own dedicated page
+`docs/pool_2026.html` (`scripts/pool_report.py`).
 
-Standalone usage (called by `.github/workflows/weekly_report.yml`):
+Standalone usage:
   python3 -u scripts/weekly_report.py --days 7 --min-pot-bb 100 --max-pot-bb 1200 --generate-summary
 """
 
@@ -33,7 +32,6 @@ from scripts.ai_reviewer import generate_weekly_synthesis
 from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import TZ_CST, to_pokerstars_hh
 from scripts.knowledge_loader import get_knowledge_stats, load_player_db
-from scripts.pool_analyzer import aggregate_weekly_pool_stats
 
 REPO_WEB_BASE = "https://github.com/alanontilt-ctrl/poker-daily-review/edit/main"
 SUIT_META = {"s": ("♠", "black"), "c": ("♣", "black"), "h": ("♥", "red"), "d": ("♦", "red")}
@@ -45,12 +43,6 @@ def _esc(val: Any) -> str:
 
 def _json_script(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
-
-
-def _fmt_pct(val: Any) -> str:
-    if val is None:
-        return "—"
-    return f"{val}%"
 
 
 def _render_cards_html(cards_raw: list[str], empty_text: str = "-") -> str:
@@ -74,224 +66,27 @@ def _linkify_refs(
     text: str,
     idx_map: dict[str, dict[str, Any]],
     hid_map: dict[int, dict[str, Any]],
-    small_hid_map: dict[int, dict[str, Any]] | None = None,
 ) -> str:
-    """Single-pass replacement turning `[01]` or `#814329` into clickable badges
-    without ever double-matching inside emitted HTML attributes.
-    """
+    """Single-pass replacement turning `[01]` or `#814329` into clickable badges."""
     escaped = _esc(text)
-    small_map = small_hid_map or {}
 
     def repl(m: re.Match[str]) -> str:
+        rec: dict[str, Any] | None = None
         if m.group(1) is not None:
             key = f"{int(m.group(1)):02d}"
             rec = idx_map.get(key)
-            if rec:
-                code = rec["index"]
-                tip = f"定位至 [{code}] #{rec['hid']} · {rec['stakes_label']} · {rec['pot_bb']}BB"
-                return (
-                    f'<a class="ref-pill" href="#idx-{code}" data-jump="{code}" title="{_esc(tip)}">'
-                    f'[{code}] <span class="ref-hid">#{rec["hid"]}</span></a>'
-                )
         elif m.group(2) is not None:
-            hid_i = int(m.group(2))
-            rec = hid_map.get(hid_i)
-            if rec:
-                code = rec["index"]
-                tip = f"定位至 [{code}] #{rec['hid']} · {rec['stakes_label']} · {rec['pot_bb']}BB"
-                return (
-                    f'<a class="ref-pill" href="#idx-{code}" data-jump="{code}" title="{_esc(tip)}">'
-                    f'[{code}] <span class="ref-hid">#{rec["hid"]}</span></a>'
-                )
-            srec = small_map.get(hid_i)
-            if srec:
-                tip = f"小底池样本 #{hid_i} · {srec['stakes']} · {srec['pot_bb']}BB（打开当日牌谱）"
-                return (
-                    f'<a class="ref-pill small-ref" href="{_esc(srec["day_page_href"])}" '
-                    f'title="{_esc(tip)}">#{hid_i} <span class="ref-hid">{srec["pot_bb"]}BB</span></a>'
-                )
-        return m.group(0)
-
-    return REF_TOKEN_RE.sub(repl, escaped)
-
-
-def _render_small_pot_section(
-    small_pot_pool: dict[str, Any],
-    weekly_summary: dict[str, Any] | None,
-    idx_map: dict[str, dict[str, Any]],
-    hid_map: dict[int, dict[str, Any]],
-    small_hid_map: dict[int, dict[str, Any]],
-    min_pot_bb: float,
-) -> str:
-    metrics = small_pot_pool.get("metrics") or {}
-    samples = small_pot_pool.get("samples") or []
-    n_small = int(metrics.get("sample_count") or 0)
-
-    if n_small == 0:
-        return f"""
-        <section id="sec-pool" class="section-wrap">
-          <div class="sec-title-bar">
-            <h2>🌊 本周小底池 (&lt;{min_pot_bb:g}BB) 玩家池倾向规律</h2>
-            <span class="muted" style="font-size:13px">暂无小底池样本</span>
-          </div>
-          <div class="section-card muted">当前周期内 50/100 与 100/200 暂无 &lt;{min_pot_bb:g}BB 小底池记录。</div>
-        </section>
-        """
-
-    pre = metrics.get("preflop") or {}
-    post = metrics.get("postflop") or {}
-    by_stakes = metrics.get("by_stakes") or {}
-    endings = metrics.get("endings") or {}
-
-    stakes_order = ["50/100", "100/200"] + [k for k in by_stakes if k not in {"50/100", "100/200"}]
-    stakes_str = " · ".join(f"{k}: {by_stakes[k]}手" for k in stakes_order if k in by_stakes)
-    open_med = f"{pre['median_open_bb']} BB" if pre.get("median_open_bb") is not None else "—"
-    cbet_med = f"中位 {post['cbet_median_pct_pot']}% 池" if post.get("cbet_median_pct_pot") is not None else ""
-    vs_cbet_str = (
-        f"弃 {_fmt_pct(post.get('fold_to_cbet_pct'))} / 跟 {_fmt_pct(post.get('call_cbet_pct'))} / 加 {_fmt_pct(post.get('raise_cbet_pct'))}"
-        if (post.get("vs_cbet_decisions") or 0) > 0
-        else "样本不足"
-    )
-    endings_pills = "".join(
-        f'<span class="badge">{_esc(k)}: {v}</span>'
-        for k, v in sorted(endings.items(), key=lambda kv: kv[1], reverse=True)
-    )
-
-    quant_html = f"""
-      <div class="pool-kpi-grid">
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">小底池样本（&lt;{min_pot_bb:g}BB）</div>
-          <div class="pool-kpi-v">{n_small} 手</div>
-          <div class="pool-kpi-sub">{_esc(stakes_str)} · 均池 {metrics.get('avg_pot_bb', '—')} BB</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">翻前开池尺度 / Limp / 冷跟</div>
-          <div class="pool-kpi-v">{_esc(open_med)}</div>
-          <div class="pool-kpi-sub">Limp {_fmt_pct(pre.get('limp_rate_pct'))} · 冷跟 {_fmt_pct(pre.get('cold_call_rate_pct'))}</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">翻牌多人底池率</div>
-          <div class="pool-kpi-v">{_fmt_pct(post.get('multiway_rate_pct'))}</div>
-          <div class="pool-kpi-sub">见翻牌 {post.get('saw_flop_hands', 0)} 手 · 均 {post.get('avg_flop_players', '—')} 人入翻</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">翻牌 C-bet 频率</div>
-          <div class="pool-kpi-v">{_fmt_pct(post.get('cbet_rate_pct'))}</div>
-          <div class="pool-kpi-sub">{post.get('cbet_done', 0)}/{post.get('cbet_opportunities', 0)} 次 · {_esc(cbet_med)}</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">面对 C-bet 池子反应</div>
-          <div class="pool-kpi-v" style="font-size:14.5px">{_esc(vs_cbet_str)}</div>
-          <div class="pool-kpi-sub">基于 {post.get('vs_cbet_decisions', 0)} 次直接面对 C-bet 决策</div>
-        </div>
-        <div class="pool-kpi">
-          <div class="pool-kpi-k">过牌加注 / 领打 / 控池</div>
-          <div class="pool-kpi-v" style="font-size:15px">XR {_fmt_pct(post.get('check_raise_rate_pct'))} · Donk {_fmt_pct(post.get('donk_bet_rate_pct'))}</div>
-          <div class="pool-kpi-sub">≥2条街过牌控池 {_fmt_pct(post.get('checked_down_rate_pct'))}</div>
-        </div>
-      </div>
-      <div class="pool-endings-bar">
-        <span class="muted" style="font-size:12px;font-weight:700">终局分布：</span>
-        {endings_pills}
-      </div>
-    """
-
-    ai_pool = (weekly_summary or {}).get("small_pot_pool_insights")
-    ai_block = ""
-    if isinstance(ai_pool, dict) and ai_pool.get("pool_summary"):
-        t_cards: list[str] = []
-        for t in ai_pool.get("tendencies") or []:
-            ev_pills: list[str] = []
-            for h_id in t.get("evidence_hids") or []:
-                try:
-                    hi = int(h_id)
-                except Exception:
-                    continue
-                srec = small_hid_map.get(hi)
-                if srec:
-                    ev_pills.append(
-                        f'<a class="ref-pill small-ref" href="{_esc(srec["day_page_href"])}" '
-                        f'title="打开 {srec["date"]} {srec["stakes"]} #{hi} ({srec["pot_bb"]}BB)">'
-                        f'#{hi} <span class="ref-hid">{srec["stakes"]} · {srec["pot_bb"]}BB</span></a>'
-                    )
-            ev_row = (
-                f'<div class="theme-refs"><span class="muted" style="font-size:12px">证据样本：</span>{" ".join(ev_pills)}</div>'
-                if ev_pills
-                else ""
-            )
-            t_cards.append(
-                f"""
-                <div class="pool-tend-card">
-                  <div class="pool-tend-head">
-                    <span class="badge badge-blue">{_esc(t.get('dimension'))}</span>
-                  </div>
-                  <p class="pool-tend-obs">{_linkify_refs(str(t.get('observation') or ''), idx_map, hid_map, small_hid_map)}</p>
-                  {ev_row}
-                  <div class="theme-sec drill-sec">
-                    <div class="theme-lbl">🎯 待验证剥削思路</div>
-                    <p>{_linkify_refs(str(t.get('exploitative_adjustment') or ''), idx_map, hid_map, small_hid_map)}</p>
-                  </div>
-                  <div class="pool-caveat"><strong>样本与偏差边界：</strong>{_esc(t.get('caveat'))}</div>
-                </div>
-                """
-            )
-
-        ai_block = f"""
-          <div class="pool-summary-box">
-            <div class="theme-lbl" style="color:#1d4ed8">🧠 Claude 玩家池倾向提炼</div>
-            <p>{_linkify_refs(str(ai_pool.get('pool_summary') or ''), idx_map, hid_map, small_hid_map)}</p>
-          </div>
-          <div class="pool-tend-grid">{''.join(t_cards)}</div>
-        """
-
-    # Auditable collapsible table of all small-pot samples
-    sample_rows = []
-    for s in samples:
-        tags_str = "".join(f'<span class="mini-tag">{_esc(tg)}</span>' for tg in (s.get("line_tags") or [])[:4])
-        sample_rows.append(
-            f"""
-            <tr>
-              <td class="mono">{_esc(s['date'])}</td>
-              <td><span class="badge badge-dark">{_esc(s['stakes'])}</span></td>
-              <td class="mono"><strong>#{s['hid']}</strong></td>
-              <td class="mono">{s['pot_bb']} BB</td>
-              <td>{_esc(s.get('pot_type'))}</td>
-              <td>{tags_str}</td>
-              <td>
-                <a class="btn btn-sm" href="{_esc(s['day_page_href'])}">当日牌谱</a>
-                <a class="btn btn-sm btn-blue" href="{_esc(s['replayer_url'])}" target="_blank" rel="noopener">回放 ↗</a>
-              </td>
-            </tr>
-            """
+            rec = hid_map.get(int(m.group(2)))
+        if not rec:
+            return m.group(0)
+        code = rec["index"]
+        tip = f"定位至 [{code}] #{rec['hid']} · {rec['stakes_label']} · {rec['pot_bb']}BB"
+        return (
+            f'<a class="ref-pill" href="#idx-{code}" data-jump="{code}" title="{_esc(tip)}">'
+            f'[{code}] <span class="ref-hid">#{rec["hid"]}</span></a>'
         )
 
-    samples_details = f"""
-      <details class="pool-details">
-        <summary>展开全部 {n_small} 手小底池 (&lt;{min_pot_bb:g}BB) 原始统计样本清单</summary>
-        <div class="pool-table-wrap">
-          <table class="pool-table">
-            <thead>
-              <tr><th>日期</th><th>级别</th><th>Hand-ID</th><th>底池</th><th>底池结构</th><th>行动特征标签</th><th>链接</th></tr>
-            </thead>
-            <tbody>{''.join(sample_rows)}</tbody>
-          </table>
-        </div>
-      </details>
-    """
-
-    return f"""
-    <section id="sec-pool" class="section-wrap">
-      <div class="sec-title-bar">
-        <h2>🌊 本周小底池 (&lt;{min_pot_bb:g}BB) 玩家池倾向规律</h2>
-        <span class="muted" style="font-size:13px">每日零成本抓牌自动提取 · 周报汇总 {n_small} 手小底池</span>
-      </div>
-      <div class="section-card pool-card">
-        {quant_html}
-        {ai_block}
-        {samples_details}
-      </div>
-    </section>
-    """
+    return REF_TOKEN_RE.sub(repl, escaped)
 
 
 def build_weekly_report(
@@ -307,16 +102,12 @@ def build_weekly_report(
     if not days:
         return None
 
-    date_list = [d["date"] for d in days]
     player_db = load_player_db()
     kb_stats = get_knowledge_stats()
 
-    # 1. Collect 100-1200BB big-pot hands (strictly enforcing pot_bb <= max_pot_bb)
     raw_records: list[dict[str, Any]] = []
-    oversized_excluded = 0
     for d in days:
         date_str = d["date"]
-        oversized_excluded += int(d.get("oversized_skipped") or 0)
         hands_path = data_dir / f"hands_{date_str}.json"
         if not hands_path.exists():
             continue
@@ -326,10 +117,7 @@ def build_weekly_report(
         for tier, stakes_lbl in (("50_100", "50/100"), ("100_200", "100/200")):
             for h in hands_by_tier.get(tier) or []:
                 pot_bb = float(h.get("pot_bb") or 0.0)
-                if pot_bb > max_pot_bb:
-                    oversized_excluded += 1
-                    continue
-                if pot_bb < min_pot_bb:
+                if pot_bb < min_pot_bb or pot_bb > max_pot_bb:
                     continue
                 hid = int(h["hid"])
                 facts = compute_hand_facts(h, player_db=player_db)
@@ -389,54 +177,39 @@ def build_weekly_report(
     idx_map = {r["index"]: r for r in raw_records}
     hid_map = {r["hid"]: r for r in raw_records}
 
-    # 2. Aggregate daily small-pot (<100BB) player pool stats
-    small_pot_pool = aggregate_weekly_pool_stats(data_dir, date_list, small_pot_max_bb=min_pot_bb)
-    small_samples = small_pot_pool.get("samples") or []
-    small_hid_map = {int(s["hid"]): s for s in small_samples}
-    n_small_pots = len(small_samples)
-
     period_label = f"{days[-1]['date']} ~ {days[0]['date']}" if len(days) > 1 else days[0]["date"]
-    cnt_100_200 = sum(1 for r in raw_records if r["tier"] == "100_200")
     cnt_50_100 = sum(1 for r in raw_records if r["tier"] == "50_100")
+    cnt_100_200 = sum(1 for r in raw_records if r["tier"] == "100_200")
     max_pot_seen = raw_records[0]["pot_bb"] if raw_records else 0
 
     summary_path = data_dir / "weekly_summary.json"
     weekly_summary = json.loads(summary_path.read_text(encoding="utf-8")) if summary_path.exists() else None
     if generate_summary:
-        print(
-            f"[WEEKLY] 正在调用 Claude Sonnet 5.6（深度思考）总结 {period_label}："
-            f"{len(raw_records)} 手 {min_pot_bb:g}-{max_pot_bb:g}BB 大底池 + {n_small_pots} 手 <{min_pot_bb:g}BB 小底池玩家池规律..."
-        )
+        print(f"[WEEKLY] 正在调用 Claude Sonnet 5.6（深度思考）总结 {period_label} 的 {len(raw_records)} 手 {min_pot_bb:g}-{max_pot_bb:g}BB 牌谱...")
         new_sum = generate_weekly_synthesis(
             raw_records,
             period_label,
             min_pot_bb=min_pot_bb,
             max_pot_bb=max_pot_bb,
-            small_pot_pool=small_pot_pool,
         )
         if new_sum:
             new_sum["generated_at"] = dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8")
             new_sum["total_100bb"] = len(raw_records)
-            new_sum["count_100_200"] = cnt_100_200
             new_sum["count_50_100"] = cnt_50_100
-            new_sum["small_pot_count"] = n_small_pots
-            new_sum["oversized_excluded"] = oversized_excluded
+            new_sum["count_100_200"] = cnt_100_200
             summary_path.write_text(json.dumps(new_sum, ensure_ascii=False, indent=2), encoding="utf-8")
             weekly_summary = new_sum
+    elif isinstance(weekly_summary, dict) and "small_pot_pool_insights" in weekly_summary:
+        # Strip legacy small_pot_pool_insights field cleanly
+        weekly_summary = {
+            k: v
+            for k, v in weekly_summary.items()
+            if k not in {"small_pot_pool_insights", "small_pot_count", "small_pot_sample_count"}
+        }
+        summary_path.write_text(json.dumps(weekly_summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Small-pot player pool tendencies HTML section (always rendered with deterministic quant metrics + AI insights)
-    pool_section_html = _render_small_pot_section(
-        small_pot_pool,
-        weekly_summary,
-        idx_map,
-        hid_map,
-        small_hid_map,
-        min_pot_bb=min_pot_bb,
-    )
-
-    # Big-pot AI synthesis sections
     if weekly_summary:
-        lead_html = _linkify_refs(str(weekly_summary.get("period_headline") or ""), idx_map, hid_map, small_hid_map)
+        lead_html = _linkify_refs(str(weekly_summary.get("period_headline") or ""), idx_map, hid_map)
 
         top_cards: list[str] = []
         for item in weekly_summary.get("top_study_hands") or []:
@@ -466,7 +239,7 @@ def build_weekly_report(
                           <span class="muted" style="font-size:12px;margin-left:8px">牌面：</span>
                           {_render_cards_html(rec['board_raw'], '翻前结束')}
                         </div>
-                        <p class="top-hand-why">{_linkify_refs(str(item.get('why_study') or ''), idx_map, hid_map, small_hid_map)}</p>
+                        <p class="top-hand-why">{_linkify_refs(str(item.get('why_study') or ''), idx_map, hid_map)}</p>
                         <div class="top-hand-btns">
                           <a class="btn btn-sm btn-primary" href="#idx-{code}" data-jump="{code}">↓ 展开 [{code}] 完整牌谱</a>
                           <button type="button" class="btn btn-sm copy-hh-btn" data-idx="{code}">📋 复制 HH</button>
@@ -508,18 +281,18 @@ def build_weekly_report(
                   {pills_row}
                   <div class="theme-sec">
                     <div class="theme-lbl">客观共性现象</div>
-                    <p>{_linkify_refs(str(t.get('pattern') or ''), idx_map, hid_map, small_hid_map)}</p>
+                    <p>{_linkify_refs(str(t.get('pattern') or ''), idx_map, hid_map)}</p>
                   </div>
                   <div class="theme-sec drill-sec">
                     <div class="theme-lbl">⚡ GTO Wizard 核验训练方法</div>
-                    <p>{_linkify_refs(str(t.get('solver_drill') or ''), idx_map, hid_map, small_hid_map)}</p>
+                    <p>{_linkify_refs(str(t.get('solver_drill') or ''), idx_map, hid_map)}</p>
                   </div>
                 </div>
                 """
             )
 
         kb_li = "".join(
-            f"<li>{_linkify_refs(str(s), idx_map, hid_map, small_hid_map)}</li>"
+            f"<li>{_linkify_refs(str(s), idx_map, hid_map)}</li>"
             for s in (weekly_summary.get("knowledge_base_suggestions") or [])
         )
 
@@ -533,10 +306,8 @@ def build_weekly_report(
             <span class="badge badge-teal">{model_badge}{think_tag}</span>
           </div>
           <p class="lead-text">{lead_html}</p>
-          <div class="muted" style="font-size:12px;margin-top:8px">周报生成时间：{gen_at} · 范围：{min_pot_bb:g}–{max_pot_bb:g} BB 大底池（已剔除 &gt;{max_pot_bb:g}BB）+ &lt;{min_pot_bb:g}BB 玩家池倾向 · 点击任意 <span class="ref-pill" style="pointer-events:none">[编号]</span> 直达下方完整牌谱</div>
+          <div class="muted" style="font-size:12px;margin-top:8px">周报生成时间：{gen_at} · 范围：{min_pot_bb:g}–{max_pot_bb:g} BB 大底池 · 点击任意 <span class="ref-pill" style="pointer-events:none">[编号]</span> 直达下方完整牌谱与官方回放</div>
         </section>
-
-        {pool_section_html}
 
         <section id="sec-top" class="section-wrap">
           <div class="sec-title-bar">
@@ -572,10 +343,8 @@ def build_weekly_report(
           <h2>📌 本期 {min_pot_bb:g}–{max_pot_bb:g} BB 深度周报尚未生成</h2>
           <p class="muted">每周一北京时间 08:00 会自动调用 Claude Sonnet 5.6 生成周报；你也可以在 GitHub Actions 里手动运行 <code>Weekly 100+BB AI Poker Report</code> 立即生成。</p>
         </section>
-        {pool_section_html}
         """
 
-    # Complete numbered 100-1200BB hand index ([01] .. [N])
     hh_store: dict[str, str] = {}
     index_cards_html: list[str] = []
     for r in raw_records:
@@ -658,7 +427,7 @@ def build_weekly_report(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>每周 {min_pot_bb:g}–{max_pot_bb:g}BB 大底池 &amp; 小底池玩家池周报 ({_esc(period_label)})</title>
+  <title>每周 {min_pot_bb:g}–{max_pot_bb:g}BB 大底池深度周报 ({_esc(period_label)})</title>
   <style>
     :root {{ --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --teal:#0f766e; --blue:#2563eb; --purple:#7c3aed; --shadow:0 1px 3px rgba(15,23,42,.06); }}
     * {{ box-sizing:border-box; }}
@@ -667,7 +436,7 @@ def build_weekly_report(
     a {{ color:var(--blue); text-decoration:none; }} a:hover {{ text-decoration:underline; }}
     .wrap {{ max-width:1160px; margin:0 auto; }}
     .top-nav {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; font-size:13px; }}
-    .quick-nav {{ display:flex; gap:12px; flex-wrap:wrap; }}
+    .quick-nav {{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }}
     .hero {{ background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); color:#fff; border-radius:18px; padding:26px 28px; margin-bottom:18px; box-shadow:0 8px 24px rgba(15,23,42,.12); }}
     .hero h1 {{ margin:0 0 6px; font-size:24px; letter-spacing:-.01em; }}
     .hero p {{ margin:0; color:#cbd5e1; font-size:14px; }}
@@ -677,7 +446,6 @@ def build_weekly_report(
     .stat-v {{ font-size:21px; font-weight:800; margin-top:2px; color:#fff; }}
     .section-card {{ background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px 24px; box-shadow:var(--shadow); margin-bottom:18px; }}
     .lead-card {{ border-left:4px solid var(--teal); }}
-    .pool-card {{ border-top:4px solid var(--blue); }}
     .lead-text {{ font-size:15px; color:#0f172a; margin:10px 0 0; line-height:1.75; }}
     .section-wrap {{ margin-bottom:24px; }}
     .sec-head, .sec-title-bar {{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }}
@@ -685,7 +453,6 @@ def build_weekly_report(
     .badge {{ display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; background:#f1f5f9; color:#334155; }}
     .badge-dark {{ background:#0f172a; color:#fff; }}
     .badge-teal {{ background:#ccfbf1; color:#115e59; }}
-    .badge-blue {{ background:#dbeafe; color:#1d4ed8; }}
     .ref-pill {{
       display:inline-flex; align-items:center; gap:3px; padding:1px 7px; margin:0 2px;
       border-radius:6px; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;
@@ -693,8 +460,6 @@ def build_weekly_report(
       vertical-align:baseline;
     }}
     .ref-pill:hover {{ background:#dbeafe; text-decoration:none; }}
-    .ref-pill.small-ref {{ background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; }}
-    .ref-pill.small-ref:hover {{ background:#ede9fe; }}
     .ref-hid {{ font-weight:500; opacity:.82; font-size:11px; }}
     .num-badge {{
       display:inline-flex; align-items:center; justify-content:center;
@@ -703,26 +468,6 @@ def build_weekly_report(
       flex-shrink:0;
     }}
     .num-badge:hover {{ background:#115e59; text-decoration:none; }}
-    .pool-kpi-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:10px; margin-bottom:12px; }}
-    .pool-kpi {{ background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:10px 12px; }}
-    .pool-kpi-k {{ font-size:11.5px; color:var(--muted); font-weight:700; }}
-    .pool-kpi-v {{ font-size:19px; font-weight:800; color:#0f172a; margin:2px 0; }}
-    .pool-kpi-sub {{ font-size:11.5px; color:#475569; }}
-    .pool-endings-bar {{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #f1f5f9; }}
-    .pool-summary-box {{ background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px 14px; margin-bottom:14px; }}
-    .pool-summary-box p {{ margin:4px 0 0; font-size:13.5px; color:#0f172a; }}
-    .pool-tend-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:12px; margin-bottom:14px; }}
-    .pool-tend-card {{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:8px; }}
-    .pool-tend-head {{ display:flex; align-items:center; gap:6px; }}
-    .pool-tend-obs {{ margin:0; font-size:13px; color:#1e293b; }}
-    .pool-caveat {{ font-size:12px; color:#64748b; background:#f8fafc; border-left:3px solid #cbd5e1; padding:6px 9px; border-radius:6px; }}
-    .pool-details {{ margin-top:8px; }}
-    .pool-details summary {{ cursor:pointer; font-size:13px; font-weight:700; color:#334155; }}
-    .pool-table-wrap {{ overflow-x:auto; margin-top:10px; }}
-    .pool-table {{ width:100%; border-collapse:collapse; font-size:12.5px; }}
-    .pool-table th {{ text-align:left; background:#f8fafc; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--border); font-size:11.5px; }}
-    .pool-table td {{ padding:8px 10px; border-bottom:1px solid #f1f5f9; vertical-align:middle; }}
-    .mini-tag {{ display:inline-block; font-size:11px; padding:1px 6px; border-radius:5px; background:#f1f5f9; color:#334155; margin:1px 3px 1px 0; font-weight:600; }}
     .top-grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(460px,1fr)); gap:14px; }}
     @media (max-width:600px) {{ .top-grid {{ grid-template-columns:1fr; }} }}
     .top-hand-card {{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:var(--shadow); display:flex; gap:14px; }}
@@ -785,21 +530,21 @@ def build_weekly_report(
     <nav class="top-nav">
       <a href="index.html">← 返回每日牌谱目录</a>
       <div class="quick-nav">
-        <a href="#sec-pool">🌊 小底池玩家池规律</a>
         <a href="#sec-top">🎯 重点大底池</a>
         <a href="#sec-themes">🧩 高频专题</a>
         <a href="#sec-index">📑 全部 {len(raw_records)} 手编号索引</a>
+        <a class="btn btn-sm btn-blue" href="pool_2026.html">🌊 2026 分级别玩家池倾向 →</a>
       </div>
     </nav>
 
     <header class="hero">
-      <h1>📊 每周 {min_pot_bb:g}–{max_pot_bb:g}BB 大底池 &amp; 小底池玩家池周报</h1>
-      <p>统计区间：<strong>{_esc(period_label)}</strong>（近 {len(days)} 天） · 聚焦 <strong>50/100</strong> 与 <strong>100/200</strong> 正常筹码区间（已自动剔除 <strong>&gt;{max_pot_bb:g} BB</strong> 异常超大底池），大底池按底池从大到小编号为 <strong>[01] ~ [{len(raw_records):02d}]</strong>，并汇总全部 <strong>&lt;{min_pot_bb:g} BB</strong> 小底池玩家池行为倾向。</p>
+      <h1>📊 每周 {min_pot_bb:g}–{max_pot_bb:g}BB 大底池深度周报</h1>
+      <p>统计区间：<strong>{_esc(period_label)}</strong>（近 {len(days)} 天） · 自动汇总全部 <strong>50/100</strong> 与 <strong>100/200</strong> 中底池 <strong>{min_pot_bb:g}–{max_pot_bb:g} BB</strong> 的大底池牌谱，按底池从大到小编号为 <strong>[01] ~ [{len(raw_records):02d}]</strong></p>
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-k">{min_pot_bb:g}–{max_pot_bb:g}BB 大底池</div><div class="stat-v">{len(raw_records)}</div></div>
-        <div class="stat-box"><div class="stat-k">50/100 · 100/200</div><div class="stat-v">{cnt_50_100} · {cnt_100_200}</div></div>
-        <div class="stat-box"><div class="stat-k">&lt;{min_pot_bb:g}BB 小底池样本</div><div class="stat-v">{n_small_pots}</div></div>
-        <div class="stat-box"><div class="stat-k">本期最大入库底池</div><div class="stat-v">{max_pot_seen:g} BB</div></div>
+        <div class="stat-box"><div class="stat-k">{min_pot_bb:g}–{max_pot_bb:g}BB 总手数</div><div class="stat-v">{len(raw_records)}</div></div>
+        <div class="stat-box"><div class="stat-k">50/100 大底池</div><div class="stat-v">{cnt_50_100}</div></div>
+        <div class="stat-box"><div class="stat-k">100/200 大底池</div><div class="stat-v">{cnt_100_200}</div></div>
+        <div class="stat-box"><div class="stat-k">本期最大底池</div><div class="stat-v">{max_pot_seen:g} BB</div></div>
       </div>
     </header>
 
@@ -917,19 +662,16 @@ def build_weekly_report(
 """
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / "weekly.html").write_text(page_html, encoding="utf-8")
-    print(
-        f"[WEEKLY] 周报页已生成：{docs_dir / 'weekly.html'}"
-        f"（{min_pot_bb:g}-{max_pot_bb:g}BB 共 {len(raw_records)} 手，<{min_pot_bb:g}BB 小底池 {n_small_pots} 手）"
-    )
+    print(f"[WEEKLY] 周报页已生成：{docs_dir / 'weekly.html'}（{min_pot_bb:g}-{max_pot_bb:g}BB 共 {len(raw_records)} 手）")
     return weekly_summary
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="每周 100-1200BB 大底池 & 小底池玩家池 AI 深度周报生成器")
+    parser = argparse.ArgumentParser(description="每周 100-1200BB 大底池 AI 深度周报生成器")
     parser.add_argument("--days", type=int, default=7, help="统计最近几天（默认 7）")
     parser.add_argument("--min-pot-bb", type=float, default=100.0, help="大底池下限 BB（默认 100）")
     parser.add_argument("--max-pot-bb", type=float, default=1200.0, help="大底池上限 BB（默认 1200，超过忽略）")
-    parser.add_argument("--generate-summary", action="store_true", help="调用 AI 重新生成本周深度周报")
+    parser.add_argument("--generate-summary", action="store_true", help="调用 AI 重新生成本周大底池周报")
     args = parser.parse_args()
 
     data_dir = ROOT_DIR / "data"

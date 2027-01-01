@@ -1,25 +1,21 @@
-"""Deterministic small-pot (<100BB) player pool tendency extractor.
+"""Macro player-pool behavioral tendency extractor (separated by 50/100 vs 100/200).
 
-Runs during daily scraping with ZERO AI cost and stores structured daily metrics
-under `data/pool_stats_<YYYY-MM-DD>.json`. The weekly report aggregates these
-daily files across the review window and feeds verified quantitative pool metrics
-plus concrete small-pot evidence hands into Claude Sonnet 5.6.
+Extracts compact, pure-statistics behavioral vectors from parsed hands (`Pot <= 1200BB`)
+and aggregates them strictly at the player-pool level — NO individual hand analysis.
+Supports full-year 2026 backfills (`data/pool_2026/month_2026-MM.json`) as well as
+ongoing daily scrapes (`data/hands_YYYY-MM-DD.json`).
 """
 
 from __future__ import annotations
 
-import datetime as dt
-import json
 import statistics
 from collections import Counter
-from pathlib import Path
 from typing import Any
 
 from scripts.hand_facts import compute_hand_facts
-from scripts.hand_parser import TZ_CST
 from scripts.knowledge_loader import load_player_db
 
-DEFAULT_SMALL_POT_MAX_BB = 100.0
+DEFAULT_MAX_POT_BB = 1200.0
 
 
 def _pct(num: int, den: int) -> float | None:
@@ -30,12 +26,12 @@ def _pct(num: int, den: int) -> float | None:
 
 def _bucket_bet_pct(pct_val: float) -> str:
     if pct_val < 40.0:
-        return "small_<40%"
+        return "<40%"
     if pct_val <= 75.0:
-        return "medium_40_75%"
+        return "40-75%"
     if pct_val <= 105.0:
-        return "large_75_105%"
-    return "overbet_>105%"
+        return "75-105%"
+    return ">105%"
 
 
 def _bucket_open_bb(open_bb: float) -> str:
@@ -48,55 +44,59 @@ def _bucket_open_bb(open_bb: float) -> str:
     return ">5bb"
 
 
-def _extract_hand_behavior(
+def _bucket_pot_bb(pot_bb: float) -> str:
+    if pot_bb < 30.0:
+        return "<30BB"
+    if pot_bb < 60.0:
+        return "30-60BB"
+    if pot_bb < 100.0:
+        return "60-100BB"
+    if pot_bb < 300.0:
+        return "100-300BB"
+    return "300-1200BB"
+
+
+def extract_pool_feature(
     hand: dict[str, Any],
     date_str: str,
-    tier: str,
-    stakes_lbl: str,
-    player_db: dict[str, Any],
+    player_db: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Extract deterministic preflop & postflop pool behavioral signals from one small-pot hand."""
+    """Extract a minimal, compact behavioral feature dict for one hand (no hand text stored)."""
     bb = float(hand.get("bb") or 0.0)
-    hid = int(hand["hid"])
     pot_bb = float(hand.get("pot_bb") or 0.0)
     facts = compute_hand_facts(hand, player_db=player_db)
     streets_raw = list(hand.get("streets") or [])
     players = list(hand.get("players") or [])
-    seat_map = {p["seat"]: p for p in players}
 
-    # Track preflop structure precisely
     has_limp = False
     has_straddle = False
     has_cold_call = False
-    raises_pre: list[tuple[int, float]] = []  # (seat, amount_chips)
+    raises_pre: list[tuple[int, float]] = []
     last_pre_aggressor: int | None = None
     open_size_bb: float | None = None
-    limpers: set[int] = set()
     active_seats: set[int] = {p["seat"] for p in players}
     flop_seats: set[int] = set()
 
-    # Postflop events
     flop_seen = False
     turn_seen = False
     river_seen = False
     cbet_opp = False
     cbet_done = False
     cbet_size_pct: float | None = None
-    cbet_faced_fold = 0
-    cbet_faced_call = 0
-    cbet_faced_raise = 0
+    cbet_f = 0
+    cbet_c = 0
+    cbet_r = 0
 
-    turn_barrel_opp = False
-    turn_barrel_done = False
-    river_barrel_opp = False
-    river_barrel_done = False
+    turn_b_opp = False
+    turn_b_done = False
+    river_b_opp = False
+    river_b_done = False
 
-    donk_bets: list[str] = []
-    check_raises: list[str] = []
-    bet_sizes_by_street: dict[str, list[float]] = {"Flop": [], "Turn": [], "River": []}
-    fold_vs_bet_by_street: dict[str, list[str]] = {"Flop": [], "Turn": [], "River": []}  # "fold"/"call"/"raise"
+    donk_streets: list[str] = []
+    xr_streets: list[str] = []
+    bet_sizes: dict[str, list[float]] = {"Flop": [], "Turn": [], "River": []}
+    responses: dict[str, list[str]] = {"Flop": [], "Turn": [], "River": []}
     checked_streets: list[str] = []
-    line_tags: list[str] = []
 
     st_name_map = {"pre": "Preflop", "f": "Flop", "t": "Turn", "r": "River"}
     last_street = "Preflop"
@@ -125,7 +125,6 @@ def _extract_hand_behavior(
                     if not raises_pre:
                         if s not in blind_seats or amt > 0:
                             has_limp = True
-                            limpers.add(s)
                     else:
                         if s not in blind_seats and s not in {r[0] for r in raises_pre}:
                             has_cold_call = True
@@ -154,15 +153,15 @@ def _extract_hand_behavior(
         bet_occurred = False
         raised_after_bet = False
         first_bettor: int | None = None
-        checked_seats_this_street: set[int] = set()
-        pre_agg_checked_this_street = False
-        # Track if this street is a c-bet / barrel opportunity
+        checked_seats: set[int] = set()
+        pre_agg_checked = False
+
         if st_key == "f" and last_pre_aggressor in active_seats:
             cbet_opp = True
         elif st_key == "t" and cbet_done and last_pre_aggressor in active_seats:
-            turn_barrel_opp = True
-        elif st_key == "r" and turn_barrel_done and last_pre_aggressor in active_seats:
-            river_barrel_opp = True
+            turn_b_opp = True
+        elif st_key == "r" and turn_b_done and last_pre_aggressor in active_seats:
+            river_b_opp = True
 
         for ev in events:
             s = int(ev.get("seat") or 0)
@@ -171,48 +170,47 @@ def _extract_hand_behavior(
             pot_before = float(ev.get("pot_before") or 0.0)
 
             if code in {"x", "ch", "check"}:
-                checked_seats_this_street.add(s)
+                checked_seats.add(s)
                 if s == last_pre_aggressor:
-                    pre_agg_checked_this_street = True
+                    pre_agg_checked = True
             elif code in {"b", "ba", "ai"} and not bet_occurred:
                 bet_occurred = True
                 first_bettor = s
                 bet_pct = round(amt / pot_before * 100.0, 1) if (pot_before > 0 and amt > 0) else None
-                if bet_pct is not None:
-                    bet_sizes_by_street[st_lbl].append(bet_pct)
+                if bet_pct is not None and bet_pct <= 500.0:
+                    bet_sizes[st_lbl].append(bet_pct)
 
                 if st_key == "f":
                     if s == last_pre_aggressor:
                         cbet_done = True
                         cbet_size_pct = bet_pct
-                    elif last_pre_aggressor in active_seats and not pre_agg_checked_this_street:
-                        donk_bets.append("Flop")
+                    elif last_pre_aggressor in active_seats and not pre_agg_checked:
+                        donk_streets.append("Flop")
                 elif st_key == "t":
                     if s == last_pre_aggressor and cbet_done:
-                        turn_barrel_done = True
-                    elif last_pre_aggressor in active_seats and cbet_done and not pre_agg_checked_this_street:
-                        donk_bets.append("Turn")
+                        turn_b_done = True
+                    elif last_pre_aggressor in active_seats and cbet_done and not pre_agg_checked:
+                        donk_streets.append("Turn")
                 elif st_key == "r":
-                    if s == last_pre_aggressor and turn_barrel_done:
-                        river_barrel_done = True
+                    if s == last_pre_aggressor and turn_b_done:
+                        river_b_done = True
             elif code in {"r", "ra", "b", "ba", "ai"} and bet_occurred:
-                # Raise facing a bet
-                fold_vs_bet_by_street[st_lbl].append("raise")
+                responses[st_lbl].append("r")
                 if st_key == "f" and first_bettor == last_pre_aggressor and not raised_after_bet and s != first_bettor:
-                    cbet_faced_raise += 1
+                    cbet_r += 1
                 raised_after_bet = True
-                if s in checked_seats_this_street:
-                    check_raises.append(st_lbl)
+                if s in checked_seats:
+                    xr_streets.append(st_lbl)
             elif code in {"c", "ca"} and bet_occurred:
-                fold_vs_bet_by_street[st_lbl].append("call")
+                responses[st_lbl].append("c")
                 if st_key == "f" and first_bettor == last_pre_aggressor and not raised_after_bet and s != first_bettor:
-                    cbet_faced_call += 1
+                    cbet_c += 1
             elif code == "f":
                 active_seats.discard(s)
                 if bet_occurred:
-                    fold_vs_bet_by_street[st_lbl].append("fold")
+                    responses[st_lbl].append("f")
                     if st_key == "f" and first_bettor == last_pre_aggressor and not raised_after_bet and s != first_bettor:
-                        cbet_faced_fold += 1
+                        cbet_f += 1
 
         if not bet_occurred:
             checked_streets.append(st_lbl)
@@ -220,156 +218,124 @@ def _extract_hand_behavior(
             ended_by_fold = True
             fold_street = st_lbl
 
-    # Human-readable compact behavioral tags for weekly AI & UI
-    if has_straddle:
-        line_tags.append("Straddle")
-    if has_limp:
-        line_tags.append("翻前Limp")
-    if has_cold_call:
-        line_tags.append("翻前冷跟")
-    if len(flop_seats) >= 3:
-        line_tags.append(f"{len(flop_seats)}人多人池")
-    if cbet_done and cbet_size_pct is not None:
-        line_tags.append(f"Flop C-bet {round(cbet_size_pct)}%")
-    elif cbet_opp and not cbet_done:
-        line_tags.append("Flop放弃C-bet")
-    for d_st in donk_bets:
-        line_tags.append(f"{d_st}领打(Donk)")
-    for xr_st in check_raises:
-        line_tags.append(f"{xr_st}过牌加注")
-    if len(checked_streets) >= 2:
-        line_tags.append("多街过牌控池")
-    if ended_by_fold and fold_street:
-        line_tags.append(f"{fold_street}弃牌结束")
-    else:
-        line_tags.append(facts["showdown_short"])
-
-    # Villain archetype tags observed in this hand
-    archetype_hits: list[str] = []
+    archetypes: list[str] = []
     for vn in facts.get("villain_note_meaning") or []:
         m = str(vn.get("meaning") or "")
         if "偏紧/谨慎" in m:
-            archetype_hits.append("偏紧/谨慎")
+            archetypes.append("偏紧/谨慎")
         if "跟注站" in m:
-            archetype_hits.append("跟注站")
+            archetypes.append("跟注站")
         if "情绪化/上头" in m:
-            archetype_hits.append("情绪化/上头")
+            archetypes.append("情绪化/上头")
         if "松凶/高侵略" in m:
-            archetype_hits.append("松凶/激进")
+            archetypes.append("松凶/激进")
         if "娱乐玩家" in m:
-            archetype_hits.append("娱乐/松鱼")
+            archetypes.append("娱乐/松鱼")
         if "常客玩家" in m:
-            archetype_hits.append("常客(Reg)")
+            archetypes.append("常客(Reg)")
 
+    pot_type_base = (facts.get("pot_type") or "").split("·")[0].strip() or "未知"
+
+    # Compact keys so full-year JSON stays tiny and fast to load
     return {
-        "hid": hid,
-        "date": date_str,
-        "time": hand.get("time") or "",
-        "tier": tier,
-        "stakes": stakes_lbl,
-        "pot": int(round(hand.get("pot") or 0)),
-        "pot_bb": pot_bb,
-        "eff_stack_bb": facts.get("effective_stack_bb"),
-        "pot_type": facts.get("pot_type") or "",
-        "pot_type_base": (facts.get("pot_type") or "").split("·")[0].strip(),
-        "flop_players": len(flop_seats),
-        "open_size_bb": open_size_bb,
-        "has_limp": has_limp,
-        "has_straddle": has_straddle,
-        "has_cold_call": has_cold_call,
-        "num_pre_raises": len(raises_pre),
-        "flop_seen": flop_seen,
-        "turn_seen": turn_seen,
-        "river_seen": river_seen,
-        "cbet_opp": cbet_opp,
-        "cbet_done": cbet_done,
-        "cbet_size_pct": cbet_size_pct,
-        "cbet_faced": {
-            "fold": cbet_faced_fold,
-            "call": cbet_faced_call,
-            "raise": cbet_faced_raise,
-        },
-        "turn_barrel_opp": turn_barrel_opp,
-        "turn_barrel_done": turn_barrel_done,
-        "river_barrel_opp": river_barrel_opp,
-        "river_barrel_done": river_barrel_done,
-        "donk_bets": donk_bets,
-        "check_raises": check_raises,
-        "bet_sizes_by_street": bet_sizes_by_street,
-        "fold_vs_bet_by_street": fold_vs_bet_by_street,
-        "checked_streets": checked_streets,
-        "end_street": fold_street if ended_by_fold else last_street,
-        "ended_by_fold": ended_by_fold,
-        "showdown_short": facts.get("showdown_short") or "",
-        "hero_label": facts.get("hero_label") or "",
-        "hero_cards": facts.get("hero_cards_pretty") or [],
-        "board": facts["board_texture_facts"]["final_board"]["cards"],
-        "board_summary": facts["board_texture_facts"]["final_board"]["summary"],
-        "hero_hand_cat": facts["hero_hand_category"]["category"],
-        "archetype_hits": sorted(set(archetype_hits)),
-        "line_tags": line_tags[:6],
-        "day_page_href": f"poker_{tier}_{date_str}.html#hand-{hid}",
-        "replayer_url": hand.get("url") or f"https://pokerbankrolltracker.net/replayer/{hid}",
+        "hid": int(hand["hid"]),
+        "d": date_str,
+        "m": date_str[:7],
+        "tk": str(hand.get("stakes_key") or ""),
+        "pbb": round(pot_bb, 1),
+        "es": facts.get("effective_stack_bb"),
+        "esb": facts.get("stack_depth_bucket") or "未知",
+        "pt": pot_type_base,
+        "fp": len(flop_seats),
+        "op": open_size_bb,
+        "lmp": 1 if has_limp else 0,
+        "str": 1 if has_straddle else 0,
+        "cc": 1 if has_cold_call else 0,
+        "nr": len(raises_pre),
+        "sf": 1 if flop_seen else 0,
+        "st": 1 if turn_seen else 0,
+        "sr": 1 if river_seen else 0,
+        "co": 1 if cbet_opp else 0,
+        "cd": 1 if cbet_done else 0,
+        "cs": cbet_size_pct,
+        "cf": [cbet_f, cbet_c, cbet_r],
+        "tbo": 1 if turn_b_opp else 0,
+        "tbd": 1 if turn_b_done else 0,
+        "rbo": 1 if river_b_opp else 0,
+        "rbd": 1 if river_b_done else 0,
+        "dk": donk_streets,
+        "xr": xr_streets,
+        "bs": bet_sizes,
+        "rs": responses,
+        "ch": len(checked_streets),
+        "ef": 1 if ended_by_fold else 0,
+        "es_st": fold_street if ended_by_fold else last_street,
+        "sd": facts.get("showdown_short") or "",
+        "ar": sorted(set(archetypes)),
     }
 
 
-def _summarize_samples(samples: list[dict[str, Any]]) -> dict[str, Any]:
-    """Compute exact quantitative player-pool statistics from a list of small-pot records."""
-    n = len(samples)
+def _summarize_subset(features: list[dict[str, Any]]) -> dict[str, Any]:
+    """Compute a complete set of macro player-pool statistics for a homogeneous stakes group."""
+    n = len(features)
     if n == 0:
-        return {
-            "sample_count": 0,
-            "by_stakes": {},
-            "preflop": {},
-            "postflop": {},
-            "endings": {},
-            "archetypes": {},
-        }
+        return {"sample_count": 0}
 
-    by_stakes = dict(Counter(s["stakes"] for s in samples))
-    pot_bbs = [float(s["pot_bb"]) for s in samples]
-    open_sizes = [float(s["open_size_bb"]) for s in samples if s.get("open_size_bb") is not None]
+    pot_bbs = [float(f["pbb"]) for f in features]
+    eff_stacks = [float(f["es"]) for f in features if f.get("es") is not None]
+    stack_buckets = dict(Counter(f.get("esb") or "未知" for f in features))
+    pot_buckets = dict(Counter(_bucket_pot_bb(float(f["pbb"])) for f in features))
+    monthly_counts = dict(sorted(Counter(f.get("m") or "" for f in features if f.get("m")).items()))
+
+    open_sizes = [float(f["op"]) for f in features if f.get("op") is not None and 0 < float(f["op"]) <= 25.0]
     open_buckets = dict(Counter(_bucket_open_bb(x) for x in open_sizes))
+    limp_n = sum(int(f.get("lmp") or 0) for f in features)
+    straddle_n = sum(int(f.get("str") or 0) for f in features)
+    cold_call_n = sum(int(f.get("cc") or 0) for f in features)
+    has_3bet_n = sum(1 for f in features if int(f.get("nr") or 0) >= 2)
+    has_4bet_n = sum(1 for f in features if int(f.get("nr") or 0) >= 3)
+    pot_type_counts = dict(Counter(f.get("pt") or "未知" for f in features))
 
-    limp_n = sum(1 for s in samples if s.get("has_limp"))
-    straddle_n = sum(1 for s in samples if s.get("has_straddle"))
-    cold_call_n = sum(1 for s in samples if s.get("has_cold_call"))
-    pot_type_counts = dict(Counter(s.get("pot_type_base") or "未知" for s in samples))
+    flop_fs = [f for f in features if int(f.get("sf") or 0) == 1]
+    flop_n = len(flop_fs)
+    hu_n = sum(1 for f in flop_fs if int(f.get("fp") or 0) == 2)
+    multiway_n = sum(1 for f in flop_fs if int(f.get("fp") or 0) >= 3)
+    avg_fp = round(sum(int(f.get("fp") or 0) for f in flop_fs) / flop_n, 2) if flop_n > 0 else None
 
-    flop_samples = [s for s in samples if s.get("flop_seen")]
-    flop_n = len(flop_samples)
-    multiway_n = sum(1 for s in flop_samples if int(s.get("flop_players") or 0) >= 3)
-    hu_flop_n = sum(1 for s in flop_samples if int(s.get("flop_players") or 0) == 2)
-    avg_flop_players = (
-        round(sum(int(s.get("flop_players") or 0) for s in flop_samples) / flop_n, 2)
-        if flop_n > 0
-        else None
-    )
+    cbet_opp_n = sum(int(f.get("co") or 0) for f in features)
+    cbet_done_n = sum(int(f.get("cd") or 0) for f in features)
+    cbet_sizes = [
+        float(f["cs"])
+        for f in features
+        if int(f.get("cd") or 0) == 1 and f.get("cs") is not None and 0 < float(f["cs"]) <= 500.0
+    ]
+    cbet_buckets = dict(Counter(_bucket_bet_pct(x) for x in cbet_sizes))
 
-    cbet_opp_n = sum(1 for s in samples if s.get("cbet_opp"))
-    cbet_done_n = sum(1 for s in samples if s.get("cbet_done"))
-    cbet_sizes = [float(s["cbet_size_pct"]) for s in samples if s.get("cbet_done") and s.get("cbet_size_pct") is not None]
-    cbet_size_buckets = dict(Counter(_bucket_bet_pct(x) for x in cbet_sizes))
-
-    cbet_f = sum(int((s.get("cbet_faced") or {}).get("fold", 0)) for s in samples)
-    cbet_c = sum(int((s.get("cbet_faced") or {}).get("call", 0)) for s in samples)
-    cbet_r = sum(int((s.get("cbet_faced") or {}).get("raise", 0)) for s in samples)
+    cbet_f = sum(int((f.get("cf") or [0, 0, 0])[0]) for f in features)
+    cbet_c = sum(int((f.get("cf") or [0, 0, 0])[1]) for f in features)
+    cbet_r = sum(int((f.get("cf") or [0, 0, 0])[2]) for f in features)
     cbet_resp_tot = cbet_f + cbet_c + cbet_r
 
-    turn_b_opp = sum(1 for s in samples if s.get("turn_barrel_opp"))
-    turn_b_done = sum(1 for s in samples if s.get("turn_barrel_done"))
-    river_b_opp = sum(1 for s in samples if s.get("river_barrel_opp"))
-    river_b_done = sum(1 for s in samples if s.get("river_barrel_done"))
+    tbo = sum(int(f.get("tbo") or 0) for f in features)
+    tbd = sum(int(f.get("tbd") or 0) for f in features)
+    rbo = sum(int(f.get("rbo") or 0) for f in features)
+    rbd = sum(int(f.get("rbd") or 0) for f in features)
 
-    donk_n = sum(1 for s in flop_samples if s.get("donk_bets"))
-    xr_n = sum(1 for s in flop_samples if s.get("check_raises"))
-    xr_streets = dict(Counter(st for s in samples for st in (s.get("check_raises") or [])))
-    checked_2plus_n = sum(1 for s in flop_samples if len(s.get("checked_streets") or []) >= 2)
+    donk_n = sum(1 for f in flop_fs if f.get("dk"))
+    donk_by_st = dict(Counter(st for f in features for st in (f.get("dk") or [])))
+    xr_n = sum(1 for f in flop_fs if f.get("xr"))
+    xr_by_st = dict(Counter(st for f in features for st in (f.get("xr") or [])))
+    checked_2plus = sum(1 for f in flop_fs if int(f.get("ch") or 0) >= 2)
 
     bet_sizing_by_street: dict[str, dict[str, Any]] = {}
     response_by_street: dict[str, dict[str, Any]] = {}
     for st_lbl in ("Flop", "Turn", "River"):
-        vals = [float(v) for s in samples for v in ((s.get("bet_sizes_by_street") or {}).get(st_lbl) or [])]
+        vals = [
+            float(v)
+            for f in features
+            for v in ((f.get("bs") or {}).get(st_lbl) or [])
+            if 0 < float(v) <= 500.0
+        ]
         if vals:
             bet_sizing_by_street[st_lbl] = {
                 "count": len(vals),
@@ -377,37 +343,45 @@ def _summarize_samples(samples: list[dict[str, Any]]) -> dict[str, Any]:
                 "mean_pct_pot": round(sum(vals) / len(vals), 1),
                 "buckets": dict(Counter(_bucket_bet_pct(v) for v in vals)),
             }
-        resps = [r for s in samples for r in ((s.get("fold_vs_bet_by_street") or {}).get(st_lbl) or [])]
+        resps = [r for f in features for r in ((f.get("rs") or {}).get(st_lbl) or [])]
         if resps:
             rc = Counter(resps)
             tot_r = len(resps)
             response_by_street[st_lbl] = {
                 "decisions": tot_r,
-                "fold_pct": _pct(rc["fold"], tot_r),
-                "call_pct": _pct(rc["call"], tot_r),
-                "raise_pct": _pct(rc["raise"], tot_r),
+                "fold_pct": _pct(rc["f"], tot_r),
+                "call_pct": _pct(rc["c"], tot_r),
+                "raise_pct": _pct(rc["r"], tot_r),
             }
 
     endings = Counter()
-    for s in samples:
-        if s.get("ended_by_fold"):
-            endings[f"{s.get('end_street') or '未知'}弃牌结束"] += 1
+    for f in features:
+        if int(f.get("ef") or 0) == 1:
+            endings[f"{f.get('es_st') or '未知'}弃牌结束"] += 1
         else:
-            endings[s.get("showdown_short") or "摊牌"] += 1
+            endings[f.get("sd") or "摊牌"] += 1
 
-    archetypes = dict(Counter(a for s in samples for a in (s.get("archetype_hits") or [])))
+    archetypes = dict(Counter(a for f in features for a in (f.get("ar") or [])))
 
     return {
         "sample_count": n,
-        "by_stakes": by_stakes,
         "avg_pot_bb": round(sum(pot_bbs) / n, 1),
         "median_pot_bb": round(statistics.median(pot_bbs), 1),
+        "max_pot_bb": round(max(pot_bbs), 1),
+        "avg_eff_stack_bb": round(sum(eff_stacks) / len(eff_stacks), 1) if eff_stacks else None,
+        "median_eff_stack_bb": round(statistics.median(eff_stacks), 1) if eff_stacks else None,
+        "stack_depth_buckets": stack_buckets,
+        "pot_size_buckets": pot_buckets,
+        "monthly_counts": monthly_counts,
         "preflop": {
             "limp_hands": limp_n,
             "limp_rate_pct": _pct(limp_n, n),
             "straddle_hands": straddle_n,
+            "straddle_rate_pct": _pct(straddle_n, n),
             "cold_call_hands": cold_call_n,
             "cold_call_rate_pct": _pct(cold_call_n, n),
+            "three_bet_pot_rate_pct": _pct(has_3bet_n, n),
+            "four_bet_plus_rate_pct": _pct(has_4bet_n, n),
             "open_size_samples": len(open_sizes),
             "median_open_bb": round(statistics.median(open_sizes), 2) if open_sizes else None,
             "mean_open_bb": round(sum(open_sizes) / len(open_sizes), 2) if open_sizes else None,
@@ -416,32 +390,35 @@ def _summarize_samples(samples: list[dict[str, Any]]) -> dict[str, Any]:
         },
         "postflop": {
             "saw_flop_hands": flop_n,
-            "hu_flop_hands": hu_flop_n,
+            "saw_flop_rate_pct": _pct(flop_n, n),
+            "hu_flop_hands": hu_n,
             "multiway_flop_hands": multiway_n,
             "multiway_rate_pct": _pct(multiway_n, flop_n),
-            "avg_flop_players": avg_flop_players,
+            "avg_flop_players": avg_fp,
             "cbet_opportunities": cbet_opp_n,
             "cbet_done": cbet_done_n,
             "cbet_rate_pct": _pct(cbet_done_n, cbet_opp_n),
             "cbet_median_pct_pot": round(statistics.median(cbet_sizes), 1) if cbet_sizes else None,
-            "cbet_size_buckets": cbet_size_buckets,
+            "cbet_mean_pct_pot": round(sum(cbet_sizes) / len(cbet_sizes), 1) if cbet_sizes else None,
+            "cbet_size_buckets": cbet_buckets,
             "vs_cbet_decisions": cbet_resp_tot,
             "fold_to_cbet_pct": _pct(cbet_f, cbet_resp_tot),
             "call_cbet_pct": _pct(cbet_c, cbet_resp_tot),
             "raise_cbet_pct": _pct(cbet_r, cbet_resp_tot),
-            "turn_double_barrel_opp": turn_b_opp,
-            "turn_double_barrel_done": turn_b_done,
-            "turn_double_barrel_pct": _pct(turn_b_done, turn_b_opp),
-            "river_triple_barrel_opp": river_b_opp,
-            "river_triple_barrel_done": river_b_done,
-            "river_triple_barrel_pct": _pct(river_b_done, river_b_opp),
+            "turn_double_barrel_opp": tbo,
+            "turn_double_barrel_done": tbd,
+            "turn_double_barrel_pct": _pct(tbd, tbo),
+            "river_triple_barrel_opp": rbo,
+            "river_triple_barrel_done": rbd,
+            "river_triple_barrel_pct": _pct(rbd, rbo),
             "donk_bet_hands": donk_n,
             "donk_bet_rate_pct": _pct(donk_n, flop_n),
+            "donk_by_street": donk_by_st,
             "check_raise_hands": xr_n,
             "check_raise_rate_pct": _pct(xr_n, flop_n),
-            "check_raise_by_street": xr_streets,
-            "checked_down_2plus_streets": checked_2plus_n,
-            "checked_down_rate_pct": _pct(checked_2plus_n, flop_n),
+            "check_raise_by_street": xr_by_st,
+            "checked_down_2plus_streets": checked_2plus,
+            "checked_down_rate_pct": _pct(checked_2plus, flop_n),
             "bet_sizing_by_street": bet_sizing_by_street,
             "response_by_street": response_by_street,
         },
@@ -450,82 +427,30 @@ def _summarize_samples(samples: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def analyze_day_small_pots(
+def summarize_stake_pool(features: list[dict[str, Any]]) -> dict[str, Any]:
+    """Summarize a stake level with overall macro stats + small-pot (<100BB) vs big-pot (100-1200BB) split."""
+    overall = _summarize_subset(features)
+    small = _summarize_subset([f for f in features if float(f.get("pbb") or 0) < 100.0])
+    big = _summarize_subset([f for f in features if 100.0 <= float(f.get("pbb") or 0) <= DEFAULT_MAX_POT_BB])
+    return {
+        "overall": overall,
+        "small_pots_under_100bb": small,
+        "big_pots_100_to_1200bb": big,
+    }
+
+
+def extract_features_from_day_data(
     day_data: dict[str, Any],
-    small_pot_max_bb: float = DEFAULT_SMALL_POT_MAX_BB,
-) -> dict[str, Any]:
-    """Extract and summarize all small-pot (<100BB) pool tendencies for a single day."""
+    max_pot_bb: float = DEFAULT_MAX_POT_BB,
+) -> dict[str, list[dict[str, Any]]]:
+    """Extract pool feature lists for 50/100 and 100/200 from a daily `hands_YYYY-MM-DD.json` dict."""
     date_str = str(day_data.get("date") or "")
     hands_by_tier = day_data.get("hands") or {}
     player_db = load_player_db()
-
-    samples: list[dict[str, Any]] = []
-    for tier, stakes_lbl in (("50_100", "50/100"), ("100_200", "100/200")):
+    out: dict[str, list[dict[str, Any]]] = {"50_100": [], "100_200": []}
+    for tier in ("50_100", "100_200"):
         for h in hands_by_tier.get(tier) or []:
-            pot_bb = float(h.get("pot_bb") or 0.0)
-            if 0 < pot_bb < small_pot_max_bb:
-                samples.append(_extract_hand_behavior(h, date_str, tier, stakes_lbl, player_db))
-
-    samples.sort(key=lambda s: (s["pot_bb"], s["hid"]), reverse=True)
-    return {
-        "date": date_str,
-        "small_pot_max_bb": small_pot_max_bb,
-        "generated_at": dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8"),
-        "metrics": _summarize_samples(samples),
-        "samples": samples,
-    }
-
-
-def save_day_pool_stats(
-    data_dir: Path,
-    day_data: dict[str, Any],
-    small_pot_max_bb: float = DEFAULT_SMALL_POT_MAX_BB,
-) -> dict[str, Any]:
-    stats = analyze_day_small_pots(day_data, small_pot_max_bb=small_pot_max_bb)
-    out_path = data_dir / f"pool_stats_{stats['date']}.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(stats, ensure_ascii=False, indent=2), encoding="utf-8")
-    return stats
-
-
-def aggregate_weekly_pool_stats(
-    data_dir: Path,
-    dates: list[str],
-    small_pot_max_bb: float = DEFAULT_SMALL_POT_MAX_BB,
-) -> dict[str, Any]:
-    """Aggregate daily small-pot pool stats over the selected date window.
-
-    Uses cached `data/pool_stats_<date>.json` when present (matching `small_pot_max_bb`),
-    or computes on the fly from `data/hands_<date>.json` so historical dates always work.
-    """
-    all_samples: list[dict[str, Any]] = []
-    dates_included: list[str] = []
-
-    for date_str in dates:
-        stats_path = data_dir / f"pool_stats_{date_str}.json"
-        day_stats: dict[str, Any] | None = None
-        if stats_path.exists():
-            try:
-                loaded = json.loads(stats_path.read_text(encoding="utf-8"))
-                if abs(float(loaded.get("small_pot_max_bb") or 0) - small_pot_max_bb) < 1e-6:
-                    day_stats = loaded
-            except Exception:
-                day_stats = None
-
-        if day_stats is None:
-            hands_path = data_dir / f"hands_{date_str}.json"
-            if hands_path.exists():
-                day_data = json.loads(hands_path.read_text(encoding="utf-8"))
-                day_stats = analyze_day_small_pots(day_data, small_pot_max_bb=small_pot_max_bb)
-
-        if day_stats:
-            dates_included.append(date_str)
-            all_samples.extend(day_stats.get("samples") or [])
-
-    all_samples.sort(key=lambda s: (s.get("date", ""), float(s.get("pot_bb") or 0), int(s.get("hid") or 0)), reverse=True)
-    return {
-        "dates": dates_included,
-        "small_pot_max_bb": small_pot_max_bb,
-        "metrics": _summarize_samples(all_samples),
-        "samples": all_samples,
-    }
+            pbb = float(h.get("pot_bb") or 0.0)
+            if 0 < pbb <= max_pot_bb:
+                out[tier].append(extract_pool_feature(h, date_str, player_db=player_db))
+    return out
