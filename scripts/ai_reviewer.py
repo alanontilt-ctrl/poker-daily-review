@@ -1,4 +1,7 @@
-"""AI Poker Hand Reviewer for 50/100 and 100/200 stakes hands.
+"""Rigorous AI Poker Hand Structured Organizer for 50/100 and 100/200 stakes hands.
+
+Uses code-verified pre-computed hand facts (`scripts/hand_facts.py`) together with the
+user's strict non-results-oriented prompt and JSON output schema.
 
 Supports both:
   1. Gemini Interactions API (`GEMINI_API_KEY`, default model `gemini-helium`,
@@ -19,42 +22,51 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-SYSTEM_PROMPT = """你是一位精通 GTO Solver（如 GTO Wizard）与线下中高额现金局（50/100、100/200 级别）剥削策略的资深德州扑克/奥马哈教练。
-请根据用户提供的完整手牌记录，输出一份**严格基于牌局事实、结构清晰、可直接指导实战**的中文复盘 JSON。
+from scripts.hand_facts import compute_hand_facts
 
-核心要求：
-1. **严禁编造信息**：只能使用牌局中明确给出的底牌、公共牌、筹码深度、底池与下注额；未记录筹码时请明确注明“筹码未记录”，不要杜撰。
-2. **区分完结牌局与未完结决策点**：如果牌局停在某个下注/加注处未完结（标注了【未完结决策点】），最后一条街的 verdict 请设为 `"决策建议"`，并给出明确的行动建议（Call / Raise / Fold、建议尺度与混合频率思路）。
-3. **结合 GTO 与 50/100、100/200 实战**：
-   - 分析范围优势、坚果优势、阻断牌（Blockers）、SPR、下注尺度与 MDF。
-   - 针对 50/100、100/200 常见线下深筹/多人底池/Limp/常客与娱乐玩家特征给出可落地的剥削调整。
-4. **给出 GTO Wizard 查库指引**：在 `gto_wizard_hint` 中告诉玩家应该在 GTO Wizard（app.gtowizard.com）里选择什么筹码深度、位置节点和牌面去核对精确 Solver 频率（若属超深筹或多人 Limp 池，也说明最接近的参考节点）。
-5. **严格输出合法 JSON**，不要包裹多余解释文字，字段结构如下：
+SYSTEM_PROMPT = """你是一个严谨的德州扑克牌谱结构化整理助手。你的任务不是给玩家打分，也不是吹捧赢牌结果，而是基于程序已校验的牌谱字段，提炼客观事实、识别信息缺口，并提出值得在 GTO Wizard 中核验的决策问题。
+
+【输入约定】
+程序会提供结构化牌谱，可能包含：
+- effective_stack_bb（有效筹码，决策基准）
+- flop_spr（翻牌圈开始时的有效筹码底池比）
+- villain_note_meaning（对手备注对应的行为倾向）
+- 每条街的 start_pot（行动前底池）和 end_pot（行动后底池）
+- board_texture_facts / hero_hand_category / showdown_type（由代码预计算的客观牌面、牌力与摊牌类型）
+- stake_context（货币、抽水、Ante 或 Straddle 等规则信息，缺失时标“未知”）
+
+【硬性约束（违反即视为错误）】
+1. 严禁结果导向：不得因为 Hero 赢下底池就认定动作正确；不得输出“优秀”“亮点”“完美收割”“标准标准”等情绪化或打分式评价。
+2. 筹码与摊牌口径：只能依据 effective_stack_bb 描述筹码深度（如 <50bb 偏浅、50–120bb 中常规、>120bb 深筹），不得引用较深一方的总筹码。仅当双方均亮牌时才可称“完整摊牌”。
+3. 底池口径：讨论某条街的下注比例和跟注赔率时，必须引用该街行动前对应的底池（start_pot），严禁把街末底池（end_pot）误当作行动当下底池。
+4. 扑克术语严格准确：
+   - 价值下注（Value Bet）的目标是让更差的牌跟注支付；逼对手弃掉更差的牌或错过听牌属于保护/诈唬收益，严禁称之为“价值榨取”或“完美收割”。
+   - 只有在程序确认或你严格核对公共牌后确实不存在更大踢脚时，才能称“顶踢脚”（例如公共牌含 A 而未见 K 时，AQ 不是顶踢脚）。
+   - 必须如实列出可能击败 Hero 的合理成牌类别（如葫芦、顺子、同花等），不要忽略不利阻断牌或公共牌面变化。
+5. 对手备注一致性：严格按 villain_note_meaning 推导剥削方向。若对手“谨慎/不支付/弃牌率高”，只能讨论“如何防止价值下注打太重被弃掉”或“是否存在诈唬机会”，严禁反过来写成“弃牌率不足”。
+6. 不编造频率与胜率：没有求解器输出时，不要编造具体 GTO 频率百分比或精确 EV 数值；不确定时直接写“需在求解器中核验”。
+
+【输出格式（严格使用以下 JSON）】
 {
-  "headline": "25字以内的一句话核心结论",
-  "rating": "评级，如 A / A- / B+ / B / C+ / 决策点",
-  "tags": ["3到5个简短中文标签，如：深筹3BP、河牌抓鸡、阻断牌、多人底池"],
-  "spot_profile": {
-    "focus_player": "焦点玩家位置与底牌，如 UTG (Meer) · A♥A♠",
-    "effective_stack_bb": "有效筹码，如 1500 BB 或 未记录",
-    "flop_spr": "Flop SPR，如 9.4 或 未知",
-    "spot_type": "牌局类型，如 3-Bet Pot · OOP · 完整摊牌"
-  },
-  "gto_wizard_hint": "在 GTO Wizard 中最推荐核对的节点路径与关注点（1-2句话）",
-  "streets": [
+  "headline": "不超过24字的客观标题，格式：位置对位 + 有效筹码 + 关键动作线（不带吹捧词）",
+  "tags": ["仅使用客观标签，最多4个，如：3BP / 中常规筹码 / IP / 河牌全下 / 单方亮牌"],
+  "key_facts": [
+    "2-3条硬事实：有效筹码与 Flop SPR、规则/抽水信息是否缺失、牌面听牌完成情况与击败 Hero 的主要牌力类别"
+  ],
+  "street_notes": [
     {
-      "street": "翻前 Preflop",
-      "verdict": "亮点 | 优秀 | 标准 | 可优化 | 偏离 | 漏损 | 决策建议",
-      "analysis": "具体到位置、范围、尺度与底池赔率的深度分析（80-160字）"
+      "street": "Preflop / Flop / Turn / River",
+      "pot_before_street": "该街开始底池",
+      "summary": "客观复述关键尺度与范围变化（1-2句，不打分，不使用“完美/优秀”）",
+      "question_or_risk": "该街最值得复核的1个疑问或潜在漏洞；若动作高度常规，写“决策相对常规，重点在后街”"
     }
   ],
-  "key_takeaways": [
-    "2到3条可直接带回牌桌的核心复盘总结"
+  "exploitative_hypotheses": [
+    "基于已知对手备注提出的1-2条待验证剥削假设（说明成立前提，避免绝对化结论）"
   ],
-  "exploitative_notes": "针对该级别线下真实对手池的剥削补充建议（60-120字）"
+  "solver_check_guide": "告诉用户在 GTO Wizard 中应该优先设置的条件（注明与预设100bb无Ante/默认抽水的差异，提醒手动修正有效筹码、开池尺度及抽水）"
 }
 """
-
 
 DEFAULT_GEMINI_MODEL = "gemini-helium"
 FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen")
@@ -63,43 +75,31 @@ REVIEW_JSON_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
         "headline": {"type": "string"},
-        "rating": {"type": "string"},
         "tags": {"type": "array", "items": {"type": "string"}},
-        "spot_profile": {
-            "type": "object",
-            "properties": {
-                "focus_player": {"type": "string"},
-                "effective_stack_bb": {"type": "string"},
-                "flop_spr": {"type": "string"},
-                "spot_type": {"type": "string"},
-            },
-            "required": ["focus_player", "effective_stack_bb", "flop_spr", "spot_type"],
-        },
-        "gto_wizard_hint": {"type": "string"},
-        "streets": {
+        "key_facts": {"type": "array", "items": {"type": "string"}},
+        "street_notes": {
             "type": "array",
             "items": {
                 "type": "object",
                 "properties": {
                     "street": {"type": "string"},
-                    "verdict": {"type": "string"},
-                    "analysis": {"type": "string"},
+                    "pot_before_street": {"type": "string"},
+                    "summary": {"type": "string"},
+                    "question_or_risk": {"type": "string"},
                 },
-                "required": ["street", "verdict", "analysis"],
+                "required": ["street", "pot_before_street", "summary", "question_or_risk"],
             },
         },
-        "key_takeaways": {"type": "array", "items": {"type": "string"}},
-        "exploitative_notes": {"type": "string"},
+        "exploitative_hypotheses": {"type": "array", "items": {"type": "string"}},
+        "solver_check_guide": {"type": "string"},
     },
     "required": [
         "headline",
-        "rating",
         "tags",
-        "spot_profile",
-        "gto_wizard_hint",
-        "streets",
-        "key_takeaways",
-        "exploitative_notes",
+        "key_facts",
+        "street_notes",
+        "exploitative_hypotheses",
+        "solver_check_guide",
     ],
 }
 
@@ -113,25 +113,12 @@ def detect_provider() -> tuple[str | None, dict[str, str]]:
     if pref == "gemini" or (pref == "auto" and gemini_key):
         if gemini_key:
             model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
-            return (
-                "gemini",
-                {
-                    "api_key": gemini_key,
-                    "model": model,
-                },
-            )
+            return ("gemini", {"api_key": gemini_key, "model": model})
     if pref == "openai" or (pref == "auto" and openai_key):
         if openai_key:
             base = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").strip().rstrip("/")
             model = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
-            return (
-                "openai",
-                {
-                    "api_key": openai_key,
-                    "base_url": base,
-                    "model": model,
-                },
-            )
+            return ("openai", {"api_key": openai_key, "base_url": base, "model": model})
     return (None, {})
 
 
@@ -170,7 +157,6 @@ def _extract_interaction_text(data: dict[str, Any]) -> str:
     if chunks:
         return "".join(chunks)
 
-    # Compatibility fallback if server returns flat outputs list
     for out in data.get("outputs") or []:
         if isinstance(out, dict) and isinstance(out.get("text"), str):
             chunks.append(out["text"])
@@ -178,7 +164,7 @@ def _extract_interaction_text(data: dict[str, Any]) -> str:
 
 
 def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> dict[str, Any]:
-    """Call Gemini v1 Interactions API with structured JSON schema output."""
+    """Call Gemini v1 Interactions API with strict JSON schema output."""
     url = "https://generativelanguage.googleapis.com/v1/interactions"
     body = {
         "model": cfg["model"],
@@ -186,7 +172,7 @@ def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> di
         "input": user_prompt,
         "store": False,
         "generation_config": {
-            "temperature": 0.35,
+            "temperature": 0.2,
         },
         "response_format": {
             "type": "text",
@@ -215,7 +201,7 @@ def _call_openai_compat(user_prompt: str, cfg: dict[str, str], timeout: int = 60
     url = f"{cfg['base_url']}/chat/completions"
     body: dict[str, Any] = {
         "model": cfg["model"],
-        "temperature": 0.35,
+        "temperature": 0.2,
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": user_prompt},
@@ -239,54 +225,66 @@ def _call_openai_compat(user_prompt: str, cfg: dict[str, str], timeout: int = 60
 
 
 def _normalize_review(raw: dict[str, Any], hand: dict[str, Any], model_label: str) -> dict[str, Any]:
-    spot = raw.get("spot_profile") if isinstance(raw.get("spot_profile"), dict) else {}
-    streets_in = raw.get("streets") if isinstance(raw.get("streets"), list) else []
-    streets_out = []
-    for st in streets_in:
+    tags = [str(t).strip() for t in (raw.get("tags") or []) if str(t).strip()][:4]
+    key_facts = [str(k).strip() for k in (raw.get("key_facts") or []) if str(k).strip()][:4]
+    hypotheses = [str(h).strip() for h in (raw.get("exploitative_hypotheses") or []) if str(h).strip()][:3]
+
+    notes_in = raw.get("street_notes") if isinstance(raw.get("street_notes"), list) else []
+    street_notes = []
+    for st in notes_in:
         if not isinstance(st, dict):
             continue
-        streets_out.append(
+        street_notes.append(
             {
-                "street": str(st.get("street") or "分析"),
-                "verdict": str(st.get("verdict") or "标准"),
-                "analysis": str(st.get("analysis") or "").strip(),
+                "street": str(st.get("street") or "Preflop").strip(),
+                "pot_before_street": str(st.get("pot_before_street") or "").strip(),
+                "summary": str(st.get("summary") or "").strip(),
+                "question_or_risk": str(st.get("question_or_risk") or "决策相对常规，重点在后街").strip(),
             }
         )
-    tags = [str(t).strip() for t in (raw.get("tags") or []) if str(t).strip()][:6]
-    takeaways = [str(k).strip() for k in (raw.get("key_takeaways") or []) if str(k).strip()][:5]
 
     return {
+        "schema_version": 2,
         "hid": hand["hid"],
         "model": model_label,
-        "headline": str(raw.get("headline") or f"Hand #{hand['hid']} 复盘摘要").strip(),
-        "rating": str(raw.get("rating") or ("决策点" if hand.get("is_decision_point") else "B")).strip(),
+        "headline": str(raw.get("headline") or f"Hand #{hand['hid']} 牌谱结构化整理").strip(),
         "tags": tags,
-        "spot_profile": {
-            "focus_player": str(spot.get("focus_player") or hand.get("hero_label") or "未知"),
-            "effective_stack_bb": str(
-                spot.get("effective_stack_bb")
-                or (f"{hand['eff_stack_bb']} BB" if hand.get("eff_stack_bb") else "未记录")
-            ),
-            "flop_spr": str(
-                spot.get("flop_spr")
-                or (str(hand["flop_spr"]) if hand.get("flop_spr") is not None else "未知")
-            ),
-            "spot_type": str(spot.get("spot_type") or hand.get("game_type") or "Cash Game"),
-        },
-        "gto_wizard_hint": str(raw.get("gto_wizard_hint") or "").strip(),
-        "streets": streets_out,
-        "key_takeaways": takeaways,
-        "exploitative_notes": str(raw.get("exploitative_notes") or "").strip(),
+        "key_facts": key_facts,
+        "street_notes": street_notes,
+        "exploitative_hypotheses": hypotheses,
+        "solver_check_guide": str(raw.get("solver_check_guide") or "").strip(),
     }
 
 
-def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retries: int = 3) -> dict[str, Any]:
-    """Generate a structured AI review for a single hand."""
-    stakes_lbl = hand.get("stakes_label") or "100/200"
-    user_prompt = (
-        f"请对以下 {stakes_lbl} 级别真实牌局做深度 GTO + 实战复盘，并严格按要求输出 JSON：\n\n"
-        f"{hand['summary_text']}\n"
+def _build_structured_user_prompt(hand: dict[str, Any]) -> str:
+    facts = compute_hand_facts(hand)
+    payload = {
+        "effective_stack_bb": facts["effective_stack_bb"],
+        "effective_stack_detail": facts["effective_stack_detail"],
+        "stack_depth_bucket": facts["stack_depth_bucket"],
+        "flop_spr": facts["flop_spr"],
+        "flop_spr_text": facts["flop_spr_text"],
+        "showdown_type": facts["showdown_type"],
+        "stake_context": facts["stake_context"],
+        "hero_label": facts["hero_label"],
+        "hero_cards": facts["hero_cards_pretty"],
+        "hero_hand_category": facts["hero_hand_category"],
+        "board_texture_facts": facts["board_texture_facts"],
+        "villain_note_meaning": facts["villain_note_meaning"],
+        "streets": facts["streets"],
+        "final_pot": facts["final_pot"],
+        "final_pot_bb": facts["final_pot_bb"],
+        "winners": facts["winners"],
+    }
+    return (
+        "以下是程序已校验的结构化牌谱字段，请严格遵守系统约束并输出指定 JSON：\n\n"
+        f"{json.dumps(payload, ensure_ascii=False, indent=2)}\n"
     )
+
+
+def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retries: int = 3) -> dict[str, Any]:
+    """Generate a rigorous structured review for a single hand."""
+    user_prompt = _build_structured_user_prompt(hand)
 
     candidate_models = [cfg["model"]]
     if provider == "gemini":
@@ -304,7 +302,6 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
                     raw = _call_gemini(user_prompt, active_cfg)
                 else:
                     raw = _call_openai_compat(user_prompt, active_cfg)
-                # Persist working model back into cfg so subsequent hands don't waste calls
                 cfg["model"] = model_name
                 return _normalize_review(raw, hand, model_label)
             except urllib.error.HTTPError as e:
@@ -336,13 +333,17 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
     raise RuntimeError(f"AI review failed for hand {hand['hid']}: {last_err}")
 
 
+def is_valid_v2_review(rev: Any) -> bool:
+    return isinstance(rev, dict) and rev.get("schema_version") == 2 and bool(rev.get("street_notes"))
+
+
 def review_tier_hands(
     hands: list[dict[str, Any]],
     existing_reviews: dict[str, dict[str, Any]],
     stakes_label: str = "100/200",
     force: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Review all hands of a given stakes tier for a day, reusing cached reviews unless force=True."""
+    """Review all hands of a given stakes tier for a day, upgrading old v1 reviews to v2."""
     reviews = dict(existing_reviews)
     if not hands:
         return reviews
@@ -350,23 +351,23 @@ def review_tier_hands(
     provider, cfg = detect_provider()
     if not provider:
         print(
-            f"[AI] 未检测到 GEMINI_API_KEY 或 OPENAI_API_KEY，跳过 {stakes_label} 自动 AI 复盘"
-            "（将保留已有缓存复盘；在 GitHub Secrets 配置 Key 后即可每日自动生成）。"
+            f"[AI] 未检测到 GEMINI_API_KEY 或 OPENAI_API_KEY，跳过 {stakes_label} 自动整理"
+            "（将保留已有缓存；在 GitHub Secrets 配置 Key 后即可每日自动生成）。"
         )
         return reviews
 
-    print(f"[AI] 使用 {provider} ({cfg['model']}) 对 {len(hands)} 手 {stakes_label} 牌局生成复盘...")
+    print(f"[AI] 使用 {provider} ({cfg['model']}) 对 {len(hands)} 手 {stakes_label} 牌局生成严谨结构化整理...")
     for idx, hand in enumerate(hands, start=1):
         key = str(hand["hid"])
-        if not force and key in reviews and reviews[key].get("streets"):
-            print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) Hand {key} 已有缓存复盘，跳过。")
+        if not force and is_valid_v2_review(reviews.get(key)):
+            print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) Hand {key} 已有新版缓存，跳过。")
             continue
         try:
-            print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) 正在复盘 Hand {key} (Pot {hand['pot']:,})...")
+            print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) 正在整理 Hand {key} (Pot {hand['pot']:,})...")
             reviews[key] = review_hand(hand, provider, cfg)
-            time.sleep(1.5)
+            time.sleep(1.2)
         except Exception as e:
-            print(f"[AI] [{stakes_label}] Hand {key} 复盘失败，已跳过：{e}")
+            print(f"[AI] [{stakes_label}] Hand {key} 整理失败，已跳过：{e}")
 
     return reviews
 

@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import to_pokerstars_hh
 
 SUIT_META = {
@@ -324,6 +325,24 @@ REVIEW_EXTRA_CSS = """
 .v-bad { background: #fee2e2; color: #991b1b; }
 .v-decision { background: #ede9fe; color: #5b21b6; }
 .street-analysis { font-size: 13.5px; color: #1e293b; margin: 0; }
+.pot-before-pill {
+  font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: #f1f5f9; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.risk-note {
+  margin: 8px 0 0; padding: 8px 10px; border-radius: 8px;
+  background: #f8fafc; border-left: 3px solid #94a3b8;
+  font-size: 12.5px; color: #334155;
+}
+.risk-note strong { color: #0f172a; }
+.sd-badge {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 700; background: #f1f5f9; color: #334155;
+}
+.sd-full { background: #e0f2fe; color: #0369a1; }
+.sd-one { background: #f1f5f9; color: #334155; }
+.sd-fold { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+.sd-dec { background: #fef3c7; color: #92400e; }
 .side-box {
   background: #fff; border: 1px solid var(--border); border-radius: 12px;
   padding: 12px 14px; margin-bottom: 12px;
@@ -625,79 +644,100 @@ def build_review_page_html(
 ) -> str:
     cfg = STAKES_CONFIG[stakes_key]
     stakes_lbl = cfg["short_label"]
-    reviewed_cnt = sum(1 for h in hands if str(h["hid"]) in reviews)
+    reviewed_cnt = sum(
+        1 for h in hands if isinstance(reviews.get(str(h["hid"])), dict) and (reviews[str(h["hid"])].get("street_notes") or reviews[str(h["hid"])].get("streets"))
+    )
     cards_html: list[str] = []
     hh_store: dict[str, str] = {}
 
+    sd_cls_map = {
+        "完整摊牌": "sd-full",
+        "单方亮牌": "sd-one",
+        "弃牌结束": "sd-fold",
+        "未完结决策点": "sd-dec",
+    }
+
     for idx, h in enumerate(hands, start=1):
         hid = h["hid"]
+        facts = compute_hand_facts(h)
         rev = reviews.get(str(hid))
-        has_rev = bool(rev and rev.get("streets"))
+        is_v2 = bool(rev and rev.get("street_notes"))
+        is_v1 = bool(rev and not is_v2 and rev.get("streets"))
+        has_rev = is_v2 or is_v1
         pot_bb = float(h.get("pot_bb") or 0)
         is_big_pot = pot_bb >= 50.0
         hh_store[str(hid)] = to_pokerstars_hh(h)
         expanded_cls = " expanded" if idx == 1 else ""
 
-        rating_html = render_rating_badge(rev["rating"]) if has_rev else (
-            render_rating_badge("决策点") if h.get("is_decision_point") else '<span class="rate-badge rate-std">待复盘</span>'
-        )
+        sd_short = facts["showdown_short"]
+        sd_cls = sd_cls_map.get(sd_short, "sd-one")
+        status_badge_html = f'<span class="sd-badge {sd_cls}">{esc(sd_short)}</span>'
 
-        # Headline & tags strip
+        # Headline & tags strip (objective only)
         if has_rev:
-            tags_html = "".join(f'<span class="tag-chip">{esc(t)}</span>' for t in (rev.get("tags") or []))
+            tags_html = "".join(f'<span class="tag-chip">{esc(t)}</span>' for t in (rev.get("tags") or [])[:4])
             headline_strip = f"""
             <div class="headline-strip">
-              <span class="headline-text">🤖 {esc(rev.get('headline'))}</span>
+              <span class="headline-text">{esc(rev.get('headline'))}</span>
               {tags_html}
             </div>
             """
         else:
             headline_strip = ""
 
+        gtow_tip = "GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。"
+
         # Expandable body
-        if has_rev:
-            sp = rev.get("spot_profile") or {}
+        if is_v2:
             streets_blocks = []
-            for st in rev.get("streets") or []:
-                v_txt = st.get("verdict") or "标准"
-                v_cls = VERDICT_CLASS.get(v_txt, "v-std")
+            for st in rev.get("street_notes") or []:
+                pot_lbl = st.get("pot_before_street") or ""
+                pot_pill = f'<span class="pot-before-pill">行动前底池：{esc(pot_lbl)}</span>' if pot_lbl else ""
+                q_risk = st.get("question_or_risk") or ""
                 streets_blocks.append(
                     f"""
                     <div class="street-card">
                       <div class="street-top">
                         <span class="street-name">{esc(st.get('street'))}</span>
-                        <span class="verdict-pill {v_cls}">{esc(v_txt)}</span>
+                        {pot_pill}
                       </div>
-                      <p class="street-analysis">{esc(st.get('analysis'))}</p>
+                      <p class="street-analysis">{esc(st.get('summary'))}</p>
+                      <div class="risk-note"><strong>复核疑问 / 潜在风险：</strong>{esc(q_risk)}</div>
                     </div>
                     """
                 )
-            takeaways_li = "".join(f"<li>{esc(k)}</li>" for k in (rev.get("key_takeaways") or []))
-            gtow_hint = rev.get("gto_wizard_hint") or "可复制标准 PokerStars HH 文本后直接粘贴到 GTO Wizard Hand Analyzer 查看精确 Solver 频率。"
-            expl_notes = rev.get("exploitative_notes") or ""
-            expl_box = (
-                f'<div class="side-box"><h3 class="sec-title">🦈 {esc(stakes_lbl)} 线下剥削建议</h3>'
-                f'<p style="margin:0;font-size:13px;color:#1e293b">{esc(expl_notes)}</p></div>'
-                if expl_notes
+
+            key_facts_li = "".join(f"<li>{esc(k)}</li>" for k in (rev.get("key_facts") or []))
+            hypo_li = "".join(f"<li>{esc(x)}</li>" for x in (rev.get("exploitative_hypotheses") or []))
+            hypo_box = (
+                f'<div class="side-box"><h3 class="sec-title">🧪 待验证剥削假设</h3><ul>{hypo_li}</ul></div>'
+                if hypo_li
                 else ""
             )
-            gtow_tip = "GTO Wizard v4 导入：点右上角「上传」抽屉后按 Ctrl+V 粘贴，或下载 .txt 用「选择文件」导入。"
+            solver_guide = rev.get("solver_check_guide") or "请核对有效筹码、开池尺度、Ante 及抽水设置后再在 GTO Wizard 中查验。"
+            hero_cat = facts["hero_hand_category"]["category"]
+            beating_str = " / ".join(facts["hero_hand_category"]["beating_hand_categories"]) or "无"
+
             review_inner = f"""
               <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">{esc(sp.get('focus_player'))}</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">{esc(sp.get('effective_stack_bb'))}</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">{esc(sp.get('flop_spr'))}</div></div>
-                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">{esc(sp.get('spot_type'))}</div></div>
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">{esc(facts['hero_label'])} · {esc(hero_cat)}</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">{esc(facts['effective_stack_display'])}</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">{esc(facts['flop_spr_display'])}</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">{esc(facts['showdown_type'])}</div></div>
               </div>
               <div class="two-col">
                 <div>
-                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  <h3 class="sec-title">📋 逐街结构化整理（非结果导向）</h3>
                   {''.join(streets_blocks)}
                 </div>
                 <div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 客观硬事实 &amp; 信息缺口</h3>
+                    <ul>{key_facts_li}</ul>
+                  </div>
                   <div class="gtow-box">
-                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
-                    <p>{esc(gtow_hint)}</p>
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
+                    <p>{esc(solver_guide)}</p>
                     <p style="font-size:12px;color:#475569;margin-top:-4px">💡 {esc(gtow_tip)}</p>
                     <div style="display:flex;gap:8px;flex-wrap:wrap">
                       <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}">📋 复制标准 HH</button>
@@ -705,22 +745,69 @@ def build_review_page_html(
                       <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
                     </div>
                   </div>
-                  <div class="side-box">
-                    <h3 class="sec-title">📌 核心复盘要点</h3>
-                    <ul>{takeaways_li}</ul>
-                  </div>
-                  {expl_box}
+                  {hypo_box}
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：{esc(rev.get('model') or 'AI')}）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：{esc(rev.get('model') or 'AI')}）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">{esc(h.get('summary_text'))}
+
+[程序预校验牌面与牌力]
+牌面特征：{esc(facts['board_texture_facts']['final_board']['summary'])}
+Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_hand_category']['kicker_verified'])})
+可能击败 Hero 的牌力类别：{esc(beating_str)}</pre>
+              </details>
+            """
+        elif is_v1:
+            sp = rev.get("spot_profile") or {}
+            streets_blocks = []
+            for st in rev.get("streets") or []:
+                streets_blocks.append(
+                    f"""
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">{esc(st.get('street'))}</span>
+                      </div>
+                      <p class="street-analysis">{esc(st.get('analysis'))}</p>
+                    </div>
+                    """
+                )
+            takeaways_li = "".join(f"<li>{esc(k)}</li>" for k in (rev.get("key_takeaways") or []))
+            gtow_hint = rev.get("gto_wizard_hint") or "可导出标准 PokerStars HH 到 GTO Wizard 核验。"
+            review_inner = f"""
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">{esc(sp.get('focus_player'))}</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">{esc(facts['effective_stack_display'])}</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">{esc(facts['flop_spr_display'])}</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">{esc(facts['showdown_type'])}</div></div>
+              </div>
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">📋 逐街整理</h3>
+                  {''.join(streets_blocks)}
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 核验指引</h3>
+                    <p>{esc(gtow_hint)}</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}">📋 复制标准 HH</button>
+                      <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">⬇️ 下载 .txt</button>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">📌 核心要点</h3><ul>{takeaways_li}</ul></div>
+                </div>
+              </div>
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线</summary>
                 <pre class="timeline-pre" style="margin-top:8px">{esc(h.get('summary_text'))}</pre>
               </details>
             """
         else:
             review_inner = f"""
               <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或导出 HH 到 GTO Wizard 分析。
+                本手牌尚未生成结构化整理（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
                 <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}">📋 复制标准 HH</button>
@@ -744,7 +831,7 @@ def build_review_page_html(
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#{hid}</span>
-                      {rating_html}
+                      {status_badge_html}
                       <span class="muted mono" style="font-size:12px">{esc(h['time'])}</span>
                     </div>
                     <div class="hand-sub-line">{esc(h['game_type'])} · {h['seats']}人桌</div>
@@ -769,7 +856,7 @@ def build_review_page_html(
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
-                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起复盘</button>
+                  <button type="button" class="btn btn-sm toggle-review-btn">展开/收起整理</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
