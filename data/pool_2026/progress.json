@@ -73,14 +73,18 @@
       "end_ms": 1798732800000
     }
   },
-  "completed_months": [],
-  "month_cursors": {},
-  "total_scanned_ids": 0,
+  "completed_months": [
+    "2026-12"
+  ],
+  "month_cursors": {
+    "2026-12": 814612
+  },
+  "total_scanned_ids": 16800,
   "total_target_ids": 246335,
-  "oversized_skipped": 0,
-  "private_skipped": 0,
-  "status": "probed",
-  "updated_at": "2027-01-02 03:20:47 UTC+8",
+  "oversized_skipped": 32,
+  "private_skipped": 7407,
+  "status": "partial",
+  "updated_at": "2027-01-02 03:27:19 UTC+8",
   "benchmark": {
     "workers": 10,
     "delay_s": 0.02,
