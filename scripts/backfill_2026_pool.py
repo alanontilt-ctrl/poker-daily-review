@@ -503,6 +503,36 @@ def scan_month(
     return True
 
 
+def run_deep_retention_probe(workers: int = 8) -> dict[str, Any]:
+    """Sample batches across 2026 ID ranges to verify exact public availability & HTML behavior."""
+    check_ranges = [
+        ("edge_810250_810325", list(range(810250, 810326))),
+        ("sample_805000", list(range(805000, 805060))),
+        ("sample_800000", list(range(800000, 800060))),
+        ("sample_780000", list(range(780000, 780060))),
+        ("sample_750000", list(range(750000, 750060))),
+        ("sample_700000", list(range(700000, 700060))),
+        ("sample_650000", list(range(650000, 650060))),
+    ]
+    summary: dict[str, Any] = {}
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        for label, ids in check_ranges:
+            res = list(ex.map(lambda h: (h, fetch_hand_fast(h, delay_s=0.02)), ids))
+            counts = {"ok": 0, "private": 0, "not_found": 0, "error": 0}
+            first_ok = None
+            last_ok = None
+            for hid, (st, _p, ts) in res:
+                counts[st] = counts.get(st, 0) + 1
+                if st == "ok" and ts is not None:
+                    dstr = dt.datetime.fromtimestamp(ts / 1000.0, tz=TZ_CST).strftime("%Y-%m-%d %H:%M")
+                    if first_ok is None:
+                        first_ok = {"hid": hid, "date": dstr}
+                    last_ok = {"hid": hid, "date": dstr}
+            summary[label] = {"counts": counts, "first_ok": first_ok, "last_ok": last_ok}
+            print(f"[DEEP-PROBE] {label}: {counts} first_ok={first_ok} last_ok={last_ok}")
+    return summary
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="2026 全年 50/100 & 100/200 玩家池数据回溯抓取器")
     parser.add_argument("--probe-only", action="store_true", help="仅二分探测 2026 各月 Hand-ID 边界并测速，不抓全量")
@@ -545,6 +575,7 @@ def main() -> None:
         print(f"  [{done_mark}] {m_str}: hid {b['start_hid']}..{b['end_hid']} ({span:,} IDs)")
 
     if args.probe_only:
+        prog["deep_probe"] = run_deep_retention_probe(workers=args.workers)
         # Run a quick 80-ID speed benchmark
         latest_m = sorted(bounds.keys())[-1]
         sample_start = bounds[latest_m]["start_hid"]
