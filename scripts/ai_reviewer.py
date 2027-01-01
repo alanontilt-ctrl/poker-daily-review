@@ -1,7 +1,8 @@
 """AI Poker Hand Reviewer for 50/100 and 100/200 stakes hands.
 
 Supports both:
-  1. Gemini API (`GEMINI_API_KEY`, default model `gemini-2.5-flash`)
+  1. Gemini Interactions API (`GEMINI_API_KEY`, default model `gemini-helium`,
+     automatic fallback to `gemini-3.5-flash-lite`)
   2. OpenAI-compatible API (`OPENAI_API_KEY`, optional `OPENAI_BASE_URL` / `OPENAI_MODEL`,
      compatible with OpenAI, DeepSeek, OpenRouter, SiliconFlow, etc.)
 
@@ -55,6 +56,54 @@ SYSTEM_PROMPT = """你是一位精通 GTO Solver（如 GTO Wizard）与线下中
 """
 
 
+DEFAULT_GEMINI_MODEL = "gemini-helium"
+FALLBACK_GEMINI_MODELS = ("gemini-3.5-flash-lite", "gemini-4-hydrogen")
+
+REVIEW_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "headline": {"type": "string"},
+        "rating": {"type": "string"},
+        "tags": {"type": "array", "items": {"type": "string"}},
+        "spot_profile": {
+            "type": "object",
+            "properties": {
+                "focus_player": {"type": "string"},
+                "effective_stack_bb": {"type": "string"},
+                "flop_spr": {"type": "string"},
+                "spot_type": {"type": "string"},
+            },
+            "required": ["focus_player", "effective_stack_bb", "flop_spr", "spot_type"],
+        },
+        "gto_wizard_hint": {"type": "string"},
+        "streets": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "street": {"type": "string"},
+                    "verdict": {"type": "string"},
+                    "analysis": {"type": "string"},
+                },
+                "required": ["street", "verdict", "analysis"],
+            },
+        },
+        "key_takeaways": {"type": "array", "items": {"type": "string"}},
+        "exploitative_notes": {"type": "string"},
+    },
+    "required": [
+        "headline",
+        "rating",
+        "tags",
+        "spot_profile",
+        "gto_wizard_hint",
+        "streets",
+        "key_takeaways",
+        "exploitative_notes",
+    ],
+}
+
+
 def detect_provider() -> tuple[str | None, dict[str, str]]:
     """Detect configured LLM provider from environment variables."""
     pref = os.environ.get("AI_PROVIDER", "auto").strip().lower()
@@ -63,12 +112,12 @@ def detect_provider() -> tuple[str | None, dict[str, str]]:
 
     if pref == "gemini" or (pref == "auto" and gemini_key):
         if gemini_key:
+            model = os.environ.get("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
             return (
                 "gemini",
                 {
                     "api_key": gemini_key,
-                    "model": os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip()
-                    or "gemini-2.5-flash",
+                    "model": model,
                 },
             )
     if pref == "openai" or (pref == "auto" and openai_key):
@@ -105,30 +154,60 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     raise ValueError(f"LLM output is not valid JSON: {text[:240]}")
 
 
-def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 60) -> dict[str, Any]:
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{cfg['model']}:generateContent?key={cfg['api_key']}"
-    )
+def _extract_interaction_text(data: dict[str, Any]) -> str:
+    """Extract final model text from a Gemini v1 Interactions API response."""
+    if isinstance(data.get("output_text"), str) and data["output_text"].strip():
+        return data["output_text"]
+
+    chunks: list[str] = []
+    for step in data.get("steps") or []:
+        if not isinstance(step, dict):
+            continue
+        if step.get("type") == "model_output":
+            for part in step.get("content") or []:
+                if isinstance(part, dict) and part.get("type") == "text" and isinstance(part.get("text"), str):
+                    chunks.append(part["text"])
+    if chunks:
+        return "".join(chunks)
+
+    # Compatibility fallback if server returns flat outputs list
+    for out in data.get("outputs") or []:
+        if isinstance(out, dict) and isinstance(out.get("text"), str):
+            chunks.append(out["text"])
+    return "".join(chunks)
+
+
+def _call_gemini(user_prompt: str, cfg: dict[str, str], timeout: int = 90) -> dict[str, Any]:
+    """Call Gemini v1 Interactions API with structured JSON schema output."""
+    url = "https://generativelanguage.googleapis.com/v1/interactions"
     body = {
-        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {
+        "model": cfg["model"],
+        "system_instruction": SYSTEM_PROMPT,
+        "input": user_prompt,
+        "store": False,
+        "generation_config": {
             "temperature": 0.35,
-            "responseMimeType": "application/json",
+        },
+        "response_format": {
+            "type": "text",
+            "mime_type": "application/json",
+            "schema": REVIEW_JSON_SCHEMA,
         },
     }
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
+        headers={
+            "Content-Type": "application/json",
+            "x-goog-api-key": cfg["api_key"],
+        },
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         data = json.loads(resp.read().decode("utf-8"))
-    candidates = data.get("candidates") or []
-    parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
-    text = "".join(p.get("text", "") for p in parts)
+    text = _extract_interaction_text(data)
+    if not text.strip():
+        raise ValueError(f"Empty model output from Gemini Interactions API: {json.dumps(data)[:300]}")
     return _extract_json_object(text)
 
 
@@ -208,30 +287,51 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, str], retrie
         f"请对以下 {stakes_lbl} 级别真实牌局做深度 GTO + 实战复盘，并严格按要求输出 JSON：\n\n"
         f"{hand['summary_text']}\n"
     )
-    model_label = f"{provider}:{cfg['model']}"
+
+    candidate_models = [cfg["model"]]
+    if provider == "gemini":
+        for fb in FALLBACK_GEMINI_MODELS:
+            if fb not in candidate_models:
+                candidate_models.append(fb)
 
     last_err: Exception | None = None
-    for attempt in range(1, retries + 1):
-        try:
-            if provider == "gemini":
-                raw = _call_gemini(user_prompt, cfg)
-            else:
-                raw = _call_openai_compat(user_prompt, cfg)
-            return _normalize_review(raw, hand, model_label)
-        except urllib.error.HTTPError as e:
-            body = ""
+    for model_name in candidate_models:
+        active_cfg = dict(cfg, model=model_name)
+        model_label = f"{provider}:{model_name}"
+        for attempt in range(1, retries + 1):
             try:
-                body = e.read().decode("utf-8", "ignore")[:300]
-            except Exception:
-                pass
-            last_err = RuntimeError(f"HTTP {e.code}: {body}")
-            wait_s = 2.0 * attempt if e.code in {429, 500, 502, 503, 504} else 1.0
-            print(f"[AI] Hand {hand['hid']} attempt {attempt}/{retries} failed ({e.code}), retrying in {wait_s:.1f}s...")
-            time.sleep(wait_s)
-        except Exception as e:
-            last_err = e
-            print(f"[AI] Hand {hand['hid']} attempt {attempt}/{retries} error: {e}")
-            time.sleep(1.5 * attempt)
+                if provider == "gemini":
+                    raw = _call_gemini(user_prompt, active_cfg)
+                else:
+                    raw = _call_openai_compat(user_prompt, active_cfg)
+                # Persist working model back into cfg so subsequent hands don't waste calls
+                cfg["model"] = model_name
+                return _normalize_review(raw, hand, model_label)
+            except urllib.error.HTTPError as e:
+                body = ""
+                try:
+                    body = e.read().decode("utf-8", "ignore")[:350]
+                except Exception:
+                    pass
+                last_err = RuntimeError(f"HTTP {e.code} ({model_name}): {body}")
+                if e.code == 404:
+                    print(f"[AI] Model {model_name} unavailable (HTTP 404), trying fallback if available...")
+                    break
+                if e.code == 429:
+                    wait_s = 6.0 * attempt
+                elif e.code in {500, 502, 503, 504}:
+                    wait_s = 3.0 * attempt
+                else:
+                    wait_s = 1.5
+                print(
+                    f"[AI] Hand {hand['hid']} ({model_name}) attempt {attempt}/{retries} "
+                    f"failed ({e.code}), retrying in {wait_s:.1f}s..."
+                )
+                time.sleep(wait_s)
+            except Exception as e:
+                last_err = e
+                print(f"[AI] Hand {hand['hid']} ({model_name}) attempt {attempt}/{retries} error: {e}")
+                time.sleep(2.0 * attempt)
 
     raise RuntimeError(f"AI review failed for hand {hand['hid']}: {last_err}")
 
@@ -264,7 +364,7 @@ def review_tier_hands(
         try:
             print(f"[AI] [{stakes_label}] ({idx}/{len(hands)}) 正在复盘 Hand {key} (Pot {hand['pot']:,})...")
             reviews[key] = review_hand(hand, provider, cfg)
-            time.sleep(0.8)
+            time.sleep(1.5)
         except Exception as e:
             print(f"[AI] [{stakes_label}] Hand {key} 复盘失败，已跳过：{e}")
 

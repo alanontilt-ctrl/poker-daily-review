@@ -26,7 +26,7 @@
 - **方案 A：使用 Google Gemini API（推荐，免费额度高、速度快）**
   - Secret 名称：`GEMINI_API_KEY`
   - Secret 值：从 [Google AI Studio](https://aistudio.google.com/apikey) 获取的 API Key
-  - 默认模型：`gemini-2.5-flash`（如需更改，可在 Variables 里设置 `GEMINI_MODEL`）
+  - 默认模型：`gemini-helium`（支持自动回退 `gemini-3.5-flash-lite`；如需指定，可在 Variables 里设置 `GEMINI_MODEL`）
 
 - **方案 B：使用 OpenAI / DeepSeek / OpenRouter 等 OpenAI 兼容接口**
   - Secret 名称：`OPENAI_API_KEY`
