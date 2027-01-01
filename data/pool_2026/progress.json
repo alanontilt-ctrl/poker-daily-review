@@ -1,8 +1,74 @@
 {
   "bounds": {
+    "2026-01": {
+      "start_hid": 568673,
+      "end_hid": 591983,
+      "start_ms": 1767196800000,
+      "end_ms": 1769875200000
+    },
+    "2026-02": {
+      "start_hid": 591948,
+      "end_hid": 613435,
+      "start_ms": 1769875200000,
+      "end_ms": 1772294400000
+    },
+    "2026-03": {
+      "start_hid": 613400,
+      "end_hid": 637729,
+      "start_ms": 1772294400000,
+      "end_ms": 1774972800000
+    },
+    "2026-04": {
+      "start_hid": 637694,
+      "end_hid": 658353,
+      "start_ms": 1774972800000,
+      "end_ms": 1777564800000
+    },
+    "2026-05": {
+      "start_hid": 658318,
+      "end_hid": 679433,
+      "start_ms": 1777564800000,
+      "end_ms": 1780243200000
+    },
+    "2026-06": {
+      "start_hid": 679398,
+      "end_hid": 697979,
+      "start_ms": 1780243200000,
+      "end_ms": 1782835200000
+    },
+    "2026-07": {
+      "start_hid": 697944,
+      "end_hid": 715785,
+      "start_ms": 1782835200000,
+      "end_ms": 1785513600000
+    },
+    "2026-08": {
+      "start_hid": 715750,
+      "end_hid": 735504,
+      "start_ms": 1785513600000,
+      "end_ms": 1788192000000
+    },
+    "2026-09": {
+      "start_hid": 735469,
+      "end_hid": 758241,
+      "start_ms": 1788192000000,
+      "end_ms": 1790784000000
+    },
+    "2026-10": {
+      "start_hid": 758206,
+      "end_hid": 778325,
+      "start_ms": 1790784000000,
+      "end_ms": 1793462400000
+    },
+    "2026-11": {
+      "start_hid": 778290,
+      "end_hid": 797847,
+      "start_ms": 1793462400000,
+      "end_ms": 1796054400000
+    },
     "2026-12": {
-      "start_hid": 812872,
-      "end_hid": 814585,
+      "start_hid": 797812,
+      "end_hid": 814611,
       "start_ms": 1796054400000,
       "end_ms": 1798732800000
     }
@@ -10,24 +76,24 @@
   "completed_months": [],
   "month_cursors": {},
   "total_scanned_ids": 0,
-  "total_target_ids": 1714,
+  "total_target_ids": 246335,
   "oversized_skipped": 0,
   "private_skipped": 0,
   "status": "probed",
-  "updated_at": "2027-01-02 03:16:16 UTC+8",
+  "updated_at": "2027-01-02 03:20:47 UTC+8",
   "benchmark": {
-    "workers": 8,
+    "workers": 10,
     "delay_s": 0.02,
-    "rate_ids_per_sec": 46.6,
+    "rate_ids_per_sec": 37.57,
     "ok_cnt": 80,
     "sample_n": 80,
-    "est_full_year_minutes": 0.6
+    "est_full_year_minutes": 109.3
   },
   "discovery": {
-    "earliest_valid_hid": 812872,
-    "earliest_valid_date": "2026-12-28 20:42 UTC+8",
-    "end_2026_hid": 814585,
-    "reached_pre_2026": false
+    "earliest_valid_hid": 554871,
+    "earliest_valid_date": "2025-12-08 07:29 UTC+8",
+    "end_2026_hid": 814611,
+    "reached_pre_2026": true
   },
   "deep_probe": {
     "edge_810250_810325": {
