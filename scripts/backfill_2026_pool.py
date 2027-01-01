@@ -182,23 +182,32 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
 
 
 def probe_public_ts(hid: int, max_offset: int = 20) -> tuple[str, int, int] | None:
-    """Find a nearby public hand's ('ok', actual_hid, ts_ms) near `hid`, or ('missing', hid, 0) on 404 streak."""
-    nf_streak = 0
-    for off in range(0, max_offset + 1):
-        candidates = [hid] if off == 0 else [hid + off, hid - off]
-        for c in candidates:
-            if c <= 1:
-                continue
-            st, _p, ts = fetch_hand_fast(c, delay_s=0.01)
-            if st == "ok" and ts is not None:
-                return ("ok", c, ts)
-            if st == "not_found":
-                nf_streak += 1
-                if nf_streak >= 8:
-                    return ("missing", c, 0)
-            else:
-                nf_streak = 0
-    return None
+    """Find a nearby public hand's ('ok', actual_hid, ts_ms) near `hid`.
+
+    Uses exponentially widening offsets so even a 500-hand private upload session
+    by one player is skipped in ~20 HTTP requests instead of being misclassified as 404.
+    Returns ('missing', hid, 0) ONLY on actual HTTP 404 / non-existent streaks (zero private/ok).
+    """
+    _ = max_offset
+    offsets = [0, 1, -1, 3, -3, 7, -7, 15, -15, 31, -31, 63, -63, 127, -127, 255, -255, 511, -511, 900, -900]
+    priv_cnt = 0
+    nf_cnt = 0
+    for off in offsets:
+        c = hid + off
+        if c <= 1:
+            continue
+        st, _p, ts = fetch_hand_fast(c, delay_s=0.01)
+        if st == "ok" and ts is not None:
+            return ("ok", c, ts)
+        if st == "private":
+            priv_cnt += 1
+        elif st == "not_found":
+            nf_cnt += 1
+            if nf_cnt >= 10 and priv_cnt == 0:
+                return ("missing", c, 0)
+    if priv_cnt > 0:
+        return ("all_private", hid, 0)
+    return ("missing", hid, 0)
 
 
 def find_earliest_valid_hid(lo_missing: int, hi_valid: int) -> tuple[int, int]:
@@ -279,6 +288,9 @@ def discover_2026_month_bounds(upper_hid: int = 814872) -> tuple[dict[str, dict[
             if ts_ms < jan2026_ms:
                 reached_pre_2026 = True
                 break
+        elif res and res[0] == "all_private":
+            print(f"[LADDER] hid={cand} (-{off:,}) -> ALL_PRIVATE (继续向更早探测)")
+            continue
         else:
             print(f"[LADDER] hid={cand} (-{off:,}) -> MISSING/404")
             first_missing_hid = cand
