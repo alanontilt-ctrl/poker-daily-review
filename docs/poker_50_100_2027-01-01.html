@@ -244,7 +244,7 @@ a:hover { text-decoration: underline; }
     </div>
 
     <main>
-            <article class="hand-card hand-row expanded"
+            <article id="hand-814648" class="hand-card hand-row expanded"
               data-hid="814648"
               data-url="https://pokerbankrolltracker.net/replayer/814648"
               data-has-ai="1"
@@ -295,9 +295,9 @@ a:hover { text-decoration: underline; }
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">HJ (萱島さん) · 葫芦（T 满 J）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">未知（未记录双方筹码）</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">未知</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">未知（未记录双方筹码） · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">SRP (单次加注底池) · 单挑(HU) · SPR 未知</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -350,7 +350,7 @@ a:hover { text-decoration: underline; }
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814648 | 2027-01-01 03:04 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 
 [玩家与已知信息]
@@ -391,16 +391,18 @@ a:hover { text-decoration: underline; }
 - HJ (萱島さん) 亮牌 J♣ T♣
 - HJ (萱島さん) 赢得底池 6,450
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：SRP (单次加注底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 公对面（对 T） · 双花听牌面（红桃♥/方块♦ 听花，尚无成花） · 存在两张成顺可能（如 AQ, Q9）
 Hero 牌力：葫芦（T 满 J） (不适用)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对）</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对）</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814742" class="hand-card hand-row"
               data-hid="814742"
               data-url="https://pokerbankrolltracker.net/replayer/814742"
               data-has-ai="1"
@@ -451,9 +453,9 @@ Hero 牌力：葫芦（T 满 J） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">CO (Hero) · 口袋对 A 搭配公共牌公对（两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">210.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">2.98</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">210.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">4BP (4-Bet底池) · 单挑(HU) · SPR Flop 2.98 / Turn 1.82 / River 1.82</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -515,7 +517,7 @@ Hero 牌力：葫芦（T 满 J） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814742 | 2027-01-01 14:42 UTC+8 | 50/100 NL Holdem Tournament | 8人桌 (8人在座)
 有效筹码: 21,000 (210.0 BB) | Flop SPR≈3.0
 
@@ -561,16 +563,18 @@ Hero 牌力：葫芦（T 满 J） (不适用)
 [摊牌 Showdown] (底池 32,050 → 32,050)
 - BB (Unknown tight reg) 赢得底池 32,050
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：4BP (4-Bet底池) · 单挑(HU) | 位置：IP（翻后有位置，最后行动）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 公对面（对 8） · 双花听牌面（方块♦ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 暗三 / 明三条 / 更大两对</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 暗三 / 明三条</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814856" class="hand-card hand-row"
               data-hid="814856"
               data-url="https://pokerbankrolltracker.net/replayer/814856"
               data-has-ai="1"
@@ -620,10 +624,10 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
             
               <div class="review-body">
               <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">HJ (ちゃいレク) · 真两对（J 与 T 两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">未知（仅记录 UTG2 (うさち) 单方筹码 250.0 BB，缺失对手筹码，无法确认有效筹码）</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">未知</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">HJ (ちゃいレク) · 顶两对（J 与 T 顶两对）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">未知（仅记录 UTG2 (うさち) 单方筹码 250.0 BB，缺失对手筹码，无法确认有效筹码） · IP（翻后有位置，最后行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">SRP (单次加注底池) · 3人多人底池 · SPR 未知</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -685,7 +689,7 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814856 | 2027-01-01 23:21 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 25,000 (250.0 BB) | Flop SPR≈14.7
 
@@ -732,10 +736,12 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
 - HJ (ちゃいレク) 亮牌 J♦ T♥
 - HJ (ちゃいレク) 赢得底池 14,250
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：SRP (单次加注底池) · 3人多人底池 | 位置：IP（翻后有位置，最后行动）
+底池核对：行动累计与终池一致
 牌面特征：J高面 · 无公对 · 双花听牌面（黑桃♠/梅花♣ 听花，尚无成花） · 存在两张成顺可能（如 98）
-Hero 牌力：真两对（J 与 T 两对） (不适用)
-可能击败 Hero 的牌力类别：顺子（如 98） / 暗三 / 明三条 / 更大两对</pre>
+Hero 牌力：顶两对（J 与 T 顶两对） (当前牌面最大两对，不存在更大两对)
+可能击败 Hero 的牌力类别：顺子（如 98） / 暗三 / 明三条</pre>
               </details>
             </div>
             </article>
@@ -854,6 +860,13 @@ Hero 牌力：真两对（J 与 T 两对） (不适用)
     });
 
     render();
+    if (location.hash && location.hash.startsWith('#hand-')) {
+      const target = document.querySelector(location.hash);
+      if (target) {
+        target.classList.add('expanded');
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+    }
   })();
   </script>
 </body>

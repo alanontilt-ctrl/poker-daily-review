@@ -412,6 +412,13 @@ tbody tr.hidden-row { display: none; }
     });
 
     render();
+    if (location.hash && location.hash.startsWith('#hand-')) {
+      const target = document.querySelector(location.hash);
+      if (target) {
+        target.classList.add('expanded');
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+    }
   })();
   </script>
 </body>

@@ -244,7 +244,7 @@ a:hover { text-decoration: underline; }
     </div>
 
     <main>
-            <article class="hand-card hand-row expanded"
+            <article id="hand-814676" class="hand-card hand-row expanded"
               data-hid="814676"
               data-url="https://pokerbankrolltracker.net/replayer/814676"
               data-has-ai="1"
@@ -294,10 +294,10 @@ a:hover { text-decoration: underline; }
             
               <div class="review-body">
               <div class="profile-grid">
-                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BU (hero) · 真两对（A 与 Q 两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">325.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">5.83</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BU (hero) · 顶两对（A 与 Q 顶两对）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">325.0 BB · 深筹 (&gt;120bb) · IP（翻后有位置，最后行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">3BP (3-Bet底池) · 单挑(HU) · SPR Flop 5.83 / Turn 1.4 / River 0.7</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -359,7 +359,7 @@ a:hover { text-decoration: underline; }
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814676 | 2027-01-01 04:50 UTC+8 | 100/200 NL Holdem Cash Game | 8人桌 (8人在座)
 有效筹码: 65,000 (325.0 BB) | Flop SPR≈5.8
 
@@ -406,16 +406,18 @@ a:hover { text-decoration: underline; }
 - HJ (rec) 盖牌
 - BU (hero) 赢得底池 54,700
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：3BP (3-Bet底池) · 单挑(HU) | 位置：IP（翻后有位置，最后行动）
+底池核对：存在底池差额：记录终池 54,700 与逐条动作累计 54,300 相差 +400（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：A高面 · 无公对 · 三张同花面（黑桃♠ 已有3张，存在成花可能） · 存在两张成顺可能（如 KT, T8）
-Hero 牌力：真两对（A 与 Q 两对） (不适用)
-可能击败 Hero 的牌力类别：黑桃♠同花（牌面已有3张及以上同花） / 顺子（如 KT, T8） / 暗三 / 明三条 / 更大两对</pre>
+Hero 牌力：顶两对（A 与 Q 顶两对） (当前牌面最大两对，不存在更大两对)
+可能击败 Hero 的牌力类别：黑桃♠同花（牌面已有3张及以上同花） / 顺子（如 KT, T8） / 暗三 / 明三条</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814730" class="hand-card hand-row"
               data-hid="814730"
               data-url="https://pokerbankrolltracker.net/replayer/814730"
               data-has-ai="1"
@@ -466,9 +468,9 @@ Hero 牌力：真两对（A 与 Q 两对） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG1 (Yo) · 高牌（Q 高）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">100.0 BB · 中常规 (50-120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">12.93</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">100.0 BB · 中常规 (50-120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">SRP (单次加注底池) · 单挑(HU) · SPR Flop 12.93 / Turn 6.22 / River 3.53</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -530,7 +532,7 @@ Hero 牌力：真两对（A 与 Q 两对） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814730 | 2027-01-01 13:47 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 20,000 (100.0 BB) | Flop SPR≈12.8
 
@@ -575,7 +577,9 @@ Hero 牌力：真两对（A 与 Q 两对） (不适用)
 - HJ (Passive Folder) 盖牌
 - UTG1 (Yo) 赢得底池 15,000
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：SRP (单次加注底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 无公对 · 三张同花面（黑桃♠ 已有3张，存在成花可能） · 存在两张成顺可能（如 53）
 Hero 牌力：高牌（Q 高） (不适用)
 可能击败 Hero 的牌力类别：黑桃♠同花（牌面已有3张及以上同花） / 顺子（如 53） / 暗三 / 明三条 / 两对（公共牌组合出的任意两对） / 任意成对或更大高牌</pre>
@@ -584,7 +588,7 @@ Hero 牌力：高牌（Q 高） (不适用)
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814769" class="hand-card hand-row"
               data-hid="814769"
               data-url="https://pokerbankrolltracker.net/replayer/814769"
               data-has-ai="1"
@@ -635,9 +639,9 @@ Hero 牌力：高牌（Q 高） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">CO (hero) · 高牌（Q 高）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">120.0 BB · 中常规 (50-120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">7.25</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">120.0 BB · 中常规 (50-120bb) · IP（翻后有位置，最后行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 4人多人底池 · SPR Flop 7.25 / Turn 7.25</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -690,7 +694,7 @@ Hero 牌力：高牌（Q 高） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:deepseek/deepseek-chat）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:deepseek/deepseek-chat · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814769 | 2027-01-01 16:38 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 9,000 (45.0 BB) | Flop SPR≈2.5
 
@@ -730,7 +734,9 @@ Hero 牌力：高牌（Q 高） (不适用)
 - BB (reg) 加注至 3,000 (71% 底池)
 - UTG1 (fish) 弃牌
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：ISO Pot (隔离加注底池) · 4人多人底池 | 位置：IP（翻后有位置，最后行动）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 无公对 · 双花听牌面（梅花♣ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：高牌（Q 高） (不适用)
 可能击败 Hero 的牌力类别：暗三 / 明三条 / 两对（公共牌组合出的任意两对） / 任意成对或更大高牌</pre>
@@ -739,7 +745,7 @@ Hero 牌力：高牌（Q 高） (不适用)
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814807" class="hand-card hand-row"
               data-hid="814807"
               data-url="https://pokerbankrolltracker.net/replayer/814807"
               data-has-ai="1"
@@ -790,9 +796,9 @@ Hero 牌力：高牌（Q 高） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">HJ (Hero) · 超对（Overpair AA）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">100.0 BB · 中常规 (50-120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">15.0</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">100.0 BB · 中常规 (50-120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">SRP (单次加注底池) · 单挑(HU) · SPR Flop 15.0 / Turn 15.0 / River 1.93</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -854,7 +860,7 @@ Hero 牌力：高牌（Q 高） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814807 | 2027-01-01 20:42 UTC+8 | 100/200 NL Holdem Cash Game | 7人桌 (7人在座)
 有效筹码: 20,000 (100.0 BB) | Flop SPR≈14.9
 
@@ -895,16 +901,18 @@ Hero 牌力：高牌（Q 高） (不适用)
 [摊牌 Showdown] (底池 12,300 → 12,300)
 - CO (reg：Cle) 赢得底池 12,300
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：SRP (单次加注底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：J高面 · 无公对 · 三张同花面（方块♦ 已有3张，存在成花可能） · 存在两张成顺可能（如 KQ, Q8, 87）
 Hero 牌力：超对（Overpair AA） (不适用)
-可能击败 Hero 的牌力类别：方块♦同花（牌面已有3张及以上同花） / 顺子（如 KQ, Q8, 87） / 暗三 / 明三条 / 两对（公共牌组合出的任意两对） / 更大超对或更大踢脚的顶对</pre>
+可能击败 Hero 的牌力类别：方块♦同花（牌面已有3张及以上同花） / 顺子（如 KQ, Q8, 87） / 暗三 / 明三条 / 两对（公共牌组合出的任意两对）</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814816" class="hand-card hand-row"
               data-hid="814816"
               data-url="https://pokerbankrolltracker.net/replayer/814816"
               data-has-ai="1"
@@ -955,9 +963,9 @@ Hero 牌力：超对（Overpair AA） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">SB (Hero) · 口袋对 A 搭配公共牌公对（两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">100.0 BB · 中常规 (50-120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">3.87</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">100.0 BB · 中常规 (50-120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">3BP (3-Bet底池) · 单挑(HU) · SPR Flop 3.87 / Turn 3.87 / River 0.96</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -1019,7 +1027,7 @@ Hero 牌力：超对（Overpair AA） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814816 | 2027-01-01 21:16 UTC+8 | 100/200 NL Holdem Cash Game | 7人桌 (7人在座)
 有效筹码: 20,000 (100.0 BB) | Flop SPR≈3.8
 
@@ -1061,16 +1069,18 @@ Hero 牌力：超对（Overpair AA） (不适用)
 - SB (Hero) 盖牌
 - BU (会打没信息) 赢得底池 40,200
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：3BP (3-Bet底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
+底池核对：存在底池差额：记录终池 40,200 与逐条动作累计 42,200 相差 -2,000（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：Q高面 · 公对面（对 6） · 三张同花面（方块♦ 已有3张，存在成花可能） · 无现成顺子可能
 Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 方块♦同花（牌面已有3张及以上同花） / 暗三 / 明三条 / 更大两对</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 方块♦同花（牌面已有3张及以上同花） / 暗三 / 明三条</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814819" class="hand-card hand-row"
               data-hid="814819"
               data-url="https://pokerbankrolltracker.net/replayer/814819"
               data-has-ai="1"
@@ -1121,9 +1131,9 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BB (注马鱼) · 暗三（Set J）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">275.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">3.44</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">275.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">4BP (4-Bet底池) · 单挑(HU) · SPR Flop 3.44 / Turn 1.8 / River 1.8</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -1185,7 +1195,7 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814819 | 2027-01-01 21:30 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 55,000 (275.0 BB) | Flop SPR≈3.4
 
@@ -1234,7 +1244,9 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
 - BB (注马鱼) 亮牌 J♥ J♦
 - BB (注马鱼) 赢得底池 54,100
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：4BP (4-Bet底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 无公对 · 双花听牌面（梅花♣ 听花，尚无成花） · 存在两张成顺可能（如 AT, T9）
 Hero 牌力：暗三（Set J） (手持口袋对击中暗三)
 可能击败 Hero 的牌力类别：顺子（如 AT, T9） / 更大暗三 / 更大踢脚三条</pre>
@@ -1243,7 +1255,7 @@ Hero 牌力：暗三（Set J） (手持口袋对击中暗三)
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814821" class="hand-card hand-row"
               data-hid="814821"
               data-url="https://pokerbankrolltracker.net/replayer/814821"
               data-has-ai="1"
@@ -1294,9 +1306,9 @@ Hero 牌力：暗三（Set J） (手持口袋对击中暗三)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BB (MJ) · 顺子（A高顺）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">200.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">35.91</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">200.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">SRP (单次加注底池) · 单挑(HU) · SPR Flop 35.91 / Turn 35.91</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -1349,7 +1361,7 @@ Hero 牌力：暗三（Set J） (手持口袋对击中暗三)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:deepseek/deepseek-chat）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:deepseek/deepseek-chat · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814821 | 2027-01-01 21:37 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 40,000 (200.0 BB) | Flop SPR≈35.9
 
@@ -1389,16 +1401,18 @@ Hero 牌力：暗三（Set J） (手持口袋对击中暗三)
 [摊牌 Showdown] (底池 8,000 → 8,000)
 - MP (Ben🇬🇧) 赢得底池 8,000
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：SRP (单次加注底池) · 单挑(HU) | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 公对面（对 J） · 双花听牌面（梅花♣ 听花，尚无成花） · 存在两张成顺可能（如 AQ, Q9）
 Hero 牌力：顺子（A高顺） (不适用)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 更高端顺子（若存在更高连张组合）</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 更高端顺子（若存在更高连张组合）</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814833" class="hand-card hand-row"
               data-hid="814833"
               data-url="https://pokerbankrolltracker.net/replayer/814833"
               data-has-ai="1"
@@ -1449,9 +1463,9 @@ Hero 牌力：顺子（A高顺） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">未知 · 未知（未记录 Hero 底牌）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">131.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">0.0</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">摊牌信息不完整（未亮出双方底牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">131.0 BB · 深筹 (&gt;120bb) · 翻前结束 / 不适用</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">5BP (5-Bet底池) · 单挑(HU) · SPR Flop 0.0 / Turn 0.0 / River 0.0</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">摊牌信息不完整（未亮出双方底牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -1513,7 +1527,7 @@ Hero 牌力：顺子（A高顺） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814833 | 2027-01-01 22:07 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 26,200 (131.0 BB)
 
@@ -1557,7 +1571,9 @@ Hero 牌力：顺子（A高顺） (不适用)
 - UTG1 赢得底池 26,350
 - UTG2 (李) 赢得底池 26,350
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：5BP (5-Bet底池) · 单挑(HU) | 位置：翻前结束 / 不适用
+底池核对：存在底池差额：记录终池 26,350 与逐条动作累计 109,500 相差 -83,150（可能存在未单独列出的 Ante/死钱或未退回未跟注部分，核验时需留意）
 牌面特征：A高面 · 无公对 · 双花听牌面（方块♦ 听花，尚无成花） · 存在两张成顺可能（如 QT, T7）
 Hero 牌力：未知（未记录 Hero 底牌） (无)
 可能击败 Hero 的牌力类别：无</pre>
@@ -1566,7 +1582,7 @@ Hero 牌力：未知（未记录 Hero 底牌） (无)
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814834" class="hand-card hand-row"
               data-hid="814834"
               data-url="https://pokerbankrolltracker.net/replayer/814834"
               data-has-ai="1"
@@ -1617,9 +1633,9 @@ Hero 牌力：未知（未记录 Hero 底牌） (无)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">LJ · 口袋对 2 搭配公共牌公对（两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">未知（未记录双方筹码）</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">未知</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">未知（未记录双方筹码） · 多人夹心位（部分对手在身后）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 4人多人底池 · SPR 未知</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -1681,7 +1697,7 @@ Hero 牌力：未知（未记录 Hero 底牌） (无)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814834 | 2027-01-01 22:10 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (9人在座)
 
 [玩家与已知信息]
@@ -1732,16 +1748,18 @@ Hero 牌力：未知（未记录 Hero 底牌） (无)
 - LJ 盖牌
 - BU 赢得底池 20,500
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：ISO Pot (隔离加注底池) · 4人多人底池 | 位置：多人夹心位（部分对手在身后）
+底池核对：行动累计与终池一致
 牌面特征：K高面 · 公对面（对 K） · 双花听牌面（梅花♣ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：口袋对 2 搭配公共牌公对（两对） (不适用)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 暗三 / 明三条 / 更大两对</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 暗三 / 明三条 / 更大两对</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814846" class="hand-card hand-row"
               data-hid="814846"
               data-url="https://pokerbankrolltracker.net/replayer/814846"
               data-has-ai="1"
@@ -1792,9 +1810,9 @@ Hero 牌力：口袋对 2 搭配公共牌公对（两对） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG2 (Wild Boar) · 顶对顶踢脚（顶对 Q，踢脚 A）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">1500.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">2.96</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">1500.0 BB · 深筹 (&gt;120bb) · 多人夹心位（部分对手在身后）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 6人多人底池 · SPR Flop 2.96 / Turn 0.0 / River 0.0</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -1856,7 +1874,7 @@ Hero 牌力：口袋对 2 搭配公共牌公对（两对） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814846 | 2027-01-01 23:07 UTC+8 | 100/200 NL Holdem Cash Game | 10人桌 (9人在座)
 有效筹码: 50,000 (250.0 BB)
 
@@ -1911,7 +1929,9 @@ Hero 牌力：口袋对 2 搭配公共牌公对（两对） (不适用)
 - CO 盖牌
 - UTG2 (Wild Boar) 赢得底池 664,100
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：ISO Pot (隔离加注底池) · 6人多人底池 | 位置：多人夹心位（部分对手在身后）
+底池核对：行动累计与终池一致
 牌面特征：Q高面 · 无公对 · 双花听牌面（黑桃♠/梅花♣ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：顶对顶踢脚（顶对 Q，踢脚 A） (顶踢脚已校验（牌面顶牌 Q，理论最大踢脚为 A）)
 可能击败 Hero 的牌力类别：暗三 / 明三条 / 两对（公共牌组合出的任意两对） / 更大超对或更大踢脚的顶对</pre>
@@ -1920,7 +1940,7 @@ Hero 牌力：顶对顶踢脚（顶对 Q，踢脚 A） (顶踢脚已校验（牌
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814852" class="hand-card hand-row"
               data-hid="814852"
               data-url="https://pokerbankrolltracker.net/replayer/814852"
               data-has-ai="1"
@@ -1971,9 +1991,9 @@ Hero 牌力：顶对顶踢脚（顶对 Q，踢脚 A） (顶踢脚已校验（牌
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">BU (Hero) · 单张配对搭配公共牌公对（9 与 4 两对）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">100.0 BB · 中常规 (50-120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">5.76</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">100.0 BB · 中常规 (50-120bb) · IP（翻后有位置，最后行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">ISO Pot (隔离加注底池) · 3人多人底池 · SPR Flop 5.76 / Turn 3.25 / River 3.25</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -2035,7 +2055,7 @@ Hero 牌力：顶对顶踢脚（顶对 Q，踢脚 A） (顶踢脚已校验（牌
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:deepseek/deepseek-chat）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:deepseek/deepseek-chat · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814852 | 2027-01-01 23:20 UTC+8 | 100/200 NL Holdem Cash Game | 8人桌 (8人在座)
 有效筹码: 20,000 (100.0 BB) | Flop SPR≈5.6
 
@@ -2081,16 +2101,18 @@ Hero 牌力：顶对顶踢脚（顶对 Q，踢脚 A） (顶踢脚已校验（牌
 [摊牌 Showdown] (底池 9,500 → 9,500)
 - UTG2 (娱乐倾向性cs) 赢得底池 9,500
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：ISO Pot (隔离加注底池) · 3人多人底池 | 位置：IP（翻后有位置，最后行动）
+底池核对：行动累计与终池一致
 牌面特征：A高面 · 公对面（对 4） · 双花听牌面（梅花♣/红桃♥ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：单张配对搭配公共牌公对（9 与 4 两对） (不适用)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 暗三 / 明三条 / 更大两对</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 暗三 / 明三条 / 更大两对</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814854" class="hand-card hand-row"
               data-hid="814854"
               data-url="https://pokerbankrolltracker.net/replayer/814854"
               data-has-ai="1"
@@ -2141,9 +2163,9 @@ Hero 牌力：单张配对搭配公共牌公对（9 与 4 两对） (不适用)
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">SB (Meer) · 明三条 3 顶踢脚（踢脚 A）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">1750.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">4.13</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">1750.0 BB · 深筹 (&gt;120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limp-3bet Pot (溜入再加注3BP，非4BP) · 3人多人底池 · SPR Flop 4.13 / Turn 4.13 / River 4.13</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -2205,7 +2227,7 @@ Hero 牌力：单张配对搭配公共牌公对（9 与 4 两对） (不适用)
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814854 | 2027-01-01 23:21 UTC+8 | 100/200 NL Holdem Cash Game | 9人桌 (8人在座)
 有效筹码: 100,000 (500.0 BB) | Flop SPR≈0.8
 
@@ -2256,16 +2278,18 @@ Hero 牌力：单张配对搭配公共牌公对（9 与 4 两对） (不适用)
 - SB (Meer) 盖牌
 - UTG2 (Vietnam dog reg) 赢得底池 558,400
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：Limp-3bet Pot (溜入再加注3BP，非4BP) · 3人多人底池 | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：9高面 · 公对面（对 3） · 双花听牌面（红桃♥ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：明三条 3 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚（不存在更大单张踢脚）)
-可能击败 Hero 的牌力类别：四条（若对手持有与公对相同的口袋对） / 葫芦（公共牌已成对，任何暗三或匹配公对的两对组合） / 更大暗三 / 更大踢脚三条</pre>
+可能击败 Hero 的牌力类别：四条（对手持与公对相同的口袋对） / 葫芦（公共牌已成对，暗三或匹配公对的两对） / 更大暗三 / 更大踢脚三条</pre>
               </details>
             </div>
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814857" class="hand-card hand-row"
               data-hid="814857"
               data-url="https://pokerbankrolltracker.net/replayer/814857"
               data-has-ai="1"
@@ -2316,9 +2340,9 @@ Hero 牌力：明三条 3 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚�
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">SB (Hero) · 顶对（顶对 Q，踢脚 J，非顶踢脚）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">100.0 BB · 中常规 (50-120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">16.5</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">100.0 BB · 中常规 (50-120bb) · OOP（翻后无位置，先行动）</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Limped Pot (平跟底池) · 6人多人底池 · SPR Flop 16.5 / Turn 7.15 / River 2.26</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">单方亮牌（对手盖牌，非完整摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -2380,7 +2404,7 @@ Hero 牌力：明三条 3 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚�
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814857 | 2027-01-01 23:23 UTC+8 | 100/200 NL Holdem Cash Game | 8人桌 (8人在座)
 有效筹码: 20,000 (100.0 BB) | Flop SPR≈16.2
 
@@ -2430,7 +2454,9 @@ Hero 牌力：明三条 3 顶踢脚（踢脚 A） (踢脚 A 为理论顶踢脚�
 - UTG2 (没信息) 盖牌
 - SB (Hero) 赢得底池 11,800
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：Limped Pot (平跟底池) · 6人多人底池 | 位置：OOP（翻后无位置，先行动）
+底池核对：行动累计与终池一致
 牌面特征：Q高面 · 无公对 · 双花听牌面（梅花♣/方块♦ 听花，尚无成花） · 无现成顺子可能
 Hero 牌力：顶对（顶对 Q，踢脚 J，非顶踢脚） (非顶踢脚（踢脚 J 小于可能存在的 A 踢脚）)
 可能击败 Hero 的牌力类别：暗三 / 明三条 / 两对（公共牌组合出的任意两对） / 更大超对或更大踢脚的顶对</pre>
@@ -2439,7 +2465,7 @@ Hero 牌力：顶对（顶对 Q，踢脚 J，非顶踢脚） (非顶踢脚（踢
             </article>
             
 
-            <article class="hand-card hand-row"
+            <article id="hand-814865" class="hand-card hand-row"
               data-hid="814865"
               data-url="https://pokerbankrolltracker.net/replayer/814865"
               data-has-ai="1"
@@ -2490,9 +2516,9 @@ Hero 牌力：顶对（顶对 Q，踢脚 J，非顶踢脚） (非顶踢脚（踢
               <div class="review-body">
               <div class="profile-grid">
                 <div class="profile-box"><div class="profile-k">焦点玩家与牌力（代码校验）</div><div class="profile-v">UTG2 (Betlenut Whale) · 翻前 A9（杂色）</div></div>
-                <div class="profile-box"><div class="profile-k">有效筹码（决策基准）</div><div class="profile-v">500.0 BB · 深筹 (&gt;120bb)</div></div>
-                <div class="profile-box"><div class="profile-k">Flop SPR（翻牌起始）</div><div class="profile-v">不适用</div></div>
-                <div class="profile-box"><div class="profile-k">摊牌 / 结束口径</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码 &amp; 位置</div><div class="profile-v">500.0 BB · 深筹 (&gt;120bb) · 翻前结束 / 不适用</div></div>
+                <div class="profile-box"><div class="profile-k">底池类型 &amp; 各街 SPR</div><div class="profile-v">Squeeze 3BP (挤压3-Bet底池) · SPR 不适用</div></div>
+                <div class="profile-box"><div class="profile-k">摊牌 / 底池核对</div><div class="profile-v">弃牌结束（未到摊牌）</div></div>
               </div>
               <div class="two-col">
                 <div>
@@ -2527,7 +2553,7 @@ Hero 牌力：顶对（顶对 Q，踢脚 J，非顶踢脚） (非顶踢脚（踢
                 </div>
               </div>
               <details style="margin-top:12px">
-                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6）</summary>
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线与程序校验牌面（模型：openrouter:anthropic/claude-sonnet-5.6 · 合规校验通过）</summary>
                 <pre class="timeline-pre" style="margin-top:8px">Hand #814865 | 2027-01-01 23:30 UTC+8 | 100/200 NL Holdem Cash Game | 10人桌 (9人在座)
 有效筹码: 100,000 (500.0 BB)
 
@@ -2563,7 +2589,9 @@ Hero 牌力：顶对（顶对 Q，踢脚 J，非顶踢脚） (非顶踢脚（踢
 - UTG2 (Betlenut Whale) 亮牌 A♦ 9♠
 - UTG2 (Betlenut Whale) 赢得底池 120,300
 
-[程序预校验牌面与牌力]
+[程序预校验硬数据]
+底池类型：Squeeze 3BP (挤压3-Bet底池) | 位置：翻前结束 / 不适用
+底池核对：行动累计与终池一致
 牌面特征：翻前结束（未发出公共牌）
 Hero 牌力：翻前 A9（杂色） (翻前无公共牌)
 可能击败 Hero 的牌力类别：无</pre>
@@ -2685,6 +2713,13 @@ Hero 牌力：翻前 A9（杂色） (翻前无公共牌)
     });
 
     render();
+    if (location.hash && location.hash.startsWith('#hand-')) {
+      const target = document.querySelector(location.hash);
+      if (target) {
+        target.classList.add('expanded');
+        setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+    }
   })();
   </script>
 </body>
