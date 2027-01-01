@@ -304,14 +304,16 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
     updated_at = manifest.get("updated_at") or ""
     kb_stats = get_knowledge_stats()
 
-    weekly_meta = "每周一 08:00 自动汇总过去 7 天 50/100 与 100/200 的全部 100+BB 大底池牌谱（编号索引 + Claude Sonnet 深度思考周报）"
+    weekly_meta = "每周一 08:00 自动汇总过去 7 天 50/100 与 100/200 的 100–1200BB 大底池编号牌谱 + <100BB 小底池玩家池倾向规律"
     if data_dir:
         ws_path = data_dir / "weekly_summary.json"
         if ws_path.exists():
             try:
                 ws = json.loads(ws_path.read_text(encoding="utf-8"))
+                small_n = ws.get("small_pot_count")
+                small_part = f" + {small_n} 手小底池玩家池样本" if small_n is not None else ""
                 weekly_meta = (
-                    f"最新一期：{ws.get('period', '')} · 共 {ws.get('sample_count', 0)} 手 100+BB 大底池"
+                    f"最新一期：{ws.get('period', '')} · 共 {ws.get('sample_count', 0)} 手 100–1200BB 大底池{small_part}"
                     f"（更新于 {ws.get('generated_at', '')}）"
                 )
             except Exception:
@@ -326,8 +328,15 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
         bb100_50 = d.get("count_100bb_50_100")
         bb100_100 = d.get("count_100bb_100_200")
         priv = int(d.get("private_skipped", 0))
+        over = int(d.get("oversized_skipped", 0))
+        small_cnt = int(d.get("count_small_pots", 0))
         tag_50 = f'<span class="tier-big-tag blue">100+BB: {bb100_50}</span>' if bb100_50 else ""
         tag_100 = f'<span class="tier-big-tag">100+BB: {bb100_100}</span>' if bb100_100 else ""
+        meta_parts = [f"跳过私密：{priv} 局"]
+        if over > 0:
+            meta_parts.append(f"过滤 &gt;1200BB：{over} 局")
+        if small_cnt > 0:
+            meta_parts.append(f"小底池倾向样本：{small_cnt} 局")
 
         cards_html.append(
             f"""
@@ -337,7 +346,7 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
                   <span>{esc(date_str)}</span>
                   <span class="badge">UTC+8</span>
                 </div>
-                <div class="day-meta">跳过私密牌局：{priv} 局</div>
+                <div class="day-meta">{' · '.join(meta_parts)}</div>
               </div>
               <div class="tier-links">
                 <a class="tier-pill tier-100" href="poker_100_200_{esc(date_str)}.html">
@@ -367,10 +376,10 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
 <body>
   <div class="wrap-narrow">
     <header class="hero">
-      <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100+BB 周报</h1>
-      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（纯牌谱归档，无每日 AI 复盘）；每周一自动调用 Claude Sonnet 5.6 汇总全周 100+BB 大底池深度周报。</p>
+      <h1>PokerBankrollTracker 每日牌谱库 &amp; 每周 100–1200BB 周报</h1>
+      <p>每天凌晨 00:15 自动抓取前一日 50/100、100/200 与 200/400+ 公开牌局（自动过滤 &gt;1200BB 异常底池，并提取小底池玩家池统计，无每日 AI 复盘）；每周一自动调用 Claude Sonnet 5.6 汇总大底池深度复盘与小底池玩家池规律。</p>
       <div class="hero-badges">
-        <span class="badge badge-blue">⚡ 每日自动抓取 &amp; 纯牌谱归档</span>
+        <span class="badge badge-blue">⚡ 每日自动抓取（≤1200BB）&amp; 小底池统计</span>
         <span class="badge badge-teal">📋 一键复制 / 下载 GTO Wizard HH</span>
         <span class="badge badge-purple">📚 熟人档案 {kb_stats['player_profiles']} · GTO 经验 {kb_stats['solver_lessons']}</span>
       </div>
@@ -378,10 +387,10 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
 
     <div class="weekly-banner">
       <div>
-        <h2>📊 每周 100+BB 大底池深度周报（带编号索引与跳转）</h2>
+        <h2>📊 每周 100–1200BB 大底池 &amp; 小底池玩家池深度周报</h2>
         <p>{esc(weekly_meta)}</p>
       </div>
-      <a class="weekly-cta" href="weekly.html">打开本周 100+BB 周报 →</a>
+      <a class="weekly-cta" href="weekly.html">打开本周深度周报 →</a>
     </div>
 
     <main>

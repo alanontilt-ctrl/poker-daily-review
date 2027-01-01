@@ -11,9 +11,13 @@ on:
         required: false
         default: "7"
       min_pot_bb:
-        description: "最低底池 BB 阈值（默认 100）"
+        description: "大底池下限 BB（默认 100）"
         required: false
         default: "100"
+      max_pot_bb:
+        description: "大底池上限 BB（默认 1200，超过不计入）"
+        required: false
+        default: "1200"
 
 permissions:
   contents: write
@@ -43,7 +47,8 @@ jobs:
         run: |
           DAYS="${{ github.event.inputs.days || '7' }}"
           MIN_BB="${{ github.event.inputs.min_pot_bb || '100' }}"
-          python3 -u scripts/weekly_report.py --days "$DAYS" --min-pot-bb "$MIN_BB" --generate-summary
+          MAX_BB="${{ github.event.inputs.max_pot_bb || '1200' }}"
+          python3 -u scripts/weekly_report.py --days "$DAYS" --min-pot-bb "$MIN_BB" --max-pot-bb "$MAX_BB" --generate-summary
 
       - name: Commit and push updated weekly report & docs
         run: |

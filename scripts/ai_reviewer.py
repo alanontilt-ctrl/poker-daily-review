@@ -206,12 +206,42 @@ WEEKLY_JSON_SCHEMA: dict[str, Any] = {
                 "required": ["index", "hid", "date", "stakes", "focus_tag", "why_study"],
             },
         },
+        "small_pot_pool_insights": {
+            "type": "object",
+            "additionalProperties": False,
+            "properties": {
+                "pool_summary": {"type": "string"},
+                "tendencies": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "properties": {
+                            "dimension": {"type": "string"},
+                            "observation": {"type": "string"},
+                            "evidence_hids": {"type": "array", "items": {"type": "integer"}},
+                            "exploitative_adjustment": {"type": "string"},
+                            "caveat": {"type": "string"},
+                        },
+                        "required": [
+                            "dimension",
+                            "observation",
+                            "evidence_hids",
+                            "exploitative_adjustment",
+                            "caveat",
+                        ],
+                    },
+                },
+            },
+            "required": ["pool_summary", "tendencies"],
+        },
         "knowledge_base_suggestions": {"type": "array", "items": {"type": "string"}},
     },
     "required": [
         "period_headline",
         "recurring_themes",
         "top_study_hands",
+        "small_pot_pool_insights",
         "knowledge_base_suggestions",
     ],
 }
@@ -771,9 +801,12 @@ def generate_weekly_synthesis(
     records: list[dict[str, Any]],
     period_label: str,
     min_pot_bb: float = 100.0,
+    max_pot_bb: float = 1200.0,
+    small_pot_pool: dict[str, Any] | None = None,
 ) -> dict[str, Any] | None:
-    """Synthesize a crisp, numbered weekly report for all 100+BB hands using Claude Sonnet 5.6 + Extended Thinking."""
-    if not records:
+    """Synthesize a crisp, numbered weekly report for 100-1200BB hands + <100BB pool tendencies."""
+    small_samples = list((small_pot_pool or {}).get("samples") or [])
+    if not records and not small_samples:
         return None
     provider, cfg = detect_provider(is_big_pot=True)
     if not provider:
@@ -782,16 +815,21 @@ def generate_weekly_synthesis(
 
     pool_profile = load_pool_profile()
     weekly_sys = (
-        "你是一位严谨的德州扑克研究助手，负责撰写《每周 100+BB 大底池深度复盘周报》。\n"
+        f"你是一位严谨的德州扑克研究助手，负责撰写《每周 {min_pot_bb:g}-{max_pot_bb:g}BB 大底池深度复盘 & 小底池玩家池倾向周报》。\n"
         "硬性约束：\n"
         "1. 严禁结果导向与吹捧词（不得出现“优秀/亮点/完美收割/教科书/价值榨取”）。\n"
         "2. 严格依据程序预校验的 effective_stack_bb、start_pot、pot_type（区分 Limp-3bet 与 4BP）、hero_hand_category 与 showdown_type（仅双方亮牌才称完整摊牌）。\n"
         "3. 不编造具体 GTO 频率百分比或 EV 数值；不确定处写“需在求解器中核验”。\n"
-        "4. **清晰数字编号引用**：输入中每手牌都有 2 位数字编号 index（如 \"01\"、\"02\"）。\n"
+        "4. **大底池清晰数字编号引用**：输入的大底池每手牌都有 2 位数字编号 index（如 \"01\"、\"02\"，已剔除超过 "
+        f"{max_pot_bb:g}BB 的异常超大底池）。\n"
         "   - 在 recurring_themes 的 hand_indices 数组中填写关联手牌的 2 位编号（如 [\"01\", \"03\", \"07\"]）；\n"
-        "   - 在正文中引用具体手牌时，统一使用 `[01]`、`[02]` 这种方括号两位数字编号格式，便于网页自动渲染为可点击跳转徽章！\n"
+        "   - 在大底池正文中引用具体手牌时，统一使用 `[01]`、`[02]` 这种方括号两位数字编号格式，便于网页自动渲染为可点击跳转徽章；\n"
         "   - 在 top_study_hands 中挑选最值得进 GTO Wizard 核验的 6–10 手核心牌局，准确填写对应的 index（两位字符串）、hid、date、stakes、简短主题标签 focus_tag（≤10字）和复核理由 why_study（2句以内，直指核心决策点）。\n"
-        "5. 排版精炼客观、重点突出，严格按指定 JSON Schema 输出。"
+        f"5. **小底池 (<{min_pot_bb:g}BB) 玩家池倾向总结（small_pot_pool_insights）**：\n"
+        "   - 必须严格基于程序从每日抓牌中预计算的小底池统计指标（preflop / postflop / endings / archetypes）和对应小底池样本（small_pot_samples）提炼 3–5 条客观玩家池倾向（如翻前开池/Limp/冷跟/多人池结构、翻牌 C-bet 频率与尺度偏好、面对下注的弃牌/跟注/过牌加注反应、转河牌持续施压或过牌控池习惯等）。\n"
+        "   - 严禁编造未在输入中出现的统计数字或 Hand-ID；每条倾向的 evidence_hids 只能填写 small_pot_samples 里真实存在的整数 hid（最多 5 个），并在 caveat 中如实注明样本量局限或上传手牌选择偏差（例如玩家倾向只上传有波动或有争议的牌）。\n"
+        "   - exploitative_adjustment 写待验证的针对性剥削方向及成立前提，避免绝对化。\n"
+        "6. 排版精炼客观、重点突出，严格按指定 JSON Schema 输出。"
     )
 
     compact = []
@@ -820,10 +858,43 @@ def generate_weekly_synthesis(
             }
         )
 
+    compact_small = []
+    for s in small_samples[:50]:
+        compact_small.append(
+            {
+                "hid": s["hid"],
+                "date": s["date"],
+                "stakes": s["stakes"],
+                "pot_bb": s["pot_bb"],
+                "eff_stack_bb": s.get("eff_stack_bb"),
+                "pot_type": s.get("pot_type"),
+                "flop_players": s.get("flop_players"),
+                "open_size_bb": s.get("open_size_bb"),
+                "has_limp": s.get("has_limp"),
+                "has_cold_call": s.get("has_cold_call"),
+                "cbet_done": s.get("cbet_done"),
+                "cbet_size_pct": s.get("cbet_size_pct"),
+                "donk_bets": s.get("donk_bets"),
+                "check_raises": s.get("check_raises"),
+                "end_street": s.get("end_street"),
+                "ended_by_fold": s.get("ended_by_fold"),
+                "showdown_short": s.get("showdown_short"),
+                "line_tags": s.get("line_tags"),
+                "archetype_hits": s.get("archetype_hits"),
+                "hero_cards": s.get("hero_cards"),
+                "board": s.get("board"),
+            }
+        )
+
+    pool_metrics = (small_pot_pool or {}).get("metrics") or {"sample_count": 0}
     user_prompt = (
-        f"统计区间：{period_label}（筛查阈值：底池 ≥ {min_pot_bb:g} BB，50/100 与 100/200 级别），"
-        f"共 {len(compact)} 手大底池牌谱（已按底池 BB 从大到小编号为 01 ~ {len(compact):02d}）：\n\n"
-        f"{json.dumps(compact, ensure_ascii=False, indent=2)}\n"
+        f"统计区间：{period_label}（50/100 与 100/200 级别；已剔除 >{max_pot_bb:g} BB 的异常超大底池）。\n\n"
+        f"【第一部分：{min_pot_bb:g}–{max_pot_bb:g} BB 大底池牌谱（共 {len(compact)} 手，编号 01 ~ {len(compact):02d}）】\n"
+        f"{json.dumps(compact, ensure_ascii=False, indent=2)}\n\n"
+        f"【第二部分：<{min_pot_bb:g} BB 小底池玩家池统计指标（程序每日预提取汇总，共 {pool_metrics.get('sample_count', 0)} 手）】\n"
+        f"{json.dumps(pool_metrics, ensure_ascii=False, indent=2)}\n\n"
+        f"【第二部分附：<{min_pot_bb:g} BB 小底池样本明细（用于证据核对与 evidence_hids 引用，共 {len(compact_small)} 手）】\n"
+        f"{json.dumps(compact_small, ensure_ascii=False, indent=2)}\n"
     )
     if pool_profile:
         user_prompt += f"\n【牌池参考背景】\n{pool_profile}\n"
@@ -842,7 +913,9 @@ def generate_weekly_synthesis(
         raw["thinking_used"] = thought
         raw["period"] = period_label
         raw["min_pot_bb"] = min_pot_bb
+        raw["max_pot_bb"] = max_pot_bb
         raw["sample_count"] = len(compact)
+        raw["small_pot_sample_count"] = int(pool_metrics.get("sample_count") or 0)
         return raw
     except Exception as e:
         print(f"[WEEKLY] 周报 AI 综合分析生成失败，已跳过：{e}")

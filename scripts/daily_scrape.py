@@ -33,6 +33,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from scripts.hand_parser import TZ_CST, extract_rpstart, parse_hand
+from scripts.pool_analyzer import save_day_pool_stats
 from scripts.site_builder import build_all_pages
 from scripts.weekly_report import build_weekly_report
 
@@ -42,6 +43,7 @@ STATE_FILE = DATA_DIR / "state.json"
 MANIFEST_FILE = DATA_DIR / "manifest.json"
 
 DEFAULT_ANCHOR_HID = 814086
+DEFAULT_MAX_POT_BB = 1200.0
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -168,8 +170,26 @@ def find_scan_start(target_start_ms: int, anchor_hid: int) -> int:
     return start_hid
 
 
-def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
-    """Scrape all public target-stakes hands for `target_date` (YYYY-MM-DD, UTC+8)."""
+def prune_oversized_hands(day_data: dict[str, Any], max_pot_bb: float = DEFAULT_MAX_POT_BB) -> int:
+    """Remove any hands with pot_bb > max_pot_bb in place and update oversized_skipped."""
+    removed = 0
+    hands_by_tier = day_data.get("hands") or {}
+    for tier in list(hands_by_tier.keys()):
+        orig = hands_by_tier.get(tier) or []
+        kept = [h for h in orig if float(h.get("pot_bb") or 0.0) <= max_pot_bb]
+        diff = len(orig) - len(kept)
+        if diff > 0:
+            removed += diff
+            hands_by_tier[tier] = kept
+    if removed > 0:
+        day_data["oversized_skipped"] = int(day_data.get("oversized_skipped") or 0) + removed
+    else:
+        day_data.setdefault("oversized_skipped", int(day_data.get("oversized_skipped") or 0))
+    return removed
+
+
+def scrape_day(target_date: str, max_pot_bb: float = DEFAULT_MAX_POT_BB) -> tuple[dict[str, Any], int]:
+    """Scrape all public target-stakes hands (pot <= max_pot_bb) for `target_date` (YYYY-MM-DD, UTC+8)."""
     day_dt = dt.datetime.strptime(target_date, "%Y-%m-%d").replace(tzinfo=TZ_CST)
     start_ms = int(day_dt.timestamp() * 1000)
     end_ms = int((day_dt + dt.timedelta(days=1)).timestamp() * 1000)
@@ -184,6 +204,7 @@ def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
         "200_400_plus": [],
     }
     private_skipped = 0
+    oversized_skipped = 0
     past_end_streak = 0
     not_found_streak = 0
     last_in_day_hid = anchor_hid
@@ -191,7 +212,7 @@ def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
 
     hid = start_hid
     scanned = 0
-    print(f"[SCRAPE] 开始扫描 {target_date} (UTC+8)，起始 hid={start_hid}...")
+    print(f"[SCRAPE] 开始扫描 {target_date} (UTC+8)，起始 hid={start_hid}，底池上限 {max_pot_bb:g} BB...")
 
     while True:
         status, payload, ts_ms = fetch_hand_page(hid)
@@ -238,69 +259,90 @@ def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
             print(f"[WARN] 解析 hid={hid} 失败，已跳过：{e}")
             hid += 1
             continue
+
         st_key = hand.get("stakes_key")
         if st_key in buckets:
-            buckets[st_key].append(hand)
-            print(
-                f"[HIT] {target_date} {hand['time']} | hid={hid} | {hand['stakes_label']} "
-                f"| {hand['game_type']} | Pot {hand['pot']:,}"
-            )
+            pot_bb = float(hand.get("pot_bb") or 0.0)
+            if pot_bb > max_pot_bb:
+                oversized_skipped += 1
+                print(
+                    f"[SKIP >{max_pot_bb:g}BB] {target_date} {hand['time']} | hid={hid} "
+                    f"| {hand['stakes_label']} | Pot {hand['pot']:,} ({pot_bb} BB)"
+                )
+            else:
+                buckets[st_key].append(hand)
+                print(
+                    f"[HIT] {target_date} {hand['time']} | hid={hid} | {hand['stakes_label']} "
+                    f"| {hand['game_type']} | Pot {hand['pot']:,} ({pot_bb} BB)"
+                )
 
         if scanned % 100 == 0:
             print(
                 f"[PROGRESS] 已扫 {scanned} 页 (当前 hid={hid}) | "
                 f"50/100={len(buckets['50_100'])}, 100/200={len(buckets['100_200'])}, "
-                f"200/400+={len(buckets['200_400_plus'])}, private={private_skipped}"
+                f"200/400+={len(buckets['200_400_plus'])}, >{max_pot_bb:g}BB={oversized_skipped}, private={private_skipped}"
             )
         hid += 1
 
     day_data = {
         "date": target_date,
         "private_skipped": private_skipped,
+        "oversized_skipped": oversized_skipped,
+        "max_pot_bb": max_pot_bb,
         "scraped_at": dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8"),
         "hands": buckets,
     }
     return (day_data, last_in_day_hid)
 
 
-def update_manifest(day_data: dict[str, Any]) -> dict[str, Any]:
+def _manifest_entry_from_day(day_data: dict[str, Any], max_pot_bb: float) -> dict[str, Any]:
+    hands = day_data.get("hands") or {}
+    h50 = hands.get("50_100") or []
+    h100 = hands.get("100_200") or []
+    h200 = hands.get("200_400_plus") or []
+    c100bb_50 = sum(1 for h in h50 if 100.0 <= float(h.get("pot_bb") or 0) <= max_pot_bb)
+    c100bb_100 = sum(1 for h in h100 if 100.0 <= float(h.get("pot_bb") or 0) <= max_pot_bb)
+    small_cnt = sum(1 for h in (h50 + h100) if 0 < float(h.get("pot_bb") or 0) < 100.0)
+    return {
+        "date": day_data["date"],
+        "count_50_100": len(h50),
+        "count_100_200": len(h100),
+        "count_200_400_plus": len(h200),
+        "count_100bb_50_100": c100bb_50,
+        "count_100bb_100_200": c100bb_100,
+        "count_small_pots": small_cnt,
+        "oversized_skipped": int(day_data.get("oversized_skipped") or 0),
+        "private_skipped": int(day_data.get("private_skipped") or 0),
+    }
+
+
+def update_manifest(day_data: dict[str, Any], max_pot_bb: float = DEFAULT_MAX_POT_BB) -> dict[str, Any]:
     manifest = load_json(MANIFEST_FILE, {"days": [], "updated_at": ""})
     existing_days: list[dict[str, Any]] = [
         d for d in manifest.get("days", []) if d.get("date") != day_data["date"]
     ]
-    # Normalize existing entries (remove legacy daily AI counts & backfill 100+BB counts)
     cleaned_days: list[dict[str, Any]] = []
     for d in existing_days:
-        entry = {k: v for k, v in d.items() if k not in {"reviewed_50_100", "reviewed_100_200"}}
-        if "count_100bb_50_100" not in entry or "count_100bb_100_200" not in entry:
-            hp = DATA_DIR / f"hands_{entry['date']}.json"
-            if hp.exists():
-                hd = load_json(hp, {})
-                hmap = hd.get("hands") or {}
-                entry["count_100bb_50_100"] = sum(
-                    1 for h in hmap.get("50_100", []) if float(h.get("pot_bb") or 0) >= 100.0
-                )
-                entry["count_100bb_100_200"] = sum(
-                    1 for h in hmap.get("100_200", []) if float(h.get("pot_bb") or 0) >= 100.0
-                )
-        cleaned_days.append(entry)
+        hp = DATA_DIR / f"hands_{d['date']}.json"
+        if hp.exists():
+            hd = load_json(hp, {})
+            removed = prune_oversized_hands(hd, max_pot_bb=max_pot_bb)
+            if removed > 0:
+                print(f"[PRUNE] 历史日期 {d['date']} 过滤掉 {removed} 手 >{max_pot_bb:g}BB 底池")
+                save_json(hp, hd)
+            ps = save_day_pool_stats(DATA_DIR, hd)
+            print(f"[POOL] {d['date']} 小底池(<100BB) 玩家池统计已更新：{ps['metrics']['sample_count']} 手")
+            cleaned_days.append(_manifest_entry_from_day(hd, max_pot_bb))
+        else:
+            entry = {k: v for k, v in d.items() if k not in {"reviewed_50_100", "reviewed_100_200"}}
+            cleaned_days.append(entry)
 
-    hands = day_data["hands"]
-    count_100bb_50 = sum(1 for h in hands.get("50_100", []) if float(h.get("pot_bb") or 0) >= 100.0)
-    count_100bb_100 = sum(1 for h in hands.get("100_200", []) if float(h.get("pot_bb") or 0) >= 100.0)
-    cleaned_days.append(
-        {
-            "date": day_data["date"],
-            "count_50_100": len(hands.get("50_100", [])),
-            "count_100_200": len(hands.get("100_200", [])),
-            "count_200_400_plus": len(hands.get("200_400_plus", [])),
-            "count_100bb_50_100": count_100bb_50,
-            "count_100bb_100_200": count_100bb_100,
-            "private_skipped": int(day_data.get("private_skipped", 0)),
-        }
-    )
+    ps_target = save_day_pool_stats(DATA_DIR, day_data)
+    print(f"[POOL] {day_data['date']} 小底池(<100BB) 玩家池统计已生成：{ps_target['metrics']['sample_count']} 手")
+    cleaned_days.append(_manifest_entry_from_day(day_data, max_pot_bb))
     cleaned_days.sort(key=lambda d: d["date"], reverse=True)
     manifest["days"] = cleaned_days
+    manifest["max_pot_bb"] = max_pot_bb
     manifest["updated_at"] = dt.datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M:%S UTC+8")
     save_json(MANIFEST_FILE, manifest)
     return manifest
@@ -310,29 +352,41 @@ def main() -> None:
     yesterday_cst = (dt.datetime.now(TZ_CST) - dt.timedelta(days=1)).strftime("%Y-%m-%d")
     parser = argparse.ArgumentParser(description="PokerBankrollTracker 每日手牌抓取与纯牌谱站点生成")
     parser.add_argument("--date", default=yesterday_cst, help="目标日期 YYYY-MM-DD (UTC+8)，默认昨天")
+    parser.add_argument("--max-pot-bb", type=float, default=DEFAULT_MAX_POT_BB, help="最大底池 BB 上限（默认 1200，超过不抓取）")
     parser.add_argument("--rebuild-only", action="store_true", help="跳过网络抓取，仅基于本地 data/ 重建 HTML")
-    parser.add_argument("--weekly-summary", action="store_true", help="立即调用 AI 刷新每周 100+BB 周报")
+    parser.add_argument("--weekly-summary", action="store_true", help="立即调用 AI 刷新每周 100-1200BB 周报")
     args = parser.parse_args()
 
     target_date = args.date.strip()
+    max_pot_bb = float(args.max_pot_bb)
     hands_file = DATA_DIR / f"hands_{target_date}.json"
 
     if args.rebuild_only:
         day_data = load_json(hands_file, None)
         if not day_data:
             raise SystemExit(f"找不到本地数据文件: {hands_file}")
+        removed = prune_oversized_hands(day_data, max_pot_bb=max_pot_bb)
+        if removed > 0:
+            print(f"[PRUNE] {target_date} 过滤掉 {removed} 手 >{max_pot_bb:g}BB 底池")
+            save_json(hands_file, day_data)
         print(f"[REBUILD] 加载本地数据 {hands_file}")
     else:
-        day_data, last_hid = scrape_day(target_date)
+        day_data, last_hid = scrape_day(target_date, max_pot_bb=max_pot_bb)
         save_json(hands_file, day_data)
         state = load_json(STATE_FILE, {})
         if not state.get("last_date") or target_date >= state.get("last_date", ""):
             save_json(STATE_FILE, {"last_hid": last_hid, "last_date": target_date})
 
-    manifest = update_manifest(day_data)
+    manifest = update_manifest(day_data, max_pot_bb=max_pot_bb)
     build_all_pages(DATA_DIR, DOCS_DIR, manifest)
-    build_weekly_report(DATA_DIR, DOCS_DIR, manifest, generate_summary=args.weekly_summary)
-    print(f"[DONE] {target_date} 处理完成！纯牌谱日常页面与 100+BB 周报索引已更新至 {DOCS_DIR}")
+    build_weekly_report(
+        DATA_DIR,
+        DOCS_DIR,
+        manifest,
+        max_pot_bb=max_pot_bb,
+        generate_summary=args.weekly_summary,
+    )
+    print(f"[DONE] {target_date} 处理完成！纯牌谱日常页面、小底池玩家池统计与 100-{max_pot_bb:g}BB 周报索引已更新至 {DOCS_DIR}")
 
 
 if __name__ == "__main__":

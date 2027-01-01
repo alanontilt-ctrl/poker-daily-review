@@ -4,14 +4,13 @@
 
 ## 自动运行节奏（省钱 + 高密度学习）
 
-1. **每日自动抓取（零 AI 费用）** — `.github/workflows/daily_scrape.yml`
-   - 每天北京时间 `00:15` 自动抓取前一日上传的 **50/100**、**100/200**、**200/400+** 公开牌局。
-   - **默认不调用任何 AI API（零费用）**，仅运行确定性数学引擎（`scripts/hand_facts.py`）计算有效筹码、Flop/Turn/River SPR、逐街底池/赔率/MDF、精确踢脚与阻断牌，并生成中文行动线、官方回放直链、**一键复制/下载 GTO Wizard HH** 与 `🔥 100+BB` 标记。
-2. **每周 100+BB AI 深度周报** — `.github/workflows/weekly_report.yml`
-   - 每周一北京时间 `08:00`（支持随时手动触发）自动汇总过去 7 天所有 **`50/100` 与 `100/200` 中底池 ≥ 100BB** 的重磅牌谱。
-   - 仅调用一次 **OpenRouter + Claude Sonnet 5.6（开启 Extended Thinking 深度推理）**，输出杂志级排版周报（`docs/weekly.html`）：
-     - 按底池 BB 数从大到小自动分配 **`[01]`、`[02]` ... 连续编号**。
-     - 周报正文、高频主题卡片、Top 重点核验清单里的每一个 `[01]` 编号都是**可点击跳转徽章**，一键直达底部对应完整牌谱卡片（含逐街行动线、底池赔率、GTO Wizard HH 一键复制/下载、官方回放原链）。
+1. **每日自动抓取（零 AI 费用 · 自动过滤 >1200BB）** — `.github/workflows/daily_scrape.yml`
+   - 每天北京时间 `00:15` 自动抓取前一日上传的 **50/100**、**100/200**、**200/400+** 公开牌局，自动跳过 **底池 > 1200BB** 的异常超大底池。
+   - **完全无每日 AI 复盘（零费用）**，仅生成纯牌谱归档页（中文行动线、代码校验硬数据、一键复制/下载 GTO Wizard HH），并自动从当日 **<100BB 小底池** 提取玩家池倾向统计数据保存到 `data/pool_stats_<日期>.json`。
+2. **每周 100–1200BB 大底池 & 小底池玩家池深度周报** — `.github/workflows/weekly_report.yml`
+   - 每周一北京时间 `08:00`（支持随时手动触发）自动汇总过去 7 天 `50/100` 与 `100/200` 中：
+     - **100–1200BB 大底池**：按底池 BB 从大到小编号 `[01]`、`[02]` ...，全页可点击跳转至底部完整牌谱与官方回放。
+     - **<100BB 小底池玩家池倾向规律**：汇总全周每日预提取的翻前开池/Limp/冷跟/多人池率、翻牌 C-bet 频率与尺度、面对 C-bet 弃牌/跟注/加注率、过牌加注/Donk/控池率，并由 Claude Sonnet 5.6 提炼客观规律与附带 `#Hand-ID` 证据链接的待验证剥削思路。
 
 ---
 
@@ -52,10 +51,11 @@ scripts/
   daily_scrape.py                    # 锚点+二分定位 -> 顺序抓取 -> 网页生成
   hand_parser.py                     # 解析 rpStart JSON -> 中文行动线与 PokerStars HH
   hand_facts.py                      # 确定性数学/牌力/底池审计/对手备注引擎
+  pool_analyzer.py                   # 每日小底池(<100BB)玩家池行为倾向提取与周度聚合
   knowledge_loader.py                # 知识库加载与动态检索
-  ai_reviewer.py                     # OpenRouter Claude Sonnet / Gemini 推理与合规校验
-  site_builder.py                    # 首页与每日牌局静态页面生成
-  weekly_report.py                   # 每周 100+BB 编号周报生成器
+  ai_reviewer.py                     # OpenRouter Claude Sonnet / Gemini 周报推理
+  site_builder.py                    # 首页与纯牌谱每日页面生成
+  weekly_report.py                   # 每周 100-1200BB 大底池 & 小底池玩家池周报生成器
 data/                                # 每日牌局 JSON、状态游标与周报缓存
 docs/                                # GitHub Pages 静态站点输出（index.html / weekly.html 等）
 ```
