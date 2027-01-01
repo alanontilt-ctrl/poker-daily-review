@@ -884,10 +884,7 @@ def to_pokerstars_hh(
                 last_aggressor = s
                 ai = " and is all-in" if code == "ra" else ""
                 lines.append(f"{pname}: raises ${inc} to ${val}{ai}")
-            elif code == "unc":
-            pot = max(0, pot - val)
-            total_contrib[seat] = max(0, total_contrib.get(seat, 0) - val)
-        elif code == "show":
+            elif code == "show":
                 shown_seats.add(s)
             elif code == "muck":
                 mucked_seats.add(s)
