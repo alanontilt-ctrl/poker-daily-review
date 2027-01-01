@@ -202,7 +202,7 @@ a:hover { text-decoration: underline; }
     <a class="back-link" href="index.html">← 返回每日汇总目录</a>
     <header class="hero">
       <h1>50/100 级别每日公开牌局 · AI 深度复盘 (2026-12-31)</h1>
-      <p>日期：2026-12-31 (UTC+8) · 共 <strong>23</strong> 局 50/100 公开牌局（已完成 AI 复盘 <strong>2</strong> 局；当日跳过私密牌局 268 局）</p>
+      <p>日期：2026-12-31 (UTC+8) · 共 <strong>23</strong> 局 50/100 公开牌局（已完成 AI 复盘 <strong>23</strong> 局；当日跳过私密牌局 268 局）</p>
       <div class="hero-badges">
         <span class="badge badge-teal">🤖 逐街 GTO &amp; 实战复盘</span>
         <span class="badge badge-blue">⚡ 一键复制 PokerStars HH 导入 GTO Wizard</span>
@@ -423,7 +423,7 @@ Board [6s 6h 5s Qh 2c]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814100"
               data-url="https://pokerbankrolltracker.net/replayer/814100"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -431,7 +431,7 @@ Board [6s 6h 5s Qh 2c]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814100</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B+</span>
                       <span class="muted mono" style="font-size:12px">00:28</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -493,12 +493,61 @@ Board [5s 7h Kd Ts]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 K75T牌面OOP重注施压，剥削性诈唬成功拿池</span>
+              <span class="tag-chip">SRP单挑</span><span class="tag-chip">OOP双枪诈唬</span><span class="tag-chip">筹码未记录</span><span class="tag-chip">近满池施压</span><span class="tag-chip">剥削打法</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">UTG (Kidd) · A♥3♥</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">SRP 单挑池 · OOP · 转牌赢池</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814100:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 16:28:40 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">9人桌7人在座时UTG实为等效LJ，A♥3♥属于标准的3bb开池范围。在50/100线下局中3.0bb尺寸兼顾隔离后位与控制底池。LJ冷跟300后底池750（筹码深度与SPR未记录），LJ范围通常较封顶，缺少部分AA/KK/AK，更多由中小口袋对、同花连张及部分同花百老汇构成。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">K♦7♥5♠彩虹面显著偏向UTG的范围与坚果优势（AA/KK/AK/KQ等）。A♥3♥带有后门红桃同花与后门顺子潜力（2/4）及A高，下注200（27%底池）是标准且高效的小额持续下注，既能低成本否决对手杂牌权益，又迫使LJ在约79%的MDF下携带弱对子与浮跟牌进入转牌。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">T♠进一步巩固UTG范围优势，但A♥3♥的后门同花与顺子均已落空，面对K/T及口袋对子仅余约3张A出张（胜率约7%且受AK/AT压制）。GTO下OOP近满池（96%底池）双枪会优先使用黑桃听牌或顺子听牌诈唬，纯空气A♥3♥多倾向过牌放弃；不过近满池诈唬仅需约49%弃牌率，剥削实战中逼迫对手大量5x/7x与中小对子弃牌效果突出。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">摊牌 Showdown</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">LJ在转牌面对近满池重注弃牌，UTG赢下2,250底池并主动亮出A♥3♥。在常客（如大陸reg、HK reg）在座的50/100牌桌上，主动亮出无听牌纯诈唬会立刻放大自身激进形象，这可能提升未来价值牌被抓鸡的支付率，同时也要求后续收敛低权益的连续重注诈唬。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>筹码未记录，建议在GTO Wizard(app.gtowizard.com)选100bb及200bb Cash、LJ开池vs HJ跟注（对应9人桌7人在座UTG vs LJ），查看K♦7♥5♠翻牌A3hh小额c-bet频率，及T♠转牌OOP大尺寸下注的诈唬组合选取。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814100:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 16:28:40 ET
 Table &#x27;PBT_814100&#x27; 9-max Seat #7 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 2: LJ ($10000 in chips)
@@ -530,9 +579,19 @@ Kidd collected $2250 from pot
 *** SUMMARY ***
 Total pot $2250 | Rake $0
 Board [5s 7h Kd Ts]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>K75T转牌96%底池重注仅需约49%弃牌率即可盈亏平衡，非常适合打击对手在27%翻牌小额下注后过度跟注的封顶范围。</li><li>GTO极化双枪优先选择带听牌权益的组合（黑桃FD、QJ/J9/98/86等），A♥3♥后门全断时属于偏激进的边缘诈唬，不宜过度扩频。</li><li>牌局缺少有效筹码与SPR记录，若处于深筹码（如200bb+）环境，OOP用无听牌牌型近满池施压一旦遭遇跟注或加注将面临高风险。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在50/100线下局面对LJ冷跟，对手翻牌对27%小额下注常以弱对子和浮跟牌过宽跟注，转牌T♠面对近满池重注则容易过度弃牌，这是本手高EV的核心。因已亮出A♥3♥，后续面对桌上常客宜收紧无听牌转牌诈唬，并适当加大价值牌重注尺度。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814100 | 2026-12-31 00:28 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-helium）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814100 | 2026-12-31 00:28 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
 
 [玩家与已知信息]
 - SB (4321): 筹码未记录
@@ -565,6 +624,7 @@ Board [5s 7h Kd Ts]">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 2,250 → 2,250)
 - UTG (Kidd) 亮牌 A♥ 3♥
 - UTG (Kidd) 赢得底池 2,250</pre>
+              </details>
             </div>
             </article>
             
@@ -741,7 +801,7 @@ Total pot $6250 | Rake $0">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814107"
               data-url="https://pokerbankrolltracker.net/replayer/814107"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -749,7 +809,7 @@ Total pot $6250 | Rake $0">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814107</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B+</span>
                       <span class="muted mono" style="font-size:12px">00:43</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -819,12 +879,61 @@ Board [3c Th 6c 9s 8d]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 翻前冷跟与转牌大尺度价值下注的实战对抗复盘</span>
+              <span class="tag-chip">多人底池</span><span class="tag-chip">同花听牌</span><span class="tag-chip">转牌阻击</span><span class="tag-chip">口袋对子</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (HK reg) · A♣ 8♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">单挑/多人 3-Bet Pot 衍生底池 · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814107:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 16:43:55 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">HJ (Kidd) 在 HJ 位置以 2♣ 2♦ 进行 3bb 的标准开池加注，BU 持 A♣ 8♣ 选择在有利位置跟注，SB 随后补齐。在 50/100 级别中，A8s 在 IP 对阵前位/中位 Open 时属于边缘防守或跟注范围，带有一张强 A 和后门同花潜力，符合 GTO 频率。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面 3♣ T♥ 6♣ 极具动态性，带有双同花听牌。SB、HJ 和 BU 均选择过牌。在有多人底池倾向的牌面中，HJ 作为预先加注者选择过牌保护自身整体范围，BU 在 IP 节点选择过牌掌控底池大小并等待转牌的机会。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌发出 9♠，牌面变为 3♣ T♥ 6♣ 9♠。SB 过牌后，HJ 突然重注 1,000（100% 底池），展示出极强的进攻性。BU 持 A♣ 8♣ 拥有坚果同花听牌以及后台高牌补牌，在面对满底池重压时，跟注 1,000 具有极佳的隐含赔率与胜率支撑，跟注非常果断且符合逻辑。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">河牌 8♦ 落下，公共牌最终定格为 3♣ T♥ 6♣ 9♠ 8♦。HJ 选择过牌，放弃继续施压。BU 此时击中对 8 且带 A 高牌，面对过牌选择过牌摊牌。由于错失同花且没有足够价值去打出薄价值下注，过牌是标准且稳健的决定，最终顺利赢得底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 Cash Game 100bb 深度，查找 BTN vs HJ 的 SRP (Single Raised Pot) 节点，重点关注带有同花听牌 (Flush Draw) 的 Flop 和 Turn 策略。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814107:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 16:43:55 ET
 Table &#x27;PBT_814107&#x27; 9-max Seat #3 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 2: CO ($10000 in chips)
@@ -864,9 +973,19 @@ HK reg collected $3000 from pot
 *** SUMMARY ***
 Total pot $3000 | Rake $0
 Board [3c Th 6c 9s 8d]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在多人或大底池的转牌面对满池重压时，持有强听牌（如 NUT听牌）且具有位置优势的组合可以强力跟注。</li><li>线下 50/100 局中，翻前防守边际牌（如 A8s）需结合对手倾向，位置优势是决定是否跟注的核心要素。</li><li>河牌未中听牌但通过对子收到底池时，保持冷静过牌摊牌是避免盲目诈唬的最佳策略。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 现金局中，对手在转牌打出 100% 底池的频率通常倾向于价值牌或超强听牌。当己方持有坚果同花听牌（如 A♣ 8♣ 带有后门潜力）时，对手的过分激进反而为我们提供了极佳的隐含赔率。对抗此类常规玩家，精准计算听牌的补牌数与底池赔率是剥削的关键。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814107 | 2026-12-31 00:43 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814107 | 2026-12-31 00:43 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
 
 [玩家与已知信息]
 - SB: 筹码未记录
@@ -907,6 +1026,7 @@ Board [3c Th 6c 9s 8d]">📋 复制 GTO Wizard HH</button>
 - BU (HK reg) 亮牌 A♣ 8♣
 - HJ (Kidd) 盖牌
 - BU (HK reg) 赢得底池 3,000</pre>
+              </details>
             </div>
             </article>
             
@@ -914,7 +1034,7 @@ Board [3c Th 6c 9s 8d]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814108"
               data-url="https://pokerbankrolltracker.net/replayer/814108"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -922,7 +1042,7 @@ Board [3c Th 6c 9s 8d]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814108</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">00:44</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -988,12 +1108,53 @@ Board [5d 8d As 8c]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 UTG持AQ在A高牌面多路底池精准价值下注，转牌大尺度顺利收池</span>
+              <span class="tag-chip">多人底池</span><span class="tag-chip">A高牌面</span><span class="tag-chip">持续下注</span><span class="tag-chip">价值提取</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">UTG (Kidd) · A♦ Q♥</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">筹码未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">单次加注多人底池 · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814108:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 16:44:51 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">UTG 位置手持 A♦ Q♥ 标准加注至 3bb (300) 极其稳妥。面对 CO 跟注与 BB 防守，形成一个 3-Way 的多人底池。AQo 在 UTG 面对深筹或标准现金局开池属于常规范围顶端的强牌，无需调整。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop [5♦ 8♦ A♠]</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">面对 BB 过牌，UTG 在多人底池（3-Way）击中顶对次踢脚（TPGK），选择下注 400（42% 底池）非常合理。在有多人参与的 A 高干燥/半湿润牌面上，顶对需要开始薄价值提取，并对有同花听牌和两对可能的对手施加压力，小尺度下注性价比极高。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn [5♦ 8♦ A♠ 8♣]</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌发出一张 8♣，使公共牌面出现对子（8-8），削弱了部分对手潜在的 8x 组合，同时场上出现两对或听牌未中的可能。UTG 选择下注 1,500（70% 底池），这是一个极佳的大尺度发力点，成功施压并迫使 CO 和 BB 放弃了所有弱 A、听牌及中对，直接拿下面池，避免了河牌的复杂局面。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 100bb 或 200bb 筹码深度的 UTG Open 节点，模拟 CO 与 BB 共同 Call 的 3-Way 翻牌圈。重点观察在 5d 8d As 牌面上，UTG 面对多人过牌时的小尺度 C-bet 频率与范围构建。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814108:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 16:44:51 ET
 Table &#x27;PBT_814108&#x27; 9-max Seat #6 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 2: LJ ($10000 in chips)
@@ -1029,9 +1190,19 @@ Kidd collected $3650 from pot
 *** SUMMARY ***
 Total pot $3650 | Rake $0
 Board [5d 8d As 8c]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在 50/100 级别多人底池中，拿到顶对次踢脚（如 AQ）在 A 高牌面具备极强的范围优势，翻牌前进行小尺度 C-bet 价值提取极为高效。</li><li>转牌面出现对子时，若对手过牌，利用较大尺度（70%左右）进行施压，能有效剥夺听牌的底池赔率并惩罚中间牌。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 现金局的多人底池中，线下常规玩家（reg）面对转牌的大尺度二次开火（70% Pot），往往会严格弃掉大部分弱 A 和中对。UTG 这里使用大尺度下注不仅能最大化对听牌的惩罚，还能直接高效地在转牌收池，免受河牌潜在成牌的威胁。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814108 | 2026-12-31 00:44 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814108 | 2026-12-31 00:44 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
 
 [玩家与已知信息]
 - SB (4321): 筹码未记录
@@ -1068,6 +1239,7 @@ Board [5d 8d As 8c]">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 3,650 → 3,650)
 - UTG (Kidd) 亮牌 A♦ Q♥
 - UTG (Kidd) 赢得底池 3,650</pre>
+              </details>
             </div>
             </article>
             
@@ -1075,7 +1247,7 @@ Board [5d 8d As 8c]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814121"
               data-url="https://pokerbankrolltracker.net/replayer/814121"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1083,7 +1255,7 @@ Board [5d 8d As 8c]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814121</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">01:05</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -1151,12 +1323,61 @@ Board [Ac Kh 7h Ts 6d]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 22BB浅筹码三方底池：BU口袋十精准抓鸡夺冠</span>
+              <span class="tag-chip">浅筹码</span><span class="tag-chip">3-Bet Pot</span><span class="tag-chip">转牌抓鸡</span><span class="tag-chip">Pocket Tens</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (Kidd) · T♥T♦</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">22.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">1.2</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · IP · 多人翻后</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814121:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 17:05:51 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">在 22BB 的浅筹码深度下，BU 持 T-T 选择 3-Bet 至 4BB 是标准的价值与挤压动作，既能隔离 LJ 的平跟，也能有效建立底池。SB 与 LJ 随后跟注，形成多人 3BP，底池迅速膨胀至 1,300。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面 A♣ K♥ 7♥ 对 BU 的 3-Bet 范围非常有利（涵盖大量 AK、AA、KK、AQ 等坚果与强牌），但 T-T 在此牌面属于高牌落后且面临双高张压力的中等对子。三方过牌非常合理，控制底池并等待转牌变化。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌 T♠ 带来天大的好消息，BU 击中暗三条（Set of Tens）。面对 SB 在 22BB 浅筹码下直接全下 1,800（超 138% 底池），BU 拥有绝对坚果级别的盲注对抗牌力（虽面有 A 和 K 的两对或听牌可能），秒速跟注是完美且唯一的正确选择。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">河牌 6♦ 为安全牌，牌面最终定格为 A♣ K♥ 7♥ T♠ 6♦。BU 的暗三条在摊牌时轻松战胜 SB 的 A♦8♠ 顶对，成功拿下 4,900 的底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 20BB 左右的 BTN vs LJ/SB 3-Bet Pot 节点，重点核对 A 高牌面（A-K-7）下的策略，尤其是面对 OOP 超大注时的防守范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814121:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 17:05:51 ET
 Table &#x27;PBT_814121&#x27; 9-max Seat #1 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 2: SB ($2200 in chips)
@@ -1194,9 +1415,19 @@ Kidd collected $4900 from pot
 *** SUMMARY ***
 Total pot $4900 | Rake $0
 Board [Ac Kh 7h Ts 6d]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>浅筹码（22BB）3-Bet Pot 中，口袋对子如 T-T 翻前必须积极构建底池。</li><li>转牌面出现暗三条（Set）时，面对短筹码对手的超池全下，应当毫无留恋地直接全额跟注。</li><li>注意防范听牌与两对，但在浅 SPR 下，暗三条即是绝对的坚果或准坚果，价值拉满。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下 50/100 级别中，短筹码娱乐玩家在翻前平跟后面对 3-Bet 往往范围较宽（包含大量弱 A 或杂毛高牌）。当他们在 A 高牌面上在转牌直接超池全下时，经常伴随两对或弱 A 的过度自信。BU 持暗三条进行快打与抓鸡是高效率惩罚对手过激表现的标准打法。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814121 | 2026-12-31 01:05 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814121 | 2026-12-31 01:05 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
 有效筹码: 2,200 (22.0 BB) | Flop SPR≈1.2
 
 [玩家与已知信息]
@@ -1237,6 +1468,7 @@ Board [Ac Kh 7h Ts 6d]">📋 复制 GTO Wizard HH</button>
 - BU (Kidd) 亮牌 T♥ T♦
 - SB 盖牌
 - BU (Kidd) 赢得底池 4,900</pre>
+              </details>
             </div>
             </article>
             
@@ -1244,7 +1476,7 @@ Board [Ac Kh 7h Ts 6d]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814133"
               data-url="https://pokerbankrolltracker.net/replayer/814133"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1252,7 +1484,7 @@ Board [Ac Kh 7h Ts 6d]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814133</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">01:15</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -1316,12 +1548,61 @@ Board [Ac 6d Ts Kd 6h]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 BB位利用超大尺度河牌施压成功拿下深筹底池</span>
+              <span class="tag-chip">盲注对局</span><span class="tag-chip">转牌延迟持续下注</span><span class="tag-chip">河牌超大尺度</span><span class="tag-chip">剥削性诈唬</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BB (Kidd) · Q♣6♠</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">筹码未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">单挑底池 · SRP · OOP</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814133:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 17:15:55 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">5人桌中 SB 选择补齐小盲，BB (Kidd) 持有 Q6o 在大盲位直接过牌进入底池，符合标准防守策略，底池保持单挑局面。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop [A♣ 6♦ T♠]</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">面对 A 高牌面且 SB 过牌，BB 拥有底对 6，选择过牌控制底池并保护自身在 BB 位的弱范围，符合 GTO 基础策略。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn [A♣ 6♦ T♠ K♦]</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌掉落 K，牌面变为 A-K-T-6，SB 再次过牌。此时 BB 中两对（6和K没有，但6与公共牌面构成底对，抱歉此处为6和T、A组合，实际底牌Q6中6是底对），BB选择下注 100% 底池施压，利用 K 的到来和对手弱范围进行强力进攻。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River [A♣ 6♦ T♠ K♦ 6♥]</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">河牌发下 6♥，让 BB 击中暗三条（6-6-6），牌面极具欺骗性。BB 选择下注 200% 底池（1,200入3,000底池），利用超大尺度向对手的 A 或两对施加极大压力，成功迫使对手跟注并赢得底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 SRP 节点，SB Limp 后的 BB Check 范围，重点研究在 A-high 牌面上当对手在转牌和河牌持续过牌时，如何构建两对或更小对子的诈唬与价值平衡。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814133:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 17:15:55 ET
 Table &#x27;PBT_814133&#x27; 9-max Seat #8 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 6: UTG ($10000 in chips)
@@ -1355,9 +1636,19 @@ Kidd collected $3000 from pot
 *** SUMMARY ***
 Total pot $3000 | Rake $0
 Board [Ac 6d Ts Kd 6h]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在单挑盲注对局中，利用转牌和河牌的动态变化果断开火，能有效惩罚过牌范围过宽的对手。</li><li>在河牌使用 200% 底池的超大尺度（Polarized 极化尺度）能够最大化强牌的价值。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 级别的线下现金局中，面对 SB 补齐 Limp 的常规玩家，其范围通常包含大量中小牌和边缘牌。在转牌和河牌连续施压，特别是使用超大尺度下注时，极易让对手的弱对子或中等牌力陷入痛苦的弃牌抉择或被迫抓鸡。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814133 | 2026-12-31 01:15 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (5人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814133 | 2026-12-31 01:15 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (5人在座)
 
 [玩家与已知信息]
 - SB (大陸reg): 筹码未记录
@@ -1393,6 +1684,7 @@ Board [Ac 6d Ts Kd 6h]">📋 复制 GTO Wizard HH</button>
 - BB (Kidd) 亮牌 Q♣ 6♠
 - SB (大陸reg) 盖牌
 - BB (Kidd) 赢得底池 3,000</pre>
+              </details>
             </div>
             </article>
             
@@ -1400,7 +1692,7 @@ Board [Ac 6d Ts Kd 6h]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814134"
               data-url="https://pokerbankrolltracker.net/replayer/814134"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1408,7 +1700,7 @@ Board [Ac 6d Ts Kd 6h]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814134</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-std">优秀</span>
                       <span class="muted mono" style="font-size:12px">01:16</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -1460,12 +1752,37 @@ Total pot $1550 | Rake $0">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 标准3-Bet诈唬隔离，高效施压CO常规玩家</span>
+              <span class="tag-chip">3-Bet Pot</span><span class="tag-chip">翻前隔离</span><span class="tag-chip">深筹策略</span><span class="tag-chip">位置优势</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (Kidd) · A♣ Q♥</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · Preflop未完结</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814134:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 17:16:24 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">CO位置常规玩家开池3bb，BU持AQo（A♣Q♥）进行11bb的3-Bet隔离是标准且极具盈利的GTO打法。AQo拥有极强的高牌阻断效应（Blocker），能有效压制CO的RFI（首入局）范围，并充分利用位置优势。此尺度（11bb）在50/100级别能够给对手施加足够压力，迫使对方放弃大部分边缘非对子牌，直接拿下可观的死钱底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 Cash Game 100bb/200bb 深度，查看 BU vs CO 的 Preflop 3-Bet 矩阵，重点关注 AQo 在面对 CO 开池时的 3-Bet 频率与混合策略。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814134:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 17:16:24 ET
 Table &#x27;PBT_814134&#x27; 9-max Seat #1 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 6: SB ($10000 in chips)
@@ -1487,9 +1804,19 @@ Kidd: shows [Ac Qh]
 Kidd collected $1550 from pot
 *** SUMMARY ***
 Total pot $1550 | Rake $0">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在按钮位（BU）面对常规玩家的CO开池，AQo是标准的3-Bet价值/半诈唬候选牌。</li><li>采用约11bb的3-Bet尺度能有效剥夺对手的实现 equity（权益）空间。</li><li>充分利用位置优势和A、Q的阻断牌效应，在翻前高效积累底池。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在50/100中高额现金局中，常规玩家（reg）的CO开池范围通常较宽。使用AQo进行3-Bet不仅符合GTO均衡，还能有效施压对手的弃牌率（Fold to 3-Bet）。若对手面对3-Bet弃牌率过高，可适当提高此类非强对子高牌的3-Bet频率进行剥削。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814134 | 2026-12-31 01:16 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (5人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814134 | 2026-12-31 01:16 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (5人在座)
 
 [玩家与已知信息]
 - SB: 筹码未记录
@@ -1511,6 +1838,7 @@ Total pot $1550 | Rake $0">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 1,550 → 1,550)
 - BU (Kidd) 亮牌 A♣ Q♥
 - BU (Kidd) 赢得底池 1,550</pre>
+              </details>
             </div>
             </article>
             
@@ -1518,7 +1846,7 @@ Total pot $1550 | Rake $0">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814157"
               data-url="https://pokerbankrolltracker.net/replayer/814157"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1526,7 +1854,7 @@ Total pot $1550 | Rake $0">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814157</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A</span>
                       <span class="muted mono" style="font-size:12px">02:03</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -1591,12 +1919,53 @@ Board [Ah Kc 5s 4s]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 LJ持有AA在AK5牌面上三条街价值最大化，转牌重注打穿对手范围</span>
+              <span class="tag-chip">深筹3BP</span><span class="tag-chip">价值最大化</span><span class="tag-chip">坚果优势</span><span class="tag-chip">阻断牌</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">LJ (Kidd) · A♣ A♦</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">筹码未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814157:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 18:03:49 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">UTG 常客开池 3bb，LJ 在 LJ 位置持 A♣ A♦ 标准 3-Bet 至 11bb（约 3.6x 尺寸），兼具极佳的剥削价值与范围保护。面对 UTG 的跟注，成功把底池做大并确立了绝对的范围优势和坚果优势。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面 [A♥ K♣ 5♠]，UTG 过牌，LJ 使用了 26% 底池的小尺度（600）进行延续下注。在 A-K-x 这种对 IP 3-bettor 极其有利的干牌面上，用顶级坚果（甚至绝对坚果）采取小尺度进攻可以高效诱导 UTG 的中对、KQ/AJ 等边缘牌或同花听牌跟注，保持对手范围不崩塌。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌发出一张 [4♠]，带来了一张黑桃听牌。UTG 再次过牌，LJ 选择重注 3,100（87% 底池）。面对转牌出现的听牌可能以及对手范围里大量的 AK、KQ、两对或顺子听牌，转牌大尺度发力可以迅速榨取价值并施加极大的弃牌压力，迫使对手的顶对或强踢脚难受跟注或直接弃牌。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 100bb/200bb 深度，定位到 UTG open vs LJ 3-Bet 的单挑底池，过滤牌面为 A-K-5 干燥彩虹面核对精确的延续下注与转牌重注频率。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814157:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 18:03:49 ET
 Table &#x27;PBT_814157&#x27; 9-max Seat #6 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 2: 9點 ($10000 in chips)
@@ -1631,9 +2000,19 @@ Kidd collected $6650 from pot
 *** SUMMARY ***
 Total pot $6650 | Rake $0
 Board [Ah Kc 5s 4s]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在干燥且对 IP 3-bettor 极端友好的高牌面上，翻牌可以用小尺度维持对手范围并扩大底池。</li><li>转牌面出现潜在听牌或危险牌时，面对常规玩家应果断使用大尺度（75%-90%）提取最大价值。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 级别中，面对中后位 Open 并跟注 3-Bet 的常规玩家（reg），其范围往往包含大量的 AK、AQ、KQ 以及部分口袋对子。当我们在翻牌打出小尺度并遭遇跟注后，转牌和河牌面对不愿轻易放弃顶对的对手，用绝对坚果（AA）打出大尺度能持续惩罚其过宽的范围。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814157 | 2026-12-31 02:03 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814157 | 2026-12-31 02:03 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (7人在座)
 
 [玩家与已知信息]
 - SB (A6o日本傻瓜): 筹码未记录
@@ -1669,6 +2048,7 @@ Board [Ah Kc 5s 4s]">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 6,650 → 6,650)
 - LJ (Kidd) 亮牌 A♣ A♦
 - LJ (Kidd) 赢得底池 6,650</pre>
+              </details>
             </div>
             </article>
             
@@ -1676,7 +2056,7 @@ Board [Ah Kc 5s 4s]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814173"
               data-url="https://pokerbankrolltracker.net/replayer/814173"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1684,7 +2064,7 @@ Board [Ah Kc 5s 4s]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814173</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A</span>
                       <span class="muted mono" style="font-size:12px">02:29</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -1751,12 +2131,61 @@ Board [7h 9h 5s Ks 8h]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 22BB浅筹码下KK对抗AQs全下：精准伏击与坚果牌面防线</span>
+              <span class="tag-chip">浅筹码全下</span><span class="tag-chip">KK对抗AQs</span><span class="tag-chip">河牌恐怖牌面</span><span class="tag-chip">线下实战复盘</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">LJ (Kidd) · K♥ K♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">22 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">约 1.0</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814173:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 18:29:28 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">MP开池3bb，LJ在劫位(LJ)持K♥K♣选择3-bet至11bb（半筹码挤压）。随后按钮位(BU)以A♣Q♣全下22bb。在22bb的浅筹码短码对抗中，KK属于绝对的顶端范围（Value Top Range），面对BU的4-bet全下，LJ进行轻松且标准的秒Call，底池迅速膨胀至核心死筹状态。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop [7♥ 9♥ 5♠]</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">由于翻前双方已经打光大部分有效筹码（SPR约为1），翻牌圈直接发牌。牌面带有两张红桃和顺子听牌，对于手持KK的LJ而言，虽然没有直接击中暗三，但超对在此时具有极高的绝对胜率，且无需进行额外操作，等待转牌与河牌的发放。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn [7♥ 9♥ 5♠ K♠]</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌发出一张K♠，LJ直接击中暗三条（King high set），在当前浅筹码已全下的牌局中，这张转牌彻底锁定了绝大部分对抗BU范围的胜势，同时也阻断了部分黑桃听牌或两对的组合，防守极其稳固。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River [7♥ 9♥ 5♠ K♠ 8♥]</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">河牌补齐了8♥，公共牌面最终定格为 [7♥ 9♥ 5♠ K♠ 8♥]，形成潜在的同花听牌及顺子连线可能。尽管如此，由于此前已全下锁定底池，LJ凭借暗三条顺利摊牌并击败BU的A♣Q♣，赢下4,850的底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 20-25bb 筹码深度的 3-bet pot 节点，重点核对 LJ 加注至 11bb 后面对 BU 22bb 全下的跟注范围，KK 在此深度下是绝对的强牌打光范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814173:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/30 18:29:28 ET
 Table &#x27;PBT_814173&#x27; 9-max Seat #4 is the button
 Seat 1: Kidd ($10000 in chips)
 Seat 2: 9點 ($10000 in chips)
@@ -1793,9 +2222,19 @@ Kidd collected $4850 from pot
 *** SUMMARY ***
 Total pot $4850 | Rake $0
 Board [7h 9h 5s Ks 8h]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在 20-25bb 的浅筹码深度下，KK 属于直接全下或面对 4-bet 闪电跟注的顶级手牌，绝不能慢打或过分犹豫。</li><li>面对短码玩家的 4-bet 全下，高对（如 QQ/KK/AA）具有极高抗压性与防剥削价值。</li><li>转牌命中暗三条后稳稳收割残局，印证了翻前扩大底池策略的正确性。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 线下高额局中，20bb-30bb 常常是许多常规玩家或短码娱乐玩家频繁短码推全（Shove）的区间。此时使用 KK 进行 3-bet 诱导或直接跟注全下是高EV的打法。对手的 AQs 在短码 4-bet 范围中较为常见，属于标准的打光对抗。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814173 | 2026-12-31 02:29 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814173 | 2026-12-31 02:29 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 2,200 (22.0 BB)
 
 [玩家与已知信息]
@@ -1837,6 +2276,7 @@ Board [7h 9h 5s Ks 8h]">📋 复制 GTO Wizard HH</button>
 - LJ (Kidd) 亮牌 K♥ K♣
 - BU 盖牌
 - LJ (Kidd) 赢得底池 4,850</pre>
+              </details>
             </div>
             </article>
             
@@ -1844,7 +2284,7 @@ Board [7h 9h 5s Ks 8h]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814276"
               data-url="https://pokerbankrolltracker.net/replayer/814276"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -1852,7 +2292,7 @@ Board [7h 9h 5s Ks 8h]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814276</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B+</span>
                       <span class="muted mono" style="font-size:12px">12:52</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -1938,12 +2378,61 @@ Board [3d Ac 5c 8c Qh]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 CO位AK面对多人底池翻牌连续价值下注，转河牌遭遇同花逆转</span>
+              <span class="tag-chip">多人底池</span><span class="tag-chip">3-Bet Pot</span><span class="tag-chip">阻断牌</span><span class="tag-chip">河牌反超</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">CO (チャイレク) · A♠ K♥</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">160 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">5.8</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">多人 3-Bet Pot · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814276:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 04:52:22 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">在 LJ 加注 3bb 且 HJ 跟注后，CO 持有 A♠ K♥ 在 160bb 深度选择 3-Bet 至 8bb 是标准的强牌价值隔离打法。面对 LJ 的再次跟注与 HJ 的补齐，形成 3 人底池，底池发展迅速，筹码深度保持良好。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">牌面 [3♦ A♣ 5♣]，底池 6,950。面对 LJ 和 HJ 的过牌，CO 作为 3-Bet 进攻方拥有绝对的 A 高坚果优势。CO 选择了 2,200（86%底池）的大尺度下注。在多人底池中，面对可能存在的同花听牌（如 Q♣ T♣）和强 A，使用稍小一些的统一尺度（如 33% 至 50%）可能更具性价比，并能保护自己的中等价值范围。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-warn">偏离</span>
+                      </div>
+                      <p class="street-analysis">转牌 [8♣]，公共牌发出第三张梅花，构成同花听牌完成面，底池增至 11,350。LJ 过牌，CO 选择 2,200（32%底池）的小尺度下注。在同花面成型的多人底池中，顶对顶 kicker（AK）的绝对价值大幅下降，对手的跟注范围极度收窄至同花、两对或强听牌。此时持续开火偏薄，更容易陷入孤立。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-warn">偏离</span>
+                      </div>
+                      <p class="street-analysis">河牌 [Q♥]，公共牌 [3♦ A♣ 5♣ 8♣ Q♥]。LJ 过牌，CO 打出 2,200（19%底池）的极小价值/阻断下注。随后 LJ 全下加注至 10,800。面对对手在梅花成型面且河牌让对手击中两对（QTx）或完成同花的强力反击，CO 选择全下跟注最终盖牌。河牌的小尺度下注价值不明，面对加注缺乏足够的防守资本。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中查找 150bb 深度、CO 3-Bet 对阵 LJ Open 及 HJ Call 的 3-Way 3BP 节点。重点关注 A-high 牌面下的延续下注尺度（通常倾向小尺度或中等尺度合并范围）以及转河牌面对同花听牌完成时的防守频率。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814276:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 04:52:22 ET
 Table &#x27;PBT_814276&#x27; 9-max Seat #1 is the button
 Seat 1: BU ($10000 in chips)
 Seat 2: SB ($10000 in chips)
@@ -1999,9 +2488,19 @@ Player_LJ collected $32950 from pot
 *** SUMMARY ***
 Total pot $32950 | Rake $0
 Board [3d Ac 5c 8c Qh]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在多人 3BP 的湿润牌面（如带有两门花）中，顶对顶级踢脚的绝对价值会暴跌，应当控制底池而非持续打三条街。</li><li>面对翻前过分积极跟注 3-Bet 且在转牌/河牌有明显主动行动的线下常客玩家，要警惕其隐蔽的坚果牌（如同花或两对）。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 线下高额局中，面对多人底池的翻前跟注者，他们随后的底池坚果频率（尤其是同花和两对）比 GTO 模型中更紧。当转牌面出同花且对手展现抵抗时，AK 应果断放慢节奏转为控池或放弃，避免陷入深筹码的对扎陷阱。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814276 | 2026-12-31 12:52 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814276 | 2026-12-31 12:52 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 16,000 (160.0 BB) | Flop SPR≈5.8
 
 [玩家与已知信息]
@@ -2052,6 +2551,7 @@ Board [3d Ac 5c 8c Qh]">📋 复制 GTO Wizard HH</button>
 - LJ (うさち) 亮牌 Q♣ T♣
 - CO (チャイレク) 盖牌
 - LJ (うさち) 赢得底池 32,950</pre>
+              </details>
             </div>
             </article>
             
@@ -2059,7 +2559,7 @@ Board [3d Ac 5c 8c Qh]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814318"
               data-url="https://pokerbankrolltracker.net/replayer/814318"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -2067,7 +2567,7 @@ Board [3d Ac 5c 8c Qh]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814318</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B+</span>
                       <span class="muted mono" style="font-size:12px">14:35</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -2143,12 +2643,61 @@ Board [Ah 5s 3s 9d 5d]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 LJ位A4s翻前开池与翻牌小额持续下注标准，河牌面对大注弃牌合理</span>
+              <span class="tag-chip">翻前开池</span><span class="tag-chip">单挑底池</span><span class="tag-chip">小额持续下注</span><span class="tag-chip">河牌防守</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">LJ (うさち) · A♣ 4♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">筹码未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">SRP · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814318:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 06:35:11 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">在 9 人桌中，LJ (LJ) 位置持 A♣ 4♣ 选择加注至 3.0bb 是标准的开池范围。A4s 拥有出色的牌面覆盖、坚果同花潜力及高牌阻断效应，在中后位属于优质的偷盲与价值开池牌。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop [A♥ 5♠ 3♠]</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面 A-5-3 带有同花听牌，LJ 拥有绝对的范围优势和顶对顶踢脚优势。选择下注 200（29% 底池）非常符合现代 GTO 在干燥/半湿润牌面上采用小尺度、高频率持续下注的策略，能高效剥削对手的弱对子与垃圾牌，同时控制底池。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn [9♦]</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">转牌发出一张 9♦，牌面没有带来太大的格局变化，但给 CO 补充了一些听牌和两对可能。LJ 选择过牌，利用自身的 A4s 作为中等强度的抓鸡/防御牌过牌控制底池，同时保护自己的过牌范围，符合平衡策略。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River [5♦]</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">河牌发出 5 形成双重对子 (A-5 带有 5 的对子重复)，公共面出现两对。LJ 过牌后，CO 重注 1,000（91% 底池）。面对线下现金局中高额对手在河牌的大力施压，A4s 的踢脚（4）相对偏弱，且对手的重注极少代表纯空气，弃牌非常明智且果断。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 Cash Game 500bb/100bb 深度，节点选择 LJ Open 随后 CO Call 的 SRP。重点关注 A-5-3 牌面下的小尺度 C-bet 频率以及转牌双方 Check 后的河牌防守范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814318:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 06:35:11 ET
 Table &#x27;PBT_814318&#x27; 9-max Seat #1 is the button
 Seat 1: BU ($10000 in chips)
 Seat 2: SB ($10000 in chips)
@@ -2194,9 +2743,19 @@ Player_CO collected $2100 from pot
 *** SUMMARY ***
 Total pot $2100 | Rake $0
 Board [Ah 5s 3s 9d 5d]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在 LJ 位置持 A4s 这类边缘 A 高牌时，翻前标准开池，翻牌利用面优势打出小尺度 C-bet 效率极高。</li><li>转牌过牌控制底池是深筹单挑对抗中的常用手段，能避免底池膨胀过快。</li><li>在线下 50/100 级别中，对手河牌打出近底池的大注通常代表真实的强牌或成型两对以上，面对弱踢脚应果断放弃次优手牌。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 现金局中，常规玩家在河牌面对过牌后下注近底池（91%）的 Bluff 频率普遍偏低，多为价值下注（如更好的 A、两对或暗三条）。因此，用 A4s 这种弱踢脚的顶对在河牌弃牌不仅符合 GTO 理论，也能完美避开对手的价值剥削。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814318 | 2026-12-31 14:35 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814318 | 2026-12-31 14:35 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 
 [玩家与已知信息]
 - SB: 筹码未记录 | 底牌: Xx Xx
@@ -2236,6 +2795,7 @@ Board [Ah 5s 3s 9d 5d]">📋 复制 GTO Wizard HH</button>
 
 [摊牌 Showdown] (底池 2,100 → 2,100)
 - CO (ちゃいレク) 赢得底池 2,100</pre>
+              </details>
             </div>
             </article>
             
@@ -2243,7 +2803,7 @@ Board [Ah 5s 3s 9d 5d]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814395"
               data-url="https://pokerbankrolltracker.net/replayer/814395"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -2251,7 +2811,7 @@ Board [Ah 5s 3s 9d 5d]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814395</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">09:22</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -2326,12 +2886,53 @@ Board [7h 4d 2h Td]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 转牌中三条T对抗BB手牌44集合底池炸弹局激进全下</span>
+              <span class="tag-chip">110bb深筹</span><span class="tag-chip">盲注对抗</span><span class="tag-chip">转牌反超</span><span class="tag-chip">巨型底池</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">SB (Hero) · T♥ T♠</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">110.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">8.7</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · OOP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814395:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 01:22:19 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">面对鱼玩家MP和LJ的平跟，SB（Hero）持TT做 5bb（500）的挤压加注是非常标准且高价值的剥削性大尺寸挤压，成功隔离了范围并优化了底池。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop [7♥ 4♦ 2♥]</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">在 [7♥ 4♦ 2♥] 牌面上，SB 作为 OOP 面对 BB Reg 的 58% 底池下注，选择过牌跟注是非常标准的防守线条，TT 具有强烈的摊牌价值并阻断了部分对手的连接牌与听牌。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn [7♥ 4♦ 2♥ T♦]</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌发 T♦，Hero 击中顶三条（Set），过牌诱导后面对 BB 的 85% 强力下注，Hero 选择加注至 11k，随后在对手 shove 后跟注，完美利用了筹码深度并惩罚了 BB 的 44（转牌前变成四条）。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 100bb 深度、SB vs BB 的 3-Bet Pot 节点，重点关注 T74 2心 牌面上顶对/中对与听牌的互动策略。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814395:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 01:22:19 ET
 Table &#x27;PBT_814395&#x27; 9-max Seat #2 is the button
 Seat 1: 開得廣 ($30000 in chips)
 Seat 2: 超緊 ($30000 in chips)
@@ -2376,9 +2977,19 @@ Reg collected $34100 from pot
 *** SUMMARY ***
 Total pot $34100 | Rake $0
 Board [7h 4d 2h Td]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在多人底池翻前面对弱玩家的入局，使用高级别加注（如5bb以上）进行隔离是建立价值的黄金法则。</li><li>转牌中牌后要敢于构建底池，面对深筹 Reg 的激烈抵抗，极端的全下对抗需要准确评估对手的坚果范围。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下 50/100 级别中，Reg 在翻前的 3-bet 防守范围通常较紧且偏向对子与高牌，当牌面出现低张且双方频繁加注时，警惕对手的暗三条或更小成牌，但本局中双方均击中超强牌（三条对抗四条），属于不可避免的巨大碰撞。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814395 | 2026-12-31 09:22 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814395 | 2026-12-31 09:22 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 11,000 (110.0 BB) | Flop SPR≈8.7
 
 [玩家与已知信息]
@@ -2427,6 +3038,7 @@ Board [7h 4d 2h Td]">📋 复制 GTO Wizard HH</button>
 - BB (Reg) 亮牌 4♣ 4♥
 - SB (Hero,) 赢得底池 34,100
 - BB (Reg) 赢得底池 34,100</pre>
+              </details>
             </div>
             </article>
             
@@ -2434,7 +3046,7 @@ Board [7h 4d 2h Td]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814425"
               data-url="https://pokerbankrolltracker.net/replayer/814425"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -2442,7 +3054,7 @@ Board [7h 4d 2h Td]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814425</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">11:19</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -2516,12 +3128,61 @@ Board [6d 7d 3h 5h 9h]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 Button 漂移单挑翻后超长听牌转河精准诈唬</span>
+              <span class="tag-chip">50/100现金局</span><span class="tag-chip">多人底池</span><span class="tag-chip">转牌听牌</span><span class="tag-chip">河牌诈唬</span><span class="tag-chip">阻断牌利用</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (Hero) · T♥ 8♦</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">210.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">10.6</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Way Pot · IP · 转牌开火河牌诈唬</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814425:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 03:19:19 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">BU位置面对UTG1的平跟和盲注，用T8o在BTN做6bb的挤压隔离尺度偏大且范围边缘。虽然利用位置优势，但T8o面对多人底池和后续的强范围极易陷入逆风。不过在50/100线下局中，针对鱼和松弱玩家的Limp采取大尺度隔离以争夺主动权有其战术意图。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面6d 7d 3h，多达两个听牌（双头顺子听牌加后门同花听牌）。三方底池中SB和UTG1过牌，Hero在IP选择整体过牌（Check-back）控制底池，延迟C-Bet或者延缓对抗多人的进攻频率，这是标准且稳健的GTO打法。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌5h带来超强补牌，Hero完成了超强听牌（两端顺+卡顺+同花听牌，实质已在转牌击中顺子）。面对SB在多人底池下注1200（63%底池），Hero选择平跟展现极强韧性，既保护了自己范围内的听牌和成牌，也为河牌的进攻埋下伏笔。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">河牌9h发出，使牌面变为6d-7d-3h-5h-9h，红桃同花完成且顺子面复杂。SB下注2200（51%底池），Hero利用T♥8♦中的红桃T作为顶级阻断牌（阻断了部分坚果同花及两对组合），果断加注至6500施压，成功逼退对手，展现了顶级的河牌诈唬与价值平衡能力。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 200bb 筹码深度的 3-Way SRP 节点，关注 BU 在 6-7-3 牌面上面对 SB 和 UTG1 过牌时的保护策略及转牌面对下注的浮动范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814425:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 03:19:19 ET
 Table &#x27;PBT_814425&#x27; 9-max Seat #3 is the button
 Seat 1: 開得廣 ($30000 in chips)
 Seat 2: 超緊 ($30000 in chips)
@@ -2565,9 +3226,19 @@ Hero collected $17300 from pot
 *** SUMMARY ***
 Total pot $17300 | Rake $0
 Board [6d 7d 3h 5h 9h]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在多人底池和深筹码情况下，利用T8o等边缘牌翻前做大隔离需要极高的翻后掌控力。</li><li>转牌面面对积极下注，持有强听牌时平跟（Flat）能有效维持范围强度并发掘潜在底池赔率。</li><li>河牌利用关键花色（如红桃T）作为阻断牌发起高质量加注，是剥削中高额常规局正则的关键武器。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下50/100高额局中，常规玩家在河牌面对转牌跟注后突然的加注会极其痛苦，尤其是在同花面完成时，缺乏坚果牌的正则会产生大量弃牌率。Hero对SB（Losses）的心理施压非常到位，精准抓住了对手价值范围薄弱时的心理防线。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814425 | 2026-12-31 11:19 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814425 | 2026-12-31 11:19 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 21,000 (210.0 BB) | Flop SPR≈10.6
 
 [玩家与已知信息]
@@ -2614,6 +3285,7 @@ Board [6d 7d 3h 5h 9h]">📋 复制 GTO Wizard HH</button>
 - BU (Hero,) 亮牌 T♥ 8♦
 - SB (Losses) 盖牌
 - BU (Hero,) 赢得底池 17,300</pre>
+              </details>
             </div>
             </article>
             
@@ -2621,7 +3293,7 @@ Board [6d 7d 3h 5h 9h]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814458"
               data-url="https://pokerbankrolltracker.net/replayer/814458"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -2629,7 +3301,7 @@ Board [6d 7d 3h 5h 9h]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814458</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B-</span>
                       <span class="muted mono" style="font-size:12px">13:10</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 3人桌</div>
@@ -2688,12 +3360,61 @@ Board [Tc Td 6c 2s 5h]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 3人短桌BU激进浮世绘：翻牌小牌面三雷打空对手</span>
+              <span class="tag-chip">3人短桌</span><span class="tag-chip">深度诈唬</span><span class="tag-chip">翻牌加注</span><span class="tag-chip">阻断牌利用</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (Hero) · J♥ 7♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">120.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">18.0</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">单挑底池 · HU vs BB · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814458:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 05:10:49 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">在3人短桌中，BU位置持 J7o 属于较宽但合规的开池范围（偷盲区间）。面对BB的防守跟注，3倍底池加注尺度符合标准现金局操作。虽然底牌偏弱，但在短桌对抗中依靠位置优势进行施压是常态。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-warn">偏离</span>
+                      </div>
+                      <p class="street-analysis">牌面 T♣ T♦ 6♣ 极具对子面特征，BB过牌后Hero下注400（约62%底池），随后面对BB加注至1100，Hero选择反加注至3700。从GTO角度来看，用J7o（无听牌、无对子、仅一张梅花J做轻微阻断）在T高双对牌面进行大尺度三bet属于高方差的激进浮世绘，极易撞上对手的强T或口袋对子。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌发出 2♠，牌面无太大变化。BB过牌，Hero选择过牌控制底池并放弃继续诈唬。在翻牌已经投入大量筹码且遭到抵抗后，转牌及时刹车、利用位置过牌是防止底池失控的务实打法。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">河牌 5♥ 发出，BB过牌后直接选择弃牌，Hero不战而胜赢得底池。虽然过程充满惊险，但通过前期的持续施压最终迫使对手放弃了中间强度的手牌或听牌失败的组合。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 HU 3-bet Pot 或 SRP 节点，模拟 BTN 打开后面对 BB 跟注在 T-T-6 牌面上的策略。重点观察 BTN 在双高牌或干牌面上的小尺度持续下注及面对反加注时的反击频率。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814458:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 05:10:49 ET
 Table &#x27;PBT_814458&#x27; 3-max Seat #3 is the button
 Seat 1: 開得廣 ($30000 in chips)
 Seat 2: 鳩搞哥 ($12000 in chips)
@@ -2722,9 +3443,19 @@ Hero collected $8050 from pot
 *** SUMMARY ***
 Total pot $8050 | Rake $0
 Board [Tc Td 6c 2s 5h]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在3人短桌的高额局中，短牌面的反加注对抗需要极强的范围支撑，纯空气加注风险极高。</li><li>面对对手在T高牌面的加注，应更多评估对手的价值范围，避免盲目用边缘牌（如J7o）进行过深的反击。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下50/100现金局中，常规玩家面对翻牌圈的重型反加注（Check-Raise），其范围通常严重偏向强牌（如暗三条或顶对强踢脚）。用J7o无牌面连接的纯空气进行二次加注极具赌博性质，更多是依靠对手恰好拿到听牌或弱牌时的弃牌率，不宜作为常规对抗策略。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814458 | 2026-12-31 13:10 UTC+8 | 50/100 NL Holdem Cash Game | 3人桌 (3人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814458 | 2026-12-31 13:10 UTC+8 | 50/100 NL Holdem Cash Game | 3人桌 (3人在座)
 有效筹码: 12,000 (120.0 BB) | Flop SPR≈18.0
 
 [玩家与已知信息]
@@ -2756,6 +3487,7 @@ Board [Tc Td 6c 2s 5h]">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 8,050 → 8,050)
 - BU (Hero,) 亮牌 J♥ 7♣
 - BU (Hero,) 赢得底池 8,050</pre>
+              </details>
             </div>
             </article>
             
@@ -2763,7 +3495,7 @@ Board [Tc Td 6c 2s 5h]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814461"
               data-url="https://pokerbankrolltracker.net/replayer/814461"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -2771,7 +3503,7 @@ Board [Tc Td 6c 2s 5h]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814461</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A</span>
                       <span class="muted mono" style="font-size:12px">13:20</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 3人桌</div>
@@ -2834,12 +3566,61 @@ Board [9d 7h 3c 2s Qh]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 翻牌中三条9在转牌击中全副武装，河牌打出价值最大化</span>
+              <span class="tag-chip">多人底池</span><span class="tag-chip">三条价值提取</span><span class="tag-chip">深筹剥削</span><span class="tag-chip">河牌加注</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BB (Hero) · 9♠9♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">79.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">8.3</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-way Preflop &amp; Postflop · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814461:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 05:20:02 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">BTN 3bb 标准开池，SB 23同花跟注，Hero 在大盲持有 99 面对 3bb 加注选择跟注非常合理。在 3 人底池中，99 具有极高的直接面值和隐含赔率，完美嵌入防守范围，无需盲目 3-Bet。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">牌面 9♦ 7♥ 3♣，Hero 击中顶暗三（Set of Nines），拥有绝对的坚果优势。在 3 人底池中过牌给开池者 BTN 是标准的陷阱策略，诱导 BTN 或 SB 持续下注，各家均过牌进入转牌。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌发出一张 2♠，牌面变为 9♦ 7♥ 3♣ 2♠，SB 突然起打 56% 底池的下注。此时 Hero 已经手握坚果三条（虽然 SB 随后拿到了 22 的超小两对或听牌，但 Hero 无疑占据压倒性优势）。Hero 选择平跟（Call）而非加注，有效控制底池并让对手的诈唬和弱中对继续留在范围内。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">河牌 Q♥，牌面最终为 9♦ 7♥ 3♣ 2♠ Q♥。SB 下注 63% 底池，Hero 果断选择加注至 5,400，面对 SB 的二次全下秒速跟注。河牌面对对手的再次进攻，三条9面对河牌可能击中的两对或顶对进行了完美的价值反击，成功收下底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 3-way Cash 75bb 深度，关注 BTN 开池后 SB 与 BB 的防守范围。翻牌面 9-7-3 属于中等高低结合牌面，注意防守方在多人底池面对过牌时的延迟持续下注策略。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814461:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 05:20:02 ET
 Table &#x27;PBT_814461&#x27; 3-max Seat #1 is the button
 Seat 1: Mic ($30000 in chips)
 Seat 2: 鳩搞哥 ($7900 in chips)
@@ -2872,9 +3653,19 @@ Hero collected $16100 from pot
 *** SUMMARY ***
 Total pot $16100 | Rake $0
 Board [9d 7h 3c 2s Qh]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在多人底池中持有暗三（Set）时，翻牌过牌陷阱（Check-Trap）能极好地保护范围并诱导对手出错。</li><li>转牌面对主动下注时，保持平跟（Flat Call）可以维持对手的弱范围，避免吓跑诈唬牌。</li><li>河牌面对激进的下注与全下，坚果牌（三条或更好）必须勇敢进行价值加注与跟注，最大化 EV。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下 50/100 级别中，很多娱乐玩家或激进常规玩家在河牌喜欢开火。当我们在转牌和河牌拥有绝对坚果（如本局的三条9）时，利用对手的虚张声势或较弱的两对/顶对进行加注，能在线下高额局中稳定提取极高的厚价值。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814461 | 2026-12-31 13:20 UTC+8 | 50/100 NL Holdem Cash Game | 3人桌 (3人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814461 | 2026-12-31 13:20 UTC+8 | 50/100 NL Holdem Cash Game | 3人桌 (3人在座)
 有效筹码: 7,900 (79.0 BB) | Flop SPR≈8.3
 
 [玩家与已知信息]
@@ -2909,6 +3700,7 @@ Board [9d 7h 3c 2s Qh]">📋 复制 GTO Wizard HH</button>
 - BB (Hero,) 亮牌 9♠ 9♣
 - SB (鳩搞哥) 盖牌
 - BB (Hero,) 赢得底池 16,100</pre>
+              </details>
             </div>
             </article>
             
@@ -2916,7 +3708,7 @@ Board [9d 7h 3c 2s Qh]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814493"
               data-url="https://pokerbankrolltracker.net/replayer/814493"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -2924,7 +3716,7 @@ Board [9d 7h 3c 2s Qh]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814493</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B+</span>
                       <span class="muted mono" style="font-size:12px">15:04</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -2993,12 +3785,53 @@ Board [Ks 9s 3h Th]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 80BB深筹面对Reg转牌过牌加注，底牌A3s防守与弃牌决策分析</span>
+              <span class="tag-chip">3BP防守</span><span class="tag-chip">同花听牌+底对</span><span class="tag-chip">转牌主动攻击</span><span class="tag-chip">线下Reg剥削</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BB · A♠ 3♠</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">80.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">5.9</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Way 3-Bet Pot · OOP · 未到摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814493:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 07:04:37 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">在面对 LJ 的 4bb 开池和 MP 鱼玩家的跟注时，BB 持 A♠3♠ 选择跟注构建 3-way 底池是合理的。虽然 A3s 在 GTO 中面对早期位置 4bb 加注偏向弃牌或偶尔混合防守，但由于池中有鱼玩家入局，潜在赔率极佳，跟注提取价值完全符合线下50/100实战利润最大化原则。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">K♠ 9♠ 3♥ 牌面包含我们的底对和坚果同花听牌（Nut Flush Draw）。在 3-way 3BP 中，作为 OOP 玩家，三方全部选择过牌非常标准。我们将底对与听牌藏在过牌范围中，保护自己的 OOP 过牌范围，等待转牌的进攻或免费牌。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌发出 T♥，底池扩大至 4,350。我们选择下注 600（约 48% 底池）发起主动进攻，试图对鱼玩家和 Reg 施压并实现 equity。然而，当 LJ (reg) 强力加注至 2,500（135% 底池）时，面对其代表超强成牌（如两对、暗三或听牌转为诈唬）的重注，我们的底对+听牌阻断效应有限且 SPR 变浅，选择弃牌非常果断且正确。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 100bb 深度、LJ vs BB 的 3-Bet Pot 节点，重点观察 K-9-3 牌面下的多人底池过牌策略及 Turn 补牌 T♥ 出现时的范围交互。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814493:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 07:04:37 ET
 Table &#x27;PBT_814493&#x27; 9-max Seat #1 is the button
 Seat 1: BU ($10000 in chips)
 Seat 2: SB ($10000 in chips)
@@ -3037,9 +3870,19 @@ reg collected $4350 from pot
 *** SUMMARY ***
 Total pot $4350 | Rake $0
 Board [Ks 9s 3h Th]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在3-way 3BP中，面对早期位置Reg的激进反击，单底对加听牌在转牌遇到超大加注时属于标准的弃牌范围。</li><li>转牌的主动进攻（Donk/Leading）需要平衡范围，A3s带有坚果黑桃听牌具备良好的半诈唬与防护价值。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">线下50/100常客（Reg）在转牌面对过牌后展现出的巨大加注（135%底池）极少是纯诈唬，往往代表坚果、两对（KT/K9/99/33）或极强的听牌组合。此时果断放弃边缘价值牌（如第三对加听牌）可以有效避开对手的坚果优势区，保存筹码应对更有利可图的Spot。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814493 | 2026-12-31 15:04 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814493 | 2026-12-31 15:04 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 8,000 (80.0 BB) | Flop SPR≈5.9
 
 [玩家与已知信息]
@@ -3080,6 +3923,7 @@ Board [Ks 9s 3h Th]">📋 复制 GTO Wizard HH</button>
 
 [摊牌 Showdown] (底池 4,350 → 4,350)
 - LJ (reg) 赢得底池 4,350</pre>
+              </details>
             </div>
             </article>
             
@@ -3087,7 +3931,7 @@ Board [Ks 9s 3h Th]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814513"
               data-url="https://pokerbankrolltracker.net/replayer/814513"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -3095,7 +3939,7 @@ Board [Ks 9s 3h Th]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814513</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B-</span>
                       <span class="muted mono" style="font-size:12px">16:17</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 8人桌</div>
@@ -3165,12 +4009,61 @@ Board [5s 5d 6c 5h 4c]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 LJ位63s面对SB三倍注一路平跟，成功抓鸡拿下深筹底池</span>
+              <span class="tag-chip">深筹3BP</span><span class="tag-chip">鱼式平跟</span><span class="tag-chip">超强阻断牌</span><span class="tag-chip">河牌过牌</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">LJ (Fish) · 6♥ 3♥</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">250.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">6.3</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · IP/OOP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814513:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 08:17:29 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-warn">偏离</span>
+                      </div>
+                      <p class="street-analysis">LJ位持 63s 属于极边缘牌，常规 GTO 策略下在 LJ 开池属于漏洞，面对 SB 的 18bb 3-Bet 理应直接弃牌。但作为娱乐玩家（Fish）标签，选择平跟18bb（1800）陷入了深筹不利局面，严重偏离标准 GTO 范围。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">牌面 5♠ 5♦ 6♣，SB 持续下注 73% 底池。LJ 拥有底对（6）加后门听牌。在面对高频3-Bet范围时，63s中底对的跟注在GTO中偏向边缘，但考虑到对手在有对子牌面上的极化进攻，平跟跟注2700勉强维持底池赔率。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">转牌掉下 5♥ 组成三条5，公共牌面变为 5-5-6-5，底池出现三张5。SB 再次下注 45% 底池（4500）。此时 LJ 的底对6实际已经落后于对手的大多数高张和口袋对组合，跟注4500存在较大漏损风险，主要依靠运气支撑。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">河牌落下 4♣，公共牌面 5♠ 5♦ 6♣ 5♥ 4♣，LJ 组成顺子（6-5-4-3-x 中的6高顺，由于场上5满屋，实际上63组成顺子）。SB 选择过牌，LJ 顺势过牌。在河牌顺利摊牌并赢得 18,100 的底池，完成了戏剧性的抓鸡与反超。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 200bb 深度，SB vs LJ 的 3-Bet Pot 节点，关注类似低连张（63s）在单配牌面（paired board）上的防守频率与跟注范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814513:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 08:17:29 ET
 Table &#x27;PBT_814513&#x27; 8-max Seat #1 is the button
 Seat 1: Hero_2 ($6050 in chips)
 Seat 2: Nico ($25000 in chips)
@@ -3210,9 +4103,19 @@ Hero collected $18100 from pot
 *** SUMMARY ***
 Total pot $18100 | Rake $0
 Board [5s 5d 6c 5h 4c]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>翻前深筹位置持极弱垃圾牌（如63s）面对3-Bet应果断弃牌，避免陷入长期EV亏损的深筹困境。</li><li>面对三条加对子的危险牌面，盲目跟注两街存在极高的翻车风险，河牌成顺纯属运气眷顾。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 级别现金局中，经常规鱼式玩家（Fish）松弱入池并侥幸中牌的对局屡见不鲜。面对像 Nico 这样在强牌面频繁开火且河牌放弃抵抗的对手，精准利用阻断牌和河牌的过牌动态进行剥削性抓鸡或价值提取是高阶必修课。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814513 | 2026-12-31 16:17 UTC+8 | 50/100 NL Holdem Cash Game | 8人桌 (8人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814513 | 2026-12-31 16:17 UTC+8 | 50/100 NL Holdem Cash Game | 8人桌 (8人在座)
 有效筹码: 25,000 (250.0 BB) | Flop SPR≈6.3
 
 [玩家与已知信息]
@@ -3254,6 +4157,7 @@ Board [5s 5d 6c 5h 4c]">📋 复制 GTO Wizard HH</button>
 - LJ (Fish) 亮牌 6♥ 3♥
 - SB (Nico) 盖牌
 - LJ (Fish) 赢得底池 18,100</pre>
+              </details>
             </div>
             </article>
             
@@ -3261,7 +4165,7 @@ Board [5s 5d 6c 5h 4c]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814522"
               data-url="https://pokerbankrolltracker.net/replayer/814522"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -3269,7 +4173,7 @@ Board [5s 5d 6c 5h 4c]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814522</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">16:57</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -3338,12 +4242,53 @@ Board [Ah Qs Jh 9d]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 HJ深筹3-Bet AQo压制LJ开池，翻牌顶两对稳健过渡</span>
+              <span class="tag-chip">深筹3BP</span><span class="tag-chip">顶两对</span><span class="tag-chip">阻断牌</span><span class="tag-chip">大尺度进攻</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">HJ (うさち) · A♦ Q♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">220 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">6.5</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814522:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 08:57:31 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">在 220BB 深筹下，LJ 从 LJ 位开池 3BB，HJ 在 HJ 位手持 A♦ Q♣ 选择了 15BB 的大尺度 3-Bet。在线下中高额现金局中，针对常规玩家的开池，AQo 是极具牌面实力和剥削价值的 3-Bet 候选，大尺度 3-Bet 有效施压并控池，符合深筹对抗策略。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面 A♥ Q♠ J♥ 极具动态性，包含大量听牌与两对组合。HJ 击中顶两对（AQ），面对 LJ 的过牌，选择 25% 底池的小尺度下注（800入800）。在 3BP 中，这种干湿结合的牌面使用小尺度持续下注可以高效保护范围、诱导落后手牌跟注并控制底池。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌 9♦ 带来顺子听牌及同花听牌可能，底池增至 8,750。LJ 再次过牌，HJ 果断采用 84% 底池的大尺度下注（4,000）。此举极具压迫感，不仅能从对手的单对加听牌、弱两对中获取最大价值，还能有效阻断对方的听牌及防范河牌危险张。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 200bb 深度，HJ 对 LJ 的 3-Bet Pot (3BP) 范围，重点核对 A-Q-J 牌面下的持续下注与转牌策略。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814522:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 08:57:31 ET
 Table &#x27;PBT_814522&#x27; 9-max Seat #1 is the button
 Seat 1: BU ($10000 in chips)
 Seat 2: SB ($10000 in chips)
@@ -3382,9 +4327,19 @@ Player_HJ collected $8750 from pot
 *** SUMMARY ***
 Total pot $8750 | Rake $0
 Board [Ah Qs Jh 9d]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>深筹 3BP 中使用 AQo 3-Bet 具备强劲的牌面剥削力与压制力。</li><li>面对多门开牌的湿润面，翻牌小尺度持续下注与转牌发力扩池的组合打法非常平衡。</li><li>精准利用阻断牌（A和Q）减少对手坚果顺子组合的概率，使转牌大注价值最大化。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下 50/100 级别中，常规玩家面对 3BP 转牌的大尺度攻击时，弃牌率往往高于 GTO 理论均衡值。手持顶两对在转牌果断打出 800+ 筹码重的价值注，能完美惩罚对手的各类中等对子加听牌或单张 A/Q 苦苦纠缠。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814522 | 2026-12-31 16:57 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814522 | 2026-12-31 16:57 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 22,000 (220.0 BB) | Flop SPR≈6.5
 
 [玩家与已知信息]
@@ -3425,6 +4380,7 @@ Board [Ah Qs Jh 9d]">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 8,750 → 8,750)
 - HJ (うさち) 亮牌 A♦ Q♣
 - HJ (うさち) 赢得底池 8,750</pre>
+              </details>
             </div>
             </article>
             
@@ -3432,7 +4388,7 @@ Board [Ah Qs Jh 9d]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814535"
               data-url="https://pokerbankrolltracker.net/replayer/814535"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="0">
               <div class="hand-head">
                 <div class="hand-main">
@@ -3440,7 +4396,7 @@ Board [Ah Qs Jh 9d]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814535</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-b">B</span>
                       <span class="muted mono" style="font-size:12px">17:56</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -3507,12 +4463,53 @@ Board [5s 9c 5c 3d]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 CO深筹超大注施压，BB中等顶对难耐河前弃牌</span>
+              <span class="tag-chip">单挑底池</span><span class="tag-chip">翻前防守</span><span class="tag-chip">转牌超大注</span><span class="tag-chip">中等顶对</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BB (うさち) · A♣ 9♦</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">筹码未记录</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">未知</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">SRP · OOP · 未完结/中途弃牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814535:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 09:56:29 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">CO 在 CO 位标准加注到 3bb，BB 持 A9o 面对 3bb 的单挑加注选择跟注是合理的防守策略。在 50/100 级别中，盲注对抗后位开池，A9o 具有足够的牌面可玩性和阻断效应，防守符合 GTO 频率。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop [5♠ 9♣ 5♣]</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">面上有对子和同花听牌，底池为 1450。BB 选择过牌，CO 下注 400（约 62% 底池）。此时 BB 击中中等顶对 A9，属于强中张，在面对 CO 的持续下注时，平跟跟注是标准的标准防守动作，控制底池并保护自己的听牌与中对范围。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn [5♠ 9♣ 5♣ 3♦]</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">转牌发出 3♦，底池膨胀至 3750。BB 过牌后，CO 突然发力重注 2300（高达 159% 底池的超大注）。面对这种强烈的极化进攻，A9 顶对 kicker 不足（踢脚仅为9），在如此巨大的超大尺度下处于范围的边缘。BB 选择弃牌避免了在深筹中被进一步榨取，符合线下常规局面对高强度施压时的保守剥削策略。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中查看 100bb 至 200bb 深度下，CO 开池加注后 BB 位置使用 A9o 的防守频率，并重点核对 559 牌面结构及转牌面对超大注时的剥削弃牌阈值。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814535:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 09:56:29 ET
 Table &#x27;PBT_814535&#x27; 9-max Seat #1 is the button
 Seat 1: BU ($10000 in chips)
 Seat 2: SB ($10000 in chips)
@@ -3549,9 +4546,19 @@ Player_CO collected $3750 from pot
 *** SUMMARY ***
 Total pot $3750 | Rake $0
 Board [5s 9c 5c 3d]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在双对子面（如 559）上顶对踢脚偏弱时，面对对手的多条街持续重压需保持警惕。</li><li>转牌遭遇超大注（150%以上底池）时，范围天然极化，顶对弱踢脚属于合格的弃牌候选。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在线下 50/100 级别中，大部分常规玩家在转牌和河牌打出超大注（Overbet/Polarized）时，其范围极度偏向坚果牌（如满堂红、超强对子或听牌成型）。面对这种极其强硬的打法，放弃 A9 这种踢脚不够强的顶对是极其成熟且节省资金的剥削性选择，不必盲目抓鸡。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814535 | 2026-12-31 17:56 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814535 | 2026-12-31 17:56 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 
 [玩家与已知信息]
 - SB: 筹码未记录
@@ -3589,6 +4596,7 @@ Board [5s 9c 5c 3d]">📋 复制 GTO Wizard HH</button>
 
 [摊牌 Showdown] (底池 3,750 → 3,750)
 - CO (ちゃいおじ) 赢得底池 3,750</pre>
+              </details>
             </div>
             </article>
             
@@ -3596,7 +4604,7 @@ Board [5s 9c 5c 3d]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814551"
               data-url="https://pokerbankrolltracker.net/replayer/814551"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -3604,7 +4612,7 @@ Board [5s 9c 5c 3d]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814551</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A-</span>
                       <span class="muted mono" style="font-size:12px">18:50</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -3677,12 +4685,61 @@ Board [Th 9d 7h 4d Tc]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 UTG2手持顶两对在超深SPR下冷静跟注夺得巨大底池</span>
+              <span class="tag-chip">中等筹码</span><span class="tag-chip">顶两对</span><span class="tag-chip">翻前Limp</span><span class="tag-chip">转牌全下</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">UTG2 (ちゃい) · T♠ 9♥</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">57.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">18.5</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">单次加注底池 (SRP) · 翻前Limp策略</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814551:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 10:50:52 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-warn">可优化</span>
+                      </div>
+                      <p class="street-analysis">在 UTG2 位置持 T9o 属于边缘牌型，在 50/100 级别中选择平跟 (Limp) 引入底池属于常规鱼龙混杂局的常见操作，但从纯GTO角度该牌在早期位置应直接弃牌。幸运的是随后SB补齐、BB过牌，形成了极低成本的看牌机会。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">牌面 T♥ 9♦ 7♥ 非常动态且充满听牌，Hero 击中顶两对 (T9)。面对 BB 的半池下注，Hero 选择加注至 350 反击，这是标准的价值提取与保护动作。当 BB 再次超大加注至 1200 时，Hero 果断选择平跟，成功控制底池并展现了极强的敏锐度。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">转牌 4♦ 带来方片听牌可能，BB 发起 163% 底池大小的重压（下注 4400，约占剩余筹码绝大部分）。此时面对如此极端的强压，Hero 顶两对属于绝对的坚果范围边缘或中坚力量，果断全下跟注完全合理，有效锁定胜利。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">河牌发出 T♣ 带来葫芦（Full House），虽然让面上有可能出现偶发同花或更大葫芦，但由于转牌已经全下，此处无额外动作直接摊牌。BB 选择直接盖牌，Hero 顺利收下 11,500 的巨型底池。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中可选择 60BB 深度、UTG Limp/SRP 节点，重点关注在 T97 高连击高花色牌面下，两对在面对大额三管进攻时的防御范围与GTO解。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814551:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 10:50:52 ET
 Table &#x27;PBT_814551&#x27; 9-max Seat #1 is the button
 Seat 1: BU ($10000 in chips)
 Seat 2: SB ($10000 in chips)
@@ -3725,9 +4782,19 @@ Hero collected $11500 from pot
 *** SUMMARY ***
 Total pot $11500 | Rake $0
 Board [Th 9d 7h 4d Tc]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在多人或Limp入池的底池中，中等两对在干燥面或半干面上具备极强的对抗价值。</li><li>面对对手在转牌打出的超大重压，当SPR缩减且自身持有强牌时，必须果断完成Commitment。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在 50/100 现金局中，常规玩家面对 Limp 底池在翻牌和转牌打出超大尺度（如 150%+ 底池），往往代表极端的强牌（如顺子、暗三或两对）或极端的听牌。对手在转牌开出 1.6 倍底池极其暴力，如果不是两对或更好的牌型很难跟注，Hero 的顶两对在此处属于对抗激进鱼玩家或常客时的黄金抓鸡与价值两用牌。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814551 | 2026-12-31 18:50 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814551 | 2026-12-31 18:50 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 5,700 (57.0 BB) | Flop SPR≈18.5
 
 [玩家与已知信息]
@@ -3773,6 +4840,7 @@ Board [Th 9d 7h 4d Tc]">📋 复制 GTO Wizard HH</button>
 - UTG2 (ちゃい) 亮牌 T♠ 9♥
 - BB (うさち) 盖牌
 - UTG2 (ちゃい) 赢得底池 11,500</pre>
+              </details>
             </div>
             </article>
             
@@ -3780,7 +4848,7 @@ Board [Th 9d 7h 4d Tc]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814568"
               data-url="https://pokerbankrolltracker.net/replayer/814568"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -3788,7 +4856,7 @@ Board [Th 9d 7h 4d Tc]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814568</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A</span>
                       <span class="muted mono" style="font-size:12px">19:59</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -3861,12 +4929,61 @@ Board [8d Ah Ac Js 7c]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 CO开池3BP至尊三条顶踢脚，河牌价值榨取精准拿捏</span>
+              <span class="tag-chip">3BP</span><span class="tag-chip">深筹剥削</span><span class="tag-chip">三条顶踢脚</span><span class="tag-chip">河牌价值下注</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (我，紧手) · A♠Q♠</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">86.8 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">3.5</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">3-Bet Pot · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814568:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 11:59:37 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">CO位加注到3bb，Hero在BU手持A♠Q♠进行3-bet至10bb标准且极具价值。作为IP（有利位置），AQs是优质的价值3-bet范围，能有效挤压CO的开池范围并建立底池。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">牌面[8♦ A♥ A♣]，底池4,550，SPR约3.5。CO过牌，Hero使用小尺度28%底池（600）持续下注。在双A高牌面上，IP具有绝对的坚果和范围优势，小尺度下注能高效保护范围并诱导对手的劣势牌（如口袋对子或弱A）反击。CO加注至1,200，Hero选择跟注，保持对手的诈唬和薄价值范围在池中。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌发出J♠，底池8,550。CO主动下注2,000（约44%底池）。面对CO的进攻，Hero手持顶三条顶踢脚（A-Q）属于绝对的强牌，跟注是标准标准打法，既不给对手轻易弃牌的机会，也控制了底池大小。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-good">亮点</span>
+                      </div>
+                      <p class="street-analysis">河牌7♣，底池13,025。CO过牌，Hero选择全下剩余的4,475（约52%底池）。面对“谨慎，不支付”类型的对手，河牌在其过牌后，Hero果断利用A-Q进行价值榨取，成功逼迫对手弃掉中间对子或错过听牌，完成完美收割。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 Cash 100bb 深度，BTN vs CO 的 3-Bet Pot 节点，过滤牌面为 A-A-8。关注BTN在翻牌圈面对过牌的持续下注频率以及面对加注时的防守范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814568:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 11:59:37 ET
 Table &#x27;PBT_814568&#x27; 9-max Seat #1 is the button
 Seat 1: Hero ($8675 in chips)
 Seat 2: SB ($10000 in chips)
@@ -3909,9 +5026,19 @@ Hero collected $13025 from pot
 *** SUMMARY ***
 Total pot $13025 | Rake $0
 Board [8d Ah Ac Js 7c]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在双A高牌面的3BP中，IP利用小尺度下注获取薄价值并控制SPR是非常高效的GTO策略。</li><li>面对标注为‘谨慎，不支付’的对手，在河牌对手过牌时，要敢于用强牌（如顶三条）打出价值全下，最大化剥削其弃牌率不足的弱点。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">线下50/100级别的常规玩家在面对CO‘谨慎，不支付’的对手时，切忌过度激进。但在本局中，Hero精准识别了对手在转牌的抗性和河牌的过牌示弱，通过河牌的半Pot全下完美榨取了对手范围内的次优牌，展现了优秀的局势阅读与剥削能力。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814568 | 2026-12-31 19:59 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814568 | 2026-12-31 19:59 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 8,675 (86.8 BB) | Flop SPR≈3.5
 
 [玩家与已知信息]
@@ -3957,6 +5084,7 @@ Board [8d Ah Ac Js 7c]">📋 复制 GTO Wizard HH</button>
 [摊牌 Showdown] (底池 13,025 → 13,025)
 - BU (我，紧手) 亮牌 A♠ Q♠
 - BU (我，紧手) 赢得底池 13,025</pre>
+              </details>
             </div>
             </article>
             
@@ -3964,7 +5092,7 @@ Board [8d Ah Ac Js 7c]">📋 复制 GTO Wizard HH</button>
             <article class="hand-card hand-row"
               data-hid="814573"
               data-url="https://pokerbankrolltracker.net/replayer/814573"
-              data-has-ai="0"
+              data-has-ai="1"
               data-big-pot="1">
               <div class="hand-head">
                 <div class="hand-main">
@@ -3972,7 +5100,7 @@ Board [8d Ah Ac Js 7c]">📋 复制 GTO Wizard HH</button>
                   <div class="hand-id-block">
                     <div class="hand-id-line">
                       <span class="mono">#814573</span>
-                      <span class="rate-badge rate-std">待复盘</span>
+                      <span class="rate-badge rate-a">A</span>
                       <span class="muted mono" style="font-size:12px">20:35</span>
                     </div>
                     <div class="hand-sub-line">NL Holdem Cash Game · 9人桌</div>
@@ -4043,12 +5171,61 @@ Board [5s 4h 3d Ts Jh]">复制 HH</button>
                 </div>
               </div>
               
+            <div class="headline-strip">
+              <span class="headline-text">🤖 深筹超强对抗：HJ持85o翻前4-Bet诈唬遭遇AA冷静跟注与碾压</span>
+              <span class="tag-chip">50/100现金局</span><span class="tag-chip">深筹4BP</span><span class="tag-chip">超额下注</span><span class="tag-chip">阻断牌剥削</span>
+            </div>
+            
               <div class="review-body">
-              <div class="pending-ai">
-                本手牌尚未生成 AI 复盘（在 GitHub Secrets 配置 <code>GEMINI_API_KEY</code> 或 <code>OPENAI_API_KEY</code> 后运行工作流即可自动补全）。你仍可直接阅读下方完整行动线或复制 HH 到 GTO Wizard 分析。
+              <div class="profile-grid">
+                <div class="profile-box"><div class="profile-k">焦点玩家</div><div class="profile-v">BU (うさち) · A♦A♣</div></div>
+                <div class="profile-box"><div class="profile-k">有效筹码</div><div class="profile-v">135.0 BB</div></div>
+                <div class="profile-box"><div class="profile-k">Flop SPR</div><div class="profile-v">1.5</div></div>
+                <div class="profile-box"><div class="profile-k">场景类型</div><div class="profile-v">4-Bet Pot · IP · 完整摊牌</div></div>
               </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-                <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814573:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 12:35:09 ET
+              <div class="two-col">
+                <div>
+                  <h3 class="sec-title">🎯 逐街 GTO &amp; 实战复盘</h3>
+                  
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻前 Preflop</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">HJ在HJ位开池3bb，BU在按钮位持AA标准3-bet至13bb。面对HJ的非理性4-bet至33bb（使用85o进行极度激进的诈唬），BU选择冷静跟注，将底池控制在合理范围内，展现了极佳的深筹克制力与范围对抗意识。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">翻牌 Flop</span>
+                        <span class="verdict-pill v-std">标准</span>
+                      </div>
+                      <p class="street-analysis">牌面[5♠ 4♥ 3♦]是极其偏向防守方（BU）或原始4-Bet诈唬方（HJ）的湿润低牌面。HJ下注30%底池，BU选择平跟。在极低的SPR下，BU持有AA作为超强对子无需过早全下，平跟保护了自身的跟注范围并诱导对手在后续街继续犯错。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">转牌 Turn</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">转牌掉落[T♠]，底池已膨胀。HJ选择直接全下230%底池进行施压，试图利用弃牌率完成其85o的诈唬闭环。BU面对超大码全下，底池赔率极佳，手中AA依然是绝对坚果（或超强阻断牌对抗多数听牌与诈唬），果断跟注完全符合GTO与剥削逻辑。</p>
+                    </div>
+                    
+                    <div class="street-card">
+                      <div class="street-top">
+                        <span class="street-name">河牌 River</span>
+                        <span class="verdict-pill v-good">优秀</span>
+                      </div>
+                      <p class="street-analysis">河牌[J♥]对局势没有实质改变，BU的AA顺利击败HJ的空气牌诈唬，毫无悬念拿下巨大的底池。整手牌在面对对手疯狂的盲目进攻时，BU展现了顶级现金局玩家的防守定力。</p>
+                    </div>
+                    
+                </div>
+                <div>
+                  <div class="gtow-box">
+                    <h3 class="sec-title" style="color:#0f766e">⚡ GTO Wizard 联动查库</h3>
+                    <p>在 GTO Wizard 中选择 100bb-150bb 深度，HJ Open / BU 3-Bet / HJ 4-Bet / BU Call 节点，重点关注动态牌面 5-4-3 连续进攻与防守范围。</p>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hh="PokerStars Hand #814573:  Hold&#x27;em No Limit ($50/$100 USD) - 2026/12/31 12:35:09 ET
 Table &#x27;PBT_814573&#x27; 9-max Seat #1 is the button
 Seat 1: Player_BU ($13500 in chips)
 Seat 2: SB ($10000 in chips)
@@ -4089,9 +5266,19 @@ Player_BU collected $27150 from pot
 *** SUMMARY ***
 Total pot $27150 | Rake $0
 Board [5s 4h 3d Ts Jh]">📋 复制 GTO Wizard HH</button>
-                <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                      <a class="btn btn-sm" href="https://app.gtowizard.com/analyze" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
+                    </div>
+                  </div>
+                  <div class="side-box">
+                    <h3 class="sec-title">📌 核心复盘要点</h3>
+                    <ul><li>在深度4-Bet底池中，面对超强对抗时，顶对或超对在低SPR下具有极高的防守价值，切勿冲动弃牌。</li><li>线下中高额局常客有时会使用极端垃圾牌（如85o）进行超额4-Bet诈唬，此时持有AA/KK的BU应保持冷静，诱导对手开火。</li><li>翻牌圈的平跟（Flat Call）能有效控制底池并让对手的诈唬范围继续延伸，是深筹对抗中的高级防守技巧。</li></ul>
+                  </div>
+                  <div class="side-box"><h3 class="sec-title">🦈 50/100 线下剥削建议</h3><p style="margin:0;font-size:13px;color:#1e293b">在50/100这类中高额现金局中，部分激进玩家会过度使用随机杂牌进行4-Bet诈唬。当你在IP持有AA这类绝对强牌时，应当放慢进攻节奏，给予对手开枪的空间，利用其激进属性实现利益最大化。</p></div>
+                </div>
               </div>
-              <pre class="timeline-pre">Hand #814573 | 2026-12-31 20:35 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
+              <details style="margin-top:12px">
+                <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#475569">查看完整中文行动线（模型：gemini:gemini-3.5-flash-lite）</summary>
+                <pre class="timeline-pre" style="margin-top:8px">Hand #814573 | 2026-12-31 20:35 UTC+8 | 50/100 NL Holdem Cash Game | 9人桌 (9人在座)
 有效筹码: 13,500 (135.0 BB) | Flop SPR≈1.5
 
 [玩家与已知信息]
@@ -4135,6 +5322,7 @@ Board [5s 4h 3d Ts Jh]">📋 复制 GTO Wizard HH</button>
 - BU (うさち) 亮牌 A♦ A♣
 - HJ (ちゃいおじ) 盖牌
 - BU (うさち) 赢得底池 27,150</pre>
+              </details>
             </div>
             </article>
             </main>
