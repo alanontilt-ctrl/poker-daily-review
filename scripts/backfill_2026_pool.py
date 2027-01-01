@@ -113,6 +113,8 @@ def fetch_hand_fast(hid: int, delay_s: float = 0.03, retries: int = 4) -> tuple[
             resp = conn.getresponse()
             body = resp.read()
             code = resp.status
+            if resp.will_close:
+                _reset_conn()
             if code == 200:
                 _note_success()
                 html_text = body.decode("utf-8", "ignore")
@@ -148,20 +150,22 @@ def probe_public_ts(hid: int, max_offset: int = 35) -> tuple[int, int] | None:
 
 
 def find_first_hid_at_or_after(target_ms: int, lo: int, hi: int) -> int:
-    """Binary search for the approximate first Hand-ID with timestamp >= target_ms."""
-    left, right = max(1, lo), hi
-    while right - left > 40:
+    """Binary search for the approximate first Hand-ID with timestamp >= target_ms (guaranteed O(log N))."""
+    left, right = max(1, lo), max(lo + 1, hi)
+    for _ in range(25):
+        if right - left <= 50:
+            break
         mid = (left + right) // 2
-        res = probe_public_ts(mid, max_offset=60)
+        res = probe_public_ts(mid, max_offset=20)
         if res is None:
             left = mid + 1
             continue
         actual_hid, ts_ms = res
         if ts_ms < target_ms:
-            left = max(left + 1, actual_hid + 1)
+            left = max(mid + 1, min(right, actual_hid + 1))
         else:
-            right = min(right, actual_hid)
-    return max(1, left - 20)
+            right = min(mid, actual_hid) if actual_hid >= left else mid
+    return max(1, left - 25)
 
 
 def discover_2026_month_bounds(upper_hid: int = 816000) -> dict[str, dict[str, int]]:
@@ -423,6 +427,16 @@ def main() -> None:
         rate = len(sample_ids) / dt_bench
         ok_cnt = sum(1 for st, _, _ in res if st in {"public", "private", "not_found"})
         est_min = total_ids / max(rate, 1.0) / 60.0
+        prog["benchmark"] = {
+            "workers": args.workers,
+            "delay_s": args.delay,
+            "rate_ids_per_sec": round(rate, 2),
+            "ok_cnt": ok_cnt,
+            "sample_n": len(sample_ids),
+            "est_full_year_minutes": round(est_min, 1),
+        }
+        prog["status"] = "probed"
+        save_progress(prog)
         print(
             f"[BENCH] 80 IDs / {args.workers} workers -> {rate:.1f} id/s (ok={ok_cnt}/80) | "
             f"预估 2026 全年耗时约 {est_min:.1f} 分钟"
