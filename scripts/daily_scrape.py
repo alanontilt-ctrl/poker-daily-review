@@ -230,7 +230,12 @@ def scrape_day(target_date: str) -> tuple[dict[str, Any], int]:
         past_end_streak = 0
         last_in_day_hid = hid
 
-        hand = parse_hand(hid, payload, ts_ms)
+        try:
+            hand = parse_hand(hid, payload, ts_ms)
+        except Exception as e:
+            print(f"[WARN] 解析 hid={hid} 失败，已跳过：{e}")
+            hid += 1
+            continue
         st_key = hand.get("stakes_key")
         if st_key in buckets:
             buckets[st_key].append(hand)

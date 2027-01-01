@@ -51,6 +51,26 @@ STREET_NAMES_ZH = {
 }
 
 
+def safe_float(val: Any, default: float = 0.0) -> float:
+    if val is None or isinstance(val, bool):
+        return default
+    if isinstance(val, (int, float)):
+        return float(val)
+    if isinstance(val, str):
+        cleaned = val.strip().replace(",", "")
+        if not cleaned:
+            return default
+        try:
+            return float(cleaned)
+        except ValueError:
+            return default
+    return default
+
+
+def safe_int(val: Any, default: int = 0) -> int:
+    return int(round(safe_float(val, float(default))))
+
+
 def fmt_num(val: float | int) -> str:
     if isinstance(val, float) and not val.is_integer():
         return f"{val:,.1f}"
@@ -71,9 +91,9 @@ def card_to_pretty(card: str) -> str:
     return f"{card[0].upper()}{SUIT_SYMBOL.get(card[1].lower(), card[1])}"
 
 
-def classify_stakes(sb: int | float, bb: int | float) -> str | None:
-    sb_i = int(round(sb or 0))
-    bb_i = int(round(bb or 0))
+def classify_stakes(sb: Any, bb: Any) -> str | None:
+    sb_i = safe_int(sb, 0)
+    bb_i = safe_int(bb, 0)
     if (sb_i, bb_i) == (50, 100):
         return "50_100"
     if (sb_i, bb_i) == (100, 200):
@@ -114,10 +134,10 @@ def parse_hand(hid: int, payload: dict[str, Any], ts_ms: int) -> dict[str, Any]:
     time_str = dt_cst.strftime("%H:%M")
 
     game = payload.get("game") or {}
-    sb = int(round(game.get("sb") or 0))
-    bb = int(round(game.get("bb") or 0))
-    bbante = int(round(game.get("bbante") or game.get("ante") or 0))
-    seats_max = int(game.get("seats") or 9)
+    sb = safe_int(game.get("sb"), 0)
+    bb = safe_int(game.get("bb"), 0)
+    bbante = safe_int(game.get("bbante") or game.get("ante"), 0)
+    seats_max = safe_int(game.get("seats"), 9) or 9
     game_name = str(game.get("g") or "NL Holdem").strip()
     game_kind = str(game.get("t") or "Cash Game").strip()
     game_type = f"{game_name} {game_kind}".strip()
@@ -128,12 +148,14 @@ def parse_hand(hid: int, payload: dict[str, Any], ts_ms: int) -> dict[str, Any]:
     seat_map: dict[int, dict[str, Any]] = {}
     players_out: list[dict[str, Any]] = []
     for pl in raw_players:
-        seat = int(pl.get("seat") or 0)
+        if not isinstance(pl, dict):
+            continue
+        seat = safe_int(pl.get("seat"), 0)
         if not seat or pl.get("o") == 1:
             continue
         pos = str(pl.get("p") or f"S{seat}").strip()
         name = str(pl.get("n") or "").strip()
-        stack = int(round(pl.get("s") or 0))
+        stack = safe_int(pl.get("s"), 0)
         cards = split_cards(pl.get("c"))
         is_hero_flag = bool(pl.get("h")) or name.lower() == "hero"
         label = f"{pos} ({name})" if name and name.lower() != pos.lower() else pos
@@ -215,9 +237,9 @@ def parse_hand(hid: int, payload: dict[str, Any], ts_ms: int) -> dict[str, Any]:
             street_pots[street] = pot
             continue
 
-        seat = int(act.get("p") or 0)
+        seat = safe_int(act.get("p"), 0)
         code = str(act.get("a") or "").strip().lower()
-        val = int(round(act.get("v") or 0))
+        val = safe_int(act.get("v"), 0)
         player = seat_map.get(seat, {"label": f"Seat {seat}", "pos": f"S{seat}", "name": f"Seat {seat}"})
         pot_before = pot
 
@@ -530,9 +552,9 @@ def to_pokerstars_hh(hand: dict[str, Any], payload: dict[str, Any]) -> str:
                 lines.append("*** SHOW DOWN ***")
             continue
 
-        seat = int(act.get("p") or 0)
+        seat = safe_int(act.get("p"), 0)
         code = str(act.get("a") or "").strip().lower()
-        val = int(round(act.get("v") or 0))
+        val = safe_int(act.get("v"), 0)
         pname = ps_name.get(seat, f"Seat{seat}")
 
         if code == "sb":
