@@ -154,6 +154,13 @@ GEMINI_REVIEW_JSON_SCHEMA: dict[str, Any] = {
 }
 
 
+def _clean_api_key(val: str) -> str:
+    k = val.strip().strip('"').strip("'")
+    if k.lower().startswith("bearer "):
+        k = k[7:].strip()
+    return k
+
+
 def detect_provider(is_big_pot: bool = True) -> tuple[str | None, dict[str, Any]]:
     """Detect configured LLM provider from environment variables.
 
@@ -165,9 +172,9 @@ def detect_provider(is_big_pot: bool = True) -> tuple[str | None, dict[str, Any]
          or Gemini `gemini-3.5-flash-lite` if using Gemini-only).
     """
     pref = os.environ.get("AI_PROVIDER", "auto").strip().lower()
-    openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
-    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    openrouter_key = _clean_api_key(os.environ.get("OPENROUTER_API_KEY", ""))
+    openai_key = _clean_api_key(os.environ.get("OPENAI_API_KEY", ""))
+    gemini_key = _clean_api_key(os.environ.get("GEMINI_API_KEY", ""))
     tier_tag = "big" if is_big_pot else "small"
 
     if pref == "openrouter" or (pref == "auto" and openrouter_key):
@@ -452,6 +459,8 @@ def review_hand(hand: dict[str, Any], provider: str, cfg: dict[str, Any], retrie
                 except Exception:
                     pass
                 last_err = RuntimeError(f"HTTP {e.code} ({model_name}): {body}")
+                if e.code in {401, 402}:
+                    raise last_err
                 if e.code == 404:
                     print(f"[AI] Model {model_name} unavailable (HTTP 404), trying fallback if available...")
                     break
@@ -524,6 +533,9 @@ def review_tier_hands(
             time.sleep(0.8)
         except Exception as e:
             print(f"[AI] [{stakes_label}] Hand {key} 整理失败，已跳过：{e}")
+            if "HTTP 401" in str(e) or "HTTP 402" in str(e):
+                print(f"[AI] [{stakes_label}] 检测到鉴权或余额错误（401/402），提前终止本批 AI 调用，保留已有缓存。")
+                break
 
     return reviews
 
