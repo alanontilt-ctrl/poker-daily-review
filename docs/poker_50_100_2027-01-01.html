@@ -226,7 +226,6 @@ a:hover { text-decoration: underline; }
                   <button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="814648">⚡ 本地求解</button>
                   <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814648">复制 HH</button>
-                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814648">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814648" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
@@ -240,7 +239,6 @@ a:hover { text-decoration: underline; }
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             <button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="814648">⚡ 浏览器本地 GTO 求解 (9人·5%抽水5BB Cap)</button>
             <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814648">📋 复制标准 HH</button>
-            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814648">⬇️ 下载 .txt</button>
             <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
             
           </div>
@@ -332,7 +330,6 @@ Hero 牌力：葫芦（T 满 J） (不适用)
                   <button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="814742">⚡ 本地求解</button>
                   <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814742">复制 HH</button>
-                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814742">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814742" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
@@ -346,7 +343,6 @@ Hero 牌力：葫芦（T 满 J） (不适用)
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             <button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="814742">⚡ 浏览器本地 GTO 求解 (9人·5%抽水5BB Cap)</button>
             <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814742">📋 复制标准 HH</button>
-            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814742">⬇️ 下载 .txt</button>
             <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
             <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
           </div>
@@ -443,7 +439,6 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
                   <button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="814856">⚡ 本地求解</button>
                   <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814856">复制 HH</button>
-                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814856">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814856" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
@@ -457,7 +452,6 @@ Hero 牌力：口袋对 A 搭配公共牌公对（两对） (不适用)
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             <button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="814856">⚡ 浏览器本地 GTO 求解 (9人·5%抽水5BB Cap)</button>
             <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="814856">📋 复制标准 HH</button>
-            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814856">⬇️ 下载 .txt</button>
             <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
             <a class="btn btn-sm" href="weekly.html">📊 查看每周 100+BB 周报 →</a>
           </div>
@@ -539,18 +533,6 @@ Hero 牌力：顶两对（J 与 T 顶两对） (当前牌面最大两对，不�
     function getHH(id) {
       return HH_STORE[String(id)] || '';
     }
-    function downloadHH(id) {
-      const hh = getHH(id);
-      if (!hh) { showToast('该手牌无可用 HH 文本'); return; }
-      const blob = new Blob([hh + '\n'], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hand_${id}_pbt.txt`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`已下载 ${a.download}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
-    }
     function render() {
       let seenN = 0, favN = 0;
       rows.forEach(r => {
@@ -593,11 +575,8 @@ Hero 牌力：顶两对（J 与 T 顶两对） (当前牌面最大两对，不�
           try {
             await navigator.clipboard.writeText(hh);
             showToast(`已复制 Hand #${id}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
-          } catch (_) { showToast('复制失败，请直接点「下载 .txt」上传'); }
+          } catch (_) { showToast('剪贴板复制失败，请检查浏览器剪贴板权限'); }
         });
-      });
-      r.querySelectorAll('.dl-hh-btn').forEach(btn => {
-        btn.addEventListener('click', () => downloadHH(id));
       });
     });
 
