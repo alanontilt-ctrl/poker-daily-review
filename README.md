@@ -1,61 +1,28 @@
-# PokerBankrollTracker 每日公开牌局抓取 & 每周 100+BB AI 深度复盘周报
+# PokerBankrollTracker 每日公开牌局库、内置浏览器 GTO 求解器 & 每周 100–1200BB 周报
 
-通过 **GitHub Actions** 全自动抓取 [PokerBankrollTracker](https://pokerbankrolltracker.net/) 公开牌局，静态站点免费托管在 **GitHub Pages (`/docs`)**，全项目零第三方 Python 依赖（仅用 Python 3.12 标准库）。
+通过 **GitHub Actions** 全自动抓取 [PokerBankrollTracker](https://pokerbankrolltracker.net/) 公开牌局，静态站点免费托管在 **GitHub Pages (`/docs`)**，内置基于 **Rust + WebAssembly (`b-inary/postflop-solver`)** 的浏览器本地 GTO 翻后求解器（按 **9人桌现金局 · 5% 抽水 · 5BB Cap · No-Flop-No-Drop** 预设）。
 
-## 自动运行节奏（省钱 + 高密度学习）
+## 核心功能模块
 
 1. **每日自动抓取（零 AI 费用 · 自动过滤 >1200BB）** — `.github/workflows/daily_scrape.yml`
-   - 每天北京时间 `00:15` 自动抓取前一日上传的 **50/100**、**100/200**、**200/400+** 公开牌局，自动跳过 **底池 > 1200BB** 的异常超大底池。
-   - **完全无每日 AI 复盘（零费用）**，仅生成纯牌谱归档页（中文行动线、代码校验硬数据、一键复制/下载 GTO Wizard HH），并自动从当日 **<100BB 小底池** 提取玩家池倾向统计数据保存到 `data/pool_stats_<日期>.json`。
-2. **每周 100–1200BB 大底池 & 小底池玩家池深度周报** — `.github/workflows/weekly_report.yml`
-   - 每周一北京时间 `08:00`（支持随时手动触发）自动汇总过去 7 天 `50/100` 与 `100/200` 中：
-     - **100–1200BB 大底池**：按底池 BB 从大到小编号 `[01]`、`[02]` ...，全页可点击跳转至底部完整牌谱与官方回放。
-     - **<100BB 小底池玩家池倾向规律**：汇总全周每日预提取的翻前开池/Limp/冷跟/多人池率、翻牌 C-bet 频率与尺度、面对 C-bet 弃牌/跟注/加注率、过牌加注/Donk/控池率，并由 Claude Sonnet 5.6 提炼客观规律与附带 `#Hand-ID` 证据链接的待验证剥削思路。
+   - 每天北京时间 `00:15` 自动抓取前一日上传的 **50/100**、**100/200**、**200/400+** 公开牌局，自动剔除底池 **> 1200BB** 的异常超大底池。
+   - **完全无每日 AI 复盘（零费用）**，纯牌谱归档页提供中文行动线、代码校验硬数据、一键复制/下载 GTO Wizard HH，以及**内置浏览器本地 GTO 求解器**。
+2. **⚡ 网页内置浏览器本地 GTO 求解器（纯本地 CPU 运算 · 零费用）**
+   - 每手翻后牌局旁直接点击 **`⚡ 本地求解`**，在浏览器后台 Web Worker 中运行编译自 Rust 开源引擎 [`b-inary/postflop-solver`](https://github.com/b-inary/postflop-solver)（AGPL-3.0）的 WebAssembly 求解器（DCFR + 精确花色同构）。
+   - 自动注入 **9-Max Cash · 5% 抽水 · 5BB Cap** 的对应位置 OOP/IP 起始范围、Flop/Turn/River 起始底池与有效后手；支持实时收敛进度、Hero 具体手牌精确策略与 EV/胜率、13×13 策略热力图与花色组合明细，以及交互式动作树和转/河牌发牌推演。
+3. **每周 100–1200BB 大底池深度周报 (`docs/weekly.html`)** — `.github/workflows/weekly_report.yml`
+   - 每周一北京时间 `08:00` 自动汇总过去 7 天 `50/100` 与 `100/200` 中底池 **100–1200BB** 的大底池牌谱，按底池从大到小编号 `[01]`、`[02]` ...，调用 Claude Sonnet 5.6（深度思考）提炼重点复核手牌与高频专题。
+4. **2026 年度分级别玩家池倾向规律 (`docs/pool_2026.html`)** — `.github/workflows/backfill_2026_pool.yml`
+   - 分别统计 `50/100` 与 `100/200` 两个级别的 2026 全年宏观玩家池行为特征（严格不分析单一手牌）。
 
 ---
 
 ## 核心配置（Secrets & 知识库）
 
-### 1. API Key（GitHub Repository Secrets）
-进入仓库 **Settings → Secrets and variables → Actions → Repository secrets**：
-- **`OPENROUTER_API_KEY`**（推荐）：周报默认调用 `anthropic/claude-sonnet-5.6`（开启深度推理，自动回退 `5.5` / `4.6`）。
-- **`GEMINI_API_KEY`**（备用）：未配 OpenRouter 时自动回退至 `gemini-helium` / `gemini-3.5-flash-lite`。
+- **`OPENROUTER_API_KEY`**（推荐）：周报与 2026 玩家池报告默认调用 `anthropic/claude-sonnet-5.6`（开启深度推理）。
+- **`GEMINI_API_KEY`**（备用）：未配 OpenRouter 时自动回退。
+- **私人扑克知识库 (`knowledge/`)**：`pool_profile.md`、`player_db.json`、`solver_lessons.json`。
 
-### 2. 可持续进化的私人扑克知识库（`knowledge/`）
-在 GitHub 网页直接编辑以下 3 个文件，下一次周报会自动注入给 Claude：
-- [`knowledge/pool_profile.md`](knowledge/pool_profile.md)：线下 50/100 与 100/200 牌池常规规律（抽水、Ante/Straddle、群体倾向）
-- [`knowledge/player_db.json`](knowledge/player_db.json)：熟人/常客玩家画像库（按昵称/别名自动匹配）
-- [`knowledge/solver_lessons.json`](knowledge/solver_lessons.json)：你在 GTO Wizard 核验过的历史标准答案与经验笔记
+## 开源许可说明
 
----
-
-## 如何配合 GTO Wizard 核验？
-
-1. 每周打开 `weekly.html`，先浏览 Claude 提炼的 **本周核心规律** 与 **Top 100+BB 重点核验清单**。
-2. 点击任意 `[01]` 编号跳转到对应牌谱，点 **📋 复制 GTO Wizard HH** 或 **⬇️ 下载 .txt**。
-3. 打开 [GTO Wizard Hand Analyzer](https://app.gtowizard.com/analyze/v4/uploads)，按 `Ctrl+V` 粘贴或上传 `.txt` 即可查看精确 Solver 频率与 EV，随后把结论记入 `knowledge/solver_lessons.json`。
-
----
-
-## 项目结构
-
-```text
-.github/workflows/
-  daily_scrape.yml                   # 每日 00:15 零 AI 费用抓牌与网页构建
-  weekly_report.yml                  # 每周一 08:00 100+BB AI 深度周报
-knowledge/
-  pool_profile.md                    # 牌池基准画像
-  player_db.json                     # 熟人玩家倾向库
-  solver_lessons.json                # GTO Wizard 实测经验库
-scripts/
-  daily_scrape.py                    # 锚点+二分定位 -> 顺序抓取 -> 网页生成
-  hand_parser.py                     # 解析 rpStart JSON -> 中文行动线与 PokerStars HH
-  hand_facts.py                      # 确定性数学/牌力/底池审计/对手备注引擎
-  pool_analyzer.py                   # 每日小底池(<100BB)玩家池行为倾向提取与周度聚合
-  knowledge_loader.py                # 知识库加载与动态检索
-  ai_reviewer.py                     # OpenRouter Claude Sonnet / Gemini 周报推理
-  site_builder.py                    # 首页与纯牌谱每日页面生成
-  weekly_report.py                   # 每周 100-1200BB 大底池 & 小底池玩家池周报生成器
-data/                                # 每日牌局 JSON、状态游标与周报缓存
-docs/                                # GitHub Pages 静态站点输出（index.html / weekly.html 等）
-```
+内置 WebAssembly 求解器封装（`wasm_solver/`）基于 [b-inary/postflop-solver](https://github.com/b-inary/postflop-solver) 构建，遵循 **GNU AGPL-3.0-or-later** 许可协议，详见 [`docs/wasm-solver/LICENSE.txt`](docs/wasm-solver/LICENSE.txt)。
