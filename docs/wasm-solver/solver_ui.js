@@ -19,8 +19,26 @@
 
   // Bet sizing presets: tuned for fast browser WASM solving
   const TREE_PRESETS = {
+    flop_lite: {
+      label: '轻量 Flop 树（深筹翻牌专用，低内存 3–8秒）',
+      flop_bet_oop: '33%, 75%',
+      flop_raise_oop: '60%',
+      flop_bet_ip: '33%, 75%',
+      flop_raise_ip: '60%',
+      turn_bet_oop: '75%',
+      turn_raise_oop: '',
+      turn_bet_ip: '75%',
+      turn_raise_ip: '',
+      river_bet_oop: '75%',
+      river_raise_oop: '',
+      river_bet_ip: '75%',
+      river_raise_ip: '',
+      add_allin_threshold: 1.5,
+      force_allin_threshold: 0.25,
+      merging_threshold: 0.2,
+    },
     fast: {
-      label: '极速树（推荐 Flop，2–6秒收敛）',
+      label: '均衡 Flop 树（中短 SPR 翻牌含后街加注）',
       flop_bet_oop: '33%, 75%',
       flop_raise_oop: '50%',
       flop_bet_ip: '33%, 75%',
@@ -38,7 +56,7 @@
       merging_threshold: 0.15,
     },
     standard: {
-      label: '标准树（推荐 Turn/River，秒解）',
+      label: '标准树（推荐 Turn/River，1秒内收敛）',
       flop_bet_oop: '33%, 75%',
       flop_raise_oop: '50%',
       flop_bet_ip: '33%, 75%',
@@ -193,7 +211,8 @@
               <div class="gto-field">
                 <label for="gtoPresetSel">下注树预设</label>
                 <select id="gtoPresetSel">
-                  <option value="fast">极速树（推荐 Flop）</option>
+                  <option value="flop_lite">轻量 Flop 树（深筹翻牌推荐）</option>
+                  <option value="fast">均衡 Flop 树（中短 SPR）</option>
                   <option value="standard">标准树（推荐 Turn/River）</option>
                   <option value="deep">深筹多尺度（精细）</option>
                 </select>
@@ -386,7 +405,7 @@
 
     // Auto-select best preset for speed vs richness
     if (street === 'flop') {
-      presetSel.value = 'fast';
+      presetSel.value = 'flop_lite';
       accSel.value = '1.0';
     } else {
       presetSel.value = 'standard';
@@ -493,7 +512,7 @@
     const stackBB = Math.max(0.5, Number(stackInp.value) || 95);
     const rakePct = Math.max(0, Math.min(50, Number(rakeInp.value) || 0));
     const capBB = Math.max(0, Number(capInp.value) || 0);
-    const preset = TREE_PRESETS[presetSel.value] || TREE_PRESETS.fast;
+    const preset = TREE_PRESETS[presetSel.value] || TREE_PRESETS.flop_lite;
     const targetExplPct = Number(accSel.value) || 0.5;
 
     // Scale everything to 0.1 BB integer units (1 BB = 10 units) for safe i32 precision
@@ -594,7 +613,11 @@
       updateRunButtons();
       progBox.classList.remove('visible');
       setupCard.classList.remove('collapsed');
-      showError(msg.message || '求解失败');
+      let errMsg = msg.message || '求解失败';
+      if (errMsg.includes('超出浏览器单页安全上限')) {
+        errMsg += '（建议：选择「轻量 Flop 树」，或直接切换到上方 Turn / River 街 1 秒出解）';
+      }
+      showError(errMsg);
     }
   }
 

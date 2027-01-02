@@ -441,14 +441,17 @@ def build_browser_solver_spec(
 
     def make_side(seat: int) -> dict[str, Any]:
         p = seat_map.get(seat, {})
-        pos = _norm_pos(str(p.get("pos") or f"S{seat}"))
+        raw_pos = str(p.get("pos") or f"S{seat}").strip()
+        norm_pos = _norm_pos(raw_pos)
         role_key, ref_pos = roles_map.get(seat, ("open", None))
-        role_lbl, pio_rng = _pick_range_for_role(role_key, pos, ref_pos)
+        role_lbl, pio_rng = _pick_range_for_role(role_key, norm_pos, ref_pos)
+        if raw_pos.upper() != norm_pos.upper() and role_lbl.startswith(norm_pos + " "):
+            role_lbl = raw_pos + role_lbl[len(norm_pos):]
         combos, pct = count_pio_combos(pio_rng)
         return {
             "seat": seat,
-            "pos": pos,
-            "label": p.get("label") or pos,
+            "pos": raw_pos,
+            "label": p.get("label") or raw_pos,
             "is_hero": bool(p.get("is_hero")),
             "role_label": role_lbl,
             "pio_range": pio_rng,
