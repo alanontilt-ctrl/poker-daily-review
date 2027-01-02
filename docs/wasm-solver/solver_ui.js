@@ -364,7 +364,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=2', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;

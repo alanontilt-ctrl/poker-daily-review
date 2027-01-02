@@ -22,7 +22,7 @@ from typing import Any
 from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import to_pokerstars_hh
 from scripts.knowledge_loader import get_knowledge_stats, load_player_db
-from scripts.solver_presets import build_browser_solver_spec
+from scripts.solver_presets import SOLVER_ASSET_VER, build_browser_solver_spec
 
 SUIT_META = {
     "s": ("♠", "black"),
@@ -504,7 +504,7 @@ def build_table_page_html(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PokerBankrollTracker 公开牌局汇总 · {esc(cfg['title'])} ({esc(date_str)})</title>
   <style>{BASE_CSS}{TABLE_EXTRA_CSS}</style>
-  <link rel="stylesheet" href="wasm-solver/solver_ui.css" />
+  <link rel="stylesheet" href="wasm-solver/solver_ui.css?v={SOLVER_ASSET_VER}" />
 </head>
 <body>
   <div class="wrap">
@@ -633,7 +633,7 @@ def build_table_page_html(
     render();
   }})();
   </script>
-  <script src="wasm-solver/solver_ui.js"></script>
+  <script src="wasm-solver/solver_ui.js?v={SOLVER_ASSET_VER}"></script>
 </body>
 </html>
 """
@@ -775,7 +775,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{esc(stakes_lbl)} 每日公开牌局汇总 ({esc(date_str)})</title>
   <style>{BASE_CSS}{DAILY_ARCHIVE_CSS}</style>
-  <link rel="stylesheet" href="wasm-solver/solver_ui.css" />
+  <link rel="stylesheet" href="wasm-solver/solver_ui.css?v={SOLVER_ASSET_VER}" />
 </head>
 <body>
   <div class="wrap">
@@ -929,7 +929,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
     }}
   }})();
   </script>
-  <script src="wasm-solver/solver_ui.js"></script>
+  <script src="wasm-solver/solver_ui.js?v={SOLVER_ASSET_VER}"></script>
 </body>
 </html>
 """

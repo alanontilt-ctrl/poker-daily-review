@@ -32,7 +32,7 @@ from scripts.ai_reviewer import generate_weekly_synthesis
 from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import TZ_CST, to_pokerstars_hh
 from scripts.knowledge_loader import get_knowledge_stats, load_player_db
-from scripts.solver_presets import build_browser_solver_spec
+from scripts.solver_presets import SOLVER_ASSET_VER, build_browser_solver_spec
 
 REPO_WEB_BASE = "https://github.com/alanontilt-ctrl/poker-daily-review/edit/main"
 SUIT_META = {"s": ("♠", "black"), "c": ("♣", "black"), "h": ("♥", "red"), "d": ("♦", "red")}
@@ -536,7 +536,7 @@ def build_weekly_report(
     .toast.show {{ opacity:1; transform:translateY(0); }}
     .badge-purple {{ background:#ede9fe; color:#6d28d9; }}
   </style>
-  <link rel="stylesheet" href="wasm-solver/solver_ui.css" />
+  <link rel="stylesheet" href="wasm-solver/solver_ui.css?v={SOLVER_ASSET_VER}" />
 </head>
 <body>
   <div class="wrap">
@@ -671,7 +671,7 @@ def build_weekly_report(
     }}
   }})();
   </script>
-  <script src="wasm-solver/solver_ui.js"></script>
+  <script src="wasm-solver/solver_ui.js?v={SOLVER_ASSET_VER}"></script>
 </body>
 </html>
 """
