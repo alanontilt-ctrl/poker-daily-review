@@ -4,7 +4,7 @@
 //   2) Single-Thread 128-bit SIMD (automatic fallback for non-COI / WeChat WebView)
 //   3) Scalar fallback (legacy browsers without WASM SIMD)
 
-const WASM_VER = '13';
+const WASM_VER = '14';
 
 // Minimal valid WASM module using a v128 SIMD opcode (i32x4.splat + v128.any_true)
 const SIMD_TEST_BYTES = new Uint8Array([
@@ -60,7 +60,7 @@ async function ensureWasm(isMobileHint) {
   if (supportsWasmThreads()) {
     try {
       const hw = Number(navigator.hardwareConcurrency || 4);
-      const maxThreads = isMobileHint ? 4 : 12;
+      const maxThreads = isMobileHint ? 4 : 8;
       const targetThreads = Math.max(2, Math.min(maxThreads, hw));
       const mod = await import(`./mt/poker_wasm_solver_mt.js?v=${WASM_VER}`);
       await mod.default({
@@ -120,24 +120,21 @@ function getNodeStateSafe(heroCards, heroPlayer, viewPlayer) {
   return JSON.parse(raw);
 }
 
-function shouldCheckExploitability(iter, maxIters, street) {
-  if (iter >= maxIters) return true;
+function nextCheckIter(street, prevCheck) {
   if (street === 'flop') {
-    return iter === 8 || iter === 16 || iter === 28 || iter === 40 || iter === 56 || (iter > 56 && iter % 16 === 0);
+    const stops = [8, 16, 28, 40, 56, 72, 88, 96];
+    for (let i = 0; i < stops.length; i++) {
+      if (stops[i] > prevCheck) return stops[i];
+    }
+    return prevCheck + 16;
   }
-  return iter % 20 === 0;
+  return prevCheck + 20;
 }
 
 function runDcfrLoop({ mySeq, street, heroCards, heroPlayer, targetExplPct, maxIters, t0, isExploitResolve, returnHistory }) {
-  const batchSize =
-    street === 'river'
-      ? 20
-      : street === 'turn'
-      ? 10
-      : threadsActive >= 4
-      ? 6
-      : 4;
+  const batchSize = street === 'river' ? 20 : street === 'turn' ? 10 : 4;
   let lastIter = 0;
+  let nextCheck = nextCheckIter(street, 0);
   let lastExplPct = null;
   let lastPreviewAt = performance.now();
 
@@ -183,7 +180,10 @@ function runDcfrLoop({ mySeq, street, heroCards, heroPlayer, targetExplPct, maxI
       const remaining = maxIters - lastIter;
       const stepN = Math.min(batchSize, remaining);
       const nextIter = lastIter + stepN;
-      const checkExpl = shouldCheckExploitability(nextIter, maxIters, street);
+      const checkExpl = nextIter >= maxIters || nextIter >= nextCheck;
+      while (nextIter >= nextCheck) {
+        nextCheck = nextCheckIter(street, nextCheck);
+      }
       const st = JSON.parse(solver.step_fast(stepN, checkExpl));
       lastIter = st.iteration;
       if (typeof st.exploitability_pct === 'number') {

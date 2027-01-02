@@ -1392,7 +1392,7 @@
     }
     const hw = Number(navigator.hardwareConcurrency || 1);
     const mtReady = window.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined' && hw >= 2;
-    const cap = Math.min(isMobileDevice() ? 4 : 12, hw);
+    const cap = Math.min(isMobileDevice() ? 4 : 8, hw);
     footHwEl.textContent = mtReady
       ? `🚀 多核并行就绪（最多 ${cap} 线程 + SIMD · DCFR · 5% 抽水 / 5BB Cap）· 不消耗云端额度`
       : `⚡ 纯本地浏览器 CPU 求解（单核 SIMD 回退 · DCFR · 5% 抽水 / 5BB Cap）· 不消耗云端额度`;
@@ -1580,7 +1580,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=13', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=14', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;

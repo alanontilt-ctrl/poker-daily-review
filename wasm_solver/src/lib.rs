@@ -550,7 +550,9 @@ fn build_equity_sorted_lock(
 }
 
 #[cfg(all(target_arch = "wasm32", feature = "wasm-parallel"))]
-pub use wasm_bindgen_rayon::init_thread_pool;
+mod rayon_adapter;
+#[cfg(all(target_arch = "wasm32", feature = "wasm-parallel"))]
+pub use rayon_adapter::init_thread_pool;
 
 #[wasm_bindgen]
 pub fn has_simd() -> bool {
