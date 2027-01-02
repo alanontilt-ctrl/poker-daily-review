@@ -82,8 +82,8 @@ jobs:
             echo "::error title=MT WASM build failed::$ERR_SUMMARY"
             exit $RC
           fi
-          if ! grep -q "shared: true" pkg-mt/poker_wasm_solver_mt.js; then
-            echo "::error title=MT WASM missing shared memory::generated poker_wasm_solver_mt.js does not contain shared: true"
+          if ! grep -qE "shared:[[:space:]]*true" pkg-mt/poker_wasm_solver_mt.js; then
+            echo "::error title=MT WASM missing shared memory::generated poker_wasm_solver_mt.js does not contain shared:true"
             exit 1
           fi
           if ! grep -q "__wasm_init_tls" pkg-mt/poker_wasm_solver_mt.js; then
