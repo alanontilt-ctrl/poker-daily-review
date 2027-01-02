@@ -18,9 +18,14 @@
   const SUIT_RED = { h: true, d: true };
 
   function isMobileDevice() {
+    const ua = navigator.userAgent || '';
+    if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+      return navigator.userAgentData.mobile;
+    }
+    const isTouchIpad = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
     return (
-      window.innerWidth <= 768 ||
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '')
+      isTouchIpad ||
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua)
     );
   }
 
@@ -591,19 +596,19 @@
               <div class="gto-field">
                 <label for="gtoPresetSel">下注树预设</label>
                 <select id="gtoPresetSel">
-                  <option value="mobile_fast">📱 手机极速 Flop 树（超快/省内存）</option>
-                  <option value="flop_lite">轻量 Flop 树（电脑深筹翻牌推荐）</option>
+                  ${isMobileDevice() ? '<option value="mobile_fast">📱 手机极速 Flop 树（低内存超快）</option>' : ''}
+                  <option value="flop_lite" selected>轻量 Flop 树（电脑推荐）</option>
                   <option value="fast">均衡 Flop 树（中短 SPR）</option>
-                  <option value="standard">标准树（推荐 Turn/River）</option>
+                  <option value="standard">标准树（Turn/River 推荐）</option>
                   <option value="deep">深筹多尺度（精细）</option>
                 </select>
               </div>
               <div class="gto-field">
                 <label for="gtoAccSel">目标收敛精度</label>
                 <select id="gtoAccSel">
-                  <option value="1.5">极速 1.5% Pot（手机推荐）</option>
-                  <option value="1.0">快速 1.0% Pot</option>
-                  <option value="0.5" selected>均衡 0.5% Pot</option>
+                  ${isMobileDevice() ? '<option value="1.5">极速 1.5% Pot（手机推荐）</option>' : ''}
+                  <option value="1.0" selected>快速 1.0% Pot（Flop 推荐）</option>
+                  <option value="0.5">均衡 0.5% Pot（Turn/River 推荐）</option>
                   <option value="0.2">高精度 0.2% Pot</option>
                 </select>
               </div>
