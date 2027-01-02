@@ -246,7 +246,6 @@ def build_weekly_report(
                           <a class="btn btn-sm btn-primary" href="#idx-{code}" data-jump="{code}">↓ 展开 [{code}] 完整牌谱</a>
                           {f'<button type="button" class="btn btn-sm btn-solver open-solver-btn" data-solver-key="{code}">⚡ 本地求解</button>' if rec['solver_spec']['can_solve'] else ''}
                           <button type="button" class="btn btn-sm copy-hh-btn" data-idx="{code}">📋 复制 HH</button>
-                          <button type="button" class="btn btn-sm dl-hh-btn" data-idx="{code}">⬇️ .txt</button>
                           <a class="btn btn-sm" href="{_esc(rec['replayer_url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
                         </div>
                       </div>
@@ -410,7 +409,6 @@ def build_weekly_report(
                   {solve_btn}
                   <button type="button" class="btn btn-sm toggle-idx-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-idx="{code}">📋 复制 HH</button>
-                  <button type="button" class="btn btn-sm dl-hh-btn" data-idx="{code}">⬇️ .txt</button>
                   <a class="btn btn-sm btn-blue" href="{_esc(r['replayer_url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
@@ -638,22 +636,7 @@ def build_weekly_report(
         try {{
           await navigator.clipboard.writeText(text);
           showToast(`已复制 [${{code}}] 标准 PokerStars HH！在 GTO Wizard「上传」抽屉按 Ctrl+V 粘贴`);
-        }} catch (_) {{ showToast('复制失败，请点「⬇️ .txt」下载上传'); }}
-      }});
-    }});
-
-    document.querySelectorAll('.dl-hh-btn').forEach(btn => {{
-      btn.addEventListener('click', () => {{
-        const code = btn.dataset.idx;
-        const text = HH[code] || '';
-        if (!text) return;
-        const blob = new Blob([text + '\\n'], {{ type: 'text/plain;charset=utf-8' }});
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = `weekly_${{code}}_pbt.txt`;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast(`已下载 ${{a.download}}，可在 GTO Wizard「选择文件」导入`);
+        }} catch (_) {{ showToast('剪贴板复制失败，请检查浏览器剪贴板权限'); }}
       }});
     }});
 

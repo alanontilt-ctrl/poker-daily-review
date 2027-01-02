@@ -35,7 +35,7 @@ STAKES_CONFIG = {
     "50_100": {
         "short_label": "50/100",
         "title": "50/100 级别",
-        "subtitle": "盲注 50/100 公开牌局（含中文行动线、代码校验数据与 GTO Wizard HH 导出）",
+        "subtitle": "盲注 50/100 公开牌局（含中文行动线、代码校验数据与 GTO Wizard HH 复制）",
         "accent": "#2563eb",
         "accent_soft": "#eff6ff",
         "show_blinds_prefix": False,
@@ -43,7 +43,7 @@ STAKES_CONFIG = {
     "100_200": {
         "short_label": "100/200",
         "title": "100/200 级别",
-        "subtitle": "盲注 100/200 公开牌局（含中文行动线、代码校验数据与 GTO Wizard HH 导出）",
+        "subtitle": "盲注 100/200 公开牌局（含中文行动线、代码校验数据与 GTO Wizard HH 复制）",
         "accent": "#0f766e",
         "accent_soft": "#f0fdfa",
         "show_blinds_prefix": False,
@@ -473,7 +473,6 @@ def build_table_page_html(
                   {solve_btn}
                   <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}">复制 HH</button>
-                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">下载 .txt</button>
                 </div>
               </td>
             </tr>
@@ -551,18 +550,6 @@ def build_table_page_html(
     function getHH(id) {{
       return HH_STORE[String(id)] || '';
     }}
-    function downloadHH(id) {{
-      const hh = getHH(id);
-      if (!hh) {{ showToast('该手牌无可用 HH 文本'); return; }}
-      const blob = new Blob([hh + '\\n'], {{ type: 'text/plain;charset=utf-8' }});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hand_${{id}}_pbt.txt`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`已下载 ${{a.download}}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
-    }}
     function render() {{
       let seenN = 0, favN = 0;
       rows.forEach(r => {{
@@ -601,11 +588,8 @@ def build_table_page_html(
           try {{
             await navigator.clipboard.writeText(hh);
             showToast(`已复制 Hand #${{id}}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
-          }} catch (_) {{ showToast('复制失败，请直接点「下载 .txt」上传'); }}
+          }} catch (_) {{ showToast('剪贴板复制失败，请检查浏览器剪贴板权限'); }}
         }});
-      }});
-      r.querySelectorAll('.dl-hh-btn').forEach(btn => {{
-        btn.addEventListener('click', () => downloadHH(id));
       }});
     }});
 
@@ -700,7 +684,6 @@ def build_daily_hands_page_html(
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
             {solve_btn_long}
             <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}">📋 复制标准 HH</button>
-            <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">⬇️ 下载 .txt</button>
             <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
             {weekly_btn}
           </div>
@@ -755,7 +738,6 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
                   {solve_btn_short}
                   <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}">复制 HH</button>
-                  <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">下载 .txt</button>
                   <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
                 </div>
               </div>
@@ -829,18 +811,6 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
     function getHH(id) {{
       return HH_STORE[String(id)] || '';
     }}
-    function downloadHH(id) {{
-      const hh = getHH(id);
-      if (!hh) {{ showToast('该手牌无可用 HH 文本'); return; }}
-      const blob = new Blob([hh + '\\n'], {{ type: 'text/plain;charset=utf-8' }});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hand_${{id}}_pbt.txt`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`已下载 ${{a.download}}，在 GTO Wizard 点右上角「上传」→「选择文件」导入`);
-    }}
     function render() {{
       let seenN = 0, favN = 0;
       rows.forEach(r => {{
@@ -883,11 +853,8 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
           try {{
             await navigator.clipboard.writeText(hh);
             showToast(`已复制 Hand #${{id}}！在 GTO Wizard 点右上角「上传」抽屉后按 Ctrl+V 粘贴`);
-          }} catch (_) {{ showToast('复制失败，请直接点「下载 .txt」上传'); }}
+          }} catch (_) {{ showToast('剪贴板复制失败，请检查浏览器剪贴板权限'); }}
         }});
-      }});
-      r.querySelectorAll('.dl-hh-btn').forEach(btn => {{
-        btn.addEventListener('click', () => downloadHH(id));
       }});
     }});
 
