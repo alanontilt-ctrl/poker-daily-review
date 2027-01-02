@@ -133,8 +133,39 @@ export class BrowserSolver {
             wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
         }
     }
+    /**
+     * @param {number} iterations
+     * @param {boolean} check_expl
+     * @returns {string}
+     */
+    step_fast(iterations, check_expl) {
+        let deferred2_0;
+        let deferred2_1;
+        try {
+            const ret = wasm.browsersolver_step_fast(this.__wbg_ptr, iterations, check_expl);
+            var ptr1 = ret[0];
+            var len1 = ret[1];
+            if (ret[3]) {
+                ptr1 = 0; len1 = 0;
+                throw takeFromExternrefTable0(ret[2]);
+            }
+            deferred2_0 = ptr1;
+            deferred2_1 = len1;
+            return getStringFromWasm0(ptr1, len1);
+        } finally {
+            wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+        }
+    }
 }
 if (Symbol.dispose) BrowserSolver.prototype[Symbol.dispose] = BrowserSolver.prototype.free;
+
+/**
+ * @returns {boolean}
+ */
+export function has_simd() {
+    const ret = wasm.has_simd();
+    return ret !== 0;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
