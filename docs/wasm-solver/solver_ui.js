@@ -728,6 +728,7 @@
         </div>
 
         <div id="gtoResultArea" style="display:none">
+          <div class="gto-exploit-bar" id="gtoExploitBar"></div>
           <div class="gto-nav-bar">
             <div class="gto-crumbs" id="gtoCrumbs"></div>
             <div class="gto-node-meta">
@@ -741,6 +742,7 @@
             <div class="gto-col-left">
               <div class="gto-panel gto-hero-card" id="gtoHeroPanel" style="display:none"></div>
               <div class="gto-panel" id="gtoActionPanel"></div>
+              <div class="gto-lock-studio" id="gtoLockStudio"></div>
               <div class="gto-panel" id="gtoComboPanel">
                 <div class="gto-panel-title">
                   <span id="gtoComboTitle">🔍 手牌组合明细（点击或悬停右侧 13×13 矩阵）</span>
@@ -823,10 +825,12 @@
   const progMetrics = document.getElementById('gtoProgMetrics');
   const progBar = document.getElementById('gtoProgBar');
   const resultArea = document.getElementById('gtoResultArea');
+  const exploitBar = document.getElementById('gtoExploitBar');
   const crumbsEl = document.getElementById('gtoCrumbs');
   const potNowEl = document.getElementById('gtoPotNow');
   const heroPanel = document.getElementById('gtoHeroPanel');
   const actionPanel = document.getElementById('gtoActionPanel');
+  const lockStudio = document.getElementById('gtoLockStudio');
   const comboTitle = document.getElementById('gtoComboTitle');
   const comboBody = document.getElementById('gtoComboBody');
   const matrixTitle = document.getElementById('gtoMatrixTitle');
@@ -842,6 +846,15 @@
   let viewPlayerOverride = -1;
   let pinnedCellHand = null;
   let isSolving = false;
+
+  // Node Locking studio state
+  let lockPreview = null;
+  let lockPresetActive = 'existing_or_gto';
+  let lockLabelPending = '自定义锁定';
+  let lockSmartEquity = true;
+  let lockPaintActionIdx = 0; // -1 means unlock hand (-1.0)
+  let lockSliderTargets = [];
+  let lockSliderTimer = null;
 
   // Interactive visual range editor state
   const rangeState = [
@@ -1000,7 +1013,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=5', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=8', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
@@ -1066,6 +1079,9 @@
     showError('');
     progBox.classList.remove('visible');
     resultArea.style.display = 'none';
+    exploitBar.classList.remove('visible');
+    lockStudio.classList.remove('open');
+    lockPreview = null;
     setupCard.classList.remove('collapsed');
 
     titleEl.innerHTML = `⚡ 浏览器本地 GTO 求解 · Hand #${esc(spec.hid)} <span class="badge" style="background:rgba(255,255,255,.16);color:#fff">${esc(spec.stakes)}</span>`;
@@ -1252,6 +1268,30 @@
       return;
     }
 
+    if (msg.type === 'lock_preview') {
+      lockPreview = msg.preview;
+      if (lockPreview && Array.isArray(lockPreview.agg_freqs)) {
+        lockSliderTargets = lockPreview.agg_freqs.slice();
+      }
+      renderLockStudio();
+      return;
+    }
+
+    if (msg.type === 'lock_resolving') {
+      const info = msg.info || {};
+      const simdTag = msg.simd ? '🚀 SIMD · ' : '';
+      isSolving = true;
+      updateRunButtons();
+      lockStudio.classList.remove('open');
+      progBox.classList.add('visible');
+      progBar.style.width = '12%';
+      progStatus.textContent = info.has_locks
+        ? `🔒 ${simdTag}正在基于节点锁定重算最大剥削策略（已锁 ${(info.locks || []).length} 节点）...`
+        : `🔓 ${simdTag}正在还原无锁定纯 GTO 均衡解...`;
+      progMetrics.textContent = '重算迭代中...';
+      return;
+    }
+
     if (msg.type === 'done') {
       isSolving = false;
       updateRunButtons();
@@ -1259,10 +1299,17 @@
       const expl = Number(msg.exploitability_pct || 0);
       const simdTag = msg.simd ? '（SIMD 加速）' : '';
       progBar.style.width = '100%';
-      progStatus.textContent = msg.stoppedByUser
-        ? `✅ 已停止并完成 EV 封存${simdTag}（可点击下方动作与发牌推演）`
-        : `✅ 本地 GTO 求解完成${simdTag}（已封存全树精确 EV 与策略）`;
-      progMetrics.textContent = `Iter ${msg.iteration} · 最终误差 ${expl.toFixed(2)}% Pot · 用时 ${sec}s`;
+      if (msg.hasLocks) {
+        progStatus.textContent = msg.stoppedByUser
+          ? `🔒 剥削重解已停止并封存 EV${simdTag}`
+          : `🔒 剥削策略重算完成${simdTag}（对比上方 GTO 基准 EV 增益，可自由点树核验）`;
+        progMetrics.textContent = `Iter ${msg.iteration} · 剥削方残差 ${expl.toFixed(2)}% Pot · 用时 ${sec}s`;
+      } else {
+        progStatus.textContent = msg.stoppedByUser
+          ? `✅ 已停止并完成 EV 封存${simdTag}（可点击下方动作与发牌推演）`
+          : `✅ 本地 GTO 求解完成${simdTag}（已封存全树精确 EV 与策略）`;
+        progMetrics.textContent = `Iter ${msg.iteration} · 最终误差 ${expl.toFixed(2)}% Pot · 用时 ${sec}s`;
+      }
       return;
     }
 
@@ -1297,6 +1344,11 @@
       crumbParts.push(`<span class="muted">›</span><span class="gto-crumb">${esc(b)}</span>`);
     });
     crumbsEl.innerHTML = crumbParts.join('');
+
+    // Exploit mode banner (shown whenever >= 1 node lock is active)
+    renderExploitBar(st, oopName, ipName);
+    // Close lock studio when navigating away from the previewed node
+    lockStudio.classList.remove('open');
 
     const curPotBB = (st.current_pot / 10.0).toFixed(1);
     const remStackBB = ((st.effective_stack - Math.max(st.total_bet_oop, st.total_bet_ip)) / 10.0).toFixed(1);
@@ -1439,14 +1491,39 @@
         })
         .join('');
 
+      const lockBtnHtml =
+        st.finalized && !isSolving
+          ? `<button type="button" class="gto-btn-lock ${st.is_locked_node ? 'locked' : ''}" id="gtoOpenLockBtn">${
+              st.is_locked_node ? '🔒 编辑已锁定策略' : '🔒 锁定当前节点（剥削求解）'
+            }</button>`
+          : `<span class="muted" style="font-size:11.5px;font-weight:600">${st.finalized ? '已封存 EV' : '实时预览中'}</span>`;
+
       actionPanel.innerHTML = `
         <div class="gto-panel-title">
           <span>🌳 ${esc(actor)} 整体范围动作（点击进入下一节点）</span>
-          <span class="muted" style="font-size:11.5px;font-weight:600">${st.finalized ? '已封存 EV' : '实时预览中'}</span>
+          ${lockBtnHtml}
         </div>
         ${rangeBar}
         <div class="gto-agg-bar">${segs}</div>
         <div class="gto-act-grid">${btns}</div>`;
+
+      const openLockBtn = actionPanel.querySelector('#gtoOpenLockBtn');
+      if (openLockBtn) {
+        openLockBtn.addEventListener('click', () => {
+          if (lockStudio.classList.contains('open')) {
+            lockStudio.classList.remove('open');
+            return;
+          }
+          lockPresetActive = 'existing_or_gto';
+          lockLabelPending = '自定义锁定';
+          lockPaintActionIdx = 0;
+          lockStudio.classList.add('open');
+          lockStudio.innerHTML = '<div class="muted" style="font-size:12px">正在加载当前节点策略...</div>';
+          if (worker) {
+            worker.postMessage({ type: 'preview_lock', presetKey: 'existing_or_gto' });
+          }
+        });
+      }
 
       actionPanel.querySelectorAll('.gto-act-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1514,6 +1591,303 @@
       <div class="gto-panel-title"><span>🏁 终点节点（弃牌结束或摊牌结算）</span></div>
       ${rangeBar}
       <div class="muted" style="font-size:12.5px">可点击上方「← 上一步」或「↺ 回到起点」查看其他动作分支。</div>`;
+  }
+
+  function triggerLockResolve(cmd, extra) {
+    if (!worker || !currentSpec) return;
+    const mobile = isMobileDevice();
+    const targetExplPct = selectedStreet === 'flop' ? (mobile ? 1.5 : 1.0) : 0.5;
+    const maxIters = selectedStreet === 'flop' ? (mobile ? 48 : 64) : 100;
+    worker.postMessage(
+      Object.assign(
+        {
+          type: cmd,
+          street: selectedStreet,
+          heroCards: currentSpec.hero_cards || '',
+          heroPlayer: currentSpec.hero_player,
+          targetExplPct,
+          maxIters,
+        },
+        extra || {}
+      )
+    );
+  }
+
+  function renderExploitBar(st, oopName, ipName) {
+    const locks = st.active_locks || [];
+    if (!locks.length) {
+      exploitBar.classList.remove('visible');
+      exploitBar.innerHTML = '';
+      return;
+    }
+
+    let deltaHtml = '';
+    if (
+      (st.history || []).length === 0 &&
+      st.range_ev_oop != null &&
+      st.baseline_root_ev_oop != null &&
+      st.range_ev_ip != null &&
+      st.baseline_root_ev_ip != null
+    ) {
+      const dOop = (st.range_ev_oop - st.baseline_root_ev_oop) / 10.0;
+      const dIp = (st.range_ev_ip - st.baseline_root_ev_ip) / 10.0;
+      const fmtD = (v) => (v >= 0 ? `+${v.toFixed(2)}` : v.toFixed(2));
+      deltaHtml =
+        `<span class="gto-ev-delta ${dOop < -0.005 ? 'neg' : ''}">${esc(oopName)} EV ${fmtD(dOop)} BB</span>` +
+        `<span class="gto-ev-delta ${dIp < -0.005 ? 'neg' : ''}">${esc(ipName)} EV ${fmtD(dIp)} BB</span>`;
+    }
+
+    const chipsHtml = locks
+      .map((l) => {
+        const who = l.player === 0 ? oopName : ipName;
+        const pathTxt = (l.breadcrumbs || []).length ? l.breadcrumbs.join(' › ') : '起点';
+        return `<span class="gto-lock-chip">
+          <button type="button" class="gto-jump-lock" data-li="${l.index}" title="点击跳转查看此锁定节点">🔒 ${esc(who)} · ${esc(pathTxt)} [${esc(l.label)}]</button>
+          <button type="button" class="gto-rm-lock" data-li="${l.index}" title="解除该节点锁定并重算">✕</button>
+        </span>`;
+      })
+      .join('');
+
+    exploitBar.innerHTML = `
+      <div class="gto-exp-top">
+        <div class="gto-exp-title">
+          <span>🔒 剥削求解模式生效（已锁 ${locks.length} 个节点）</span>
+          ${deltaHtml}
+        </div>
+        <button type="button" class="gto-mini-btn" id="gtoClearAllLocksBtn">🔓 清除全部锁定并还原 GTO</button>
+      </div>
+      <div class="gto-lock-chips">${chipsHtml}</div>`;
+
+    exploitBar.classList.add('visible');
+
+    exploitBar.querySelector('#gtoClearAllLocksBtn').addEventListener('click', () => {
+      triggerLockResolve('clear_locks_resolve', {});
+    });
+    exploitBar.querySelectorAll('.gto-rm-lock').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        triggerLockResolve('remove_lock_resolve', { lockIdx: Number(btn.dataset.li) });
+      });
+    });
+    exploitBar.querySelectorAll('.gto-jump-lock').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const l = locks[Number(btn.dataset.li)];
+        if (l && worker && currentSpec) {
+          worker.postMessage({
+            type: 'jump_history',
+            history: l.history,
+            heroCards: currentSpec.hero_cards || '',
+            heroPlayer: currentSpec.hero_player,
+            viewPlayer: viewPlayerOverride,
+          });
+        }
+      });
+    });
+  }
+
+  function renderLockStudio() {
+    if (!lockPreview || !currentState || !currentSpec) return;
+    const p = lockPreview;
+    const actions = p.actions || [];
+    const who =
+      p.player === 0 ? `OOP (${currentSpec.oop.pos})` : `IP (${currentSpec.ip.pos})`;
+
+    const hasFold = actions.some((a) => a.kind === 'Fold');
+    const hasRaise = actions.some((a) => a.kind === 'Raise' || a.kind === 'AllIn');
+    const hasBet = actions.some((a) => a.kind === 'Bet' || a.kind === 'AllIn');
+
+    const presets = [];
+    if (hasFold) {
+      presets.push({ key: 'overfold', label: '🛡️ 过度弃牌 (+22%)' });
+      presets.push({ key: 'calling_station', label: '🐟 跟注站 / 爱抓鸡' });
+      if (hasRaise) {
+        presets.push({ key: 'value_only_raise', label: '🏔️ 只用坚果加注' });
+        presets.push({ key: 'aggro_raise', label: '🔥 激进爱加注 (+20%)' });
+      }
+      presets.push({ key: 'all_call', label: '📞 100% 全跟' });
+      presets.push({ key: 'all_fold', label: '🏳️ 100% 全弃' });
+    } else {
+      if (hasBet) {
+        presets.push({ key: 'no_bluff', label: '🧊 绝不诈唬 (仅价值)' });
+        presets.push({ key: 'over_bet', label: '🔥 过度高频下注 (+25%)' });
+        presets.push({ key: 'passive_check', label: '🐢 极度被动爱过牌' });
+        presets.push({ key: 'range_bet', label: '💣 100% 全下注' });
+      }
+      presets.push({ key: 'range_check', label: '✋ 100% 全过牌' });
+    }
+    presets.push({ key: 'current_gto', label: '↺ 按当前 GTO' });
+    presets.push({ key: 'unlock_all', label: '🔓 全部不锁' });
+
+    const presetsHtml = presets
+      .map(
+        (pr) =>
+          `<button type="button" class="gto-ls-preset-btn ${lockPresetActive === pr.key ? 'active' : ''}" data-pk="${pr.key}" data-lbl="${esc(pr.label)}">${esc(pr.label)}</button>`
+      )
+      .join('');
+
+    // Preview aggregate bar
+    const prevSegs = actions
+      .map((a, i) => {
+        const pct = ((p.agg_freqs[i] || 0) * 100).toFixed(1);
+        return `<div class="gto-agg-seg" style="width:${pct}%;background:${actionColor(a, i, actions)}"></div>`;
+      })
+      .join('');
+
+    // Global action sliders
+    const slidersHtml = actions
+      .map((a, i) => {
+        const pctVal = Math.round((lockSliderTargets[i] != null ? lockSliderTargets[i] : p.agg_freqs[i] || 0) * 100);
+        const col = actionColor(a, i, actions);
+        return `<div class="gto-ls-srow">
+          <span><span class="gto-dot" style="background:${col}"></span>${esc(a.label)}</span>
+          <input type="range" min="0" max="100" step="1" value="${pctVal}" class="gto-ls-slider" data-ai="${i}" />
+          <span class="mono" style="text-align:right;color:${col}" id="gtoLsPct${i}">${pctVal}%</span>
+        </div>`;
+      })
+      .join('');
+
+    // Single-hand partial lock brushes & 13x13 grid
+    const paintBrushes =
+      actions
+        .map(
+          (a, i) =>
+            `<button type="button" class="gto-mini-btn ${lockPaintActionIdx === i ? 'active' : ''}" data-pa="${i}"><span class="gto-dot" style="background:${actionColor(a, i, actions)}"></span>100% ${esc(a.label)}</button>`
+        )
+        .join('') +
+      `<button type="button" class="gto-mini-btn ${lockPaintActionIdx === -1 ? 'active' : ''}" data-pa="-1">🔓 自由求解(解锁单牌)</button>`;
+
+    const handCellsHtml = (p.cells || [])
+      .map((cell, ci) => {
+        if (cell.weight <= 0) {
+          return `<div class="gto-ls-hcell empty">${esc(cell.hand)}</div>`;
+        }
+        const stops = [];
+        let acc = 0;
+        actions.forEach((a, ai) => {
+          const pct = (cell.freqs[ai] || 0) * 100;
+          const col = actionColor(a, ai, actions);
+          stops.push(`${col} ${acc.toFixed(1)}% ${(acc + pct).toFixed(1)}%`);
+          acc += pct;
+        });
+        const bg = `linear-gradient(90deg, ${stops.join(', ')})`;
+        return `<div class="gto-ls-hcell ${cell.locked ? 'is-locked' : ''}" data-ci="${ci}" style="background:${bg}" title="${esc(cell.hand)} (${cell.locked ? '已锁定' : '自由求解'})">${esc(cell.hand)}</div>`;
+      })
+      .join('');
+
+    const detailsOpen = lockStudio.querySelector('#gtoLsDetails')?.open ? ' open' : '';
+
+    lockStudio.innerHTML = `
+      <div class="gto-ls-head">
+        <strong style="font-size:13px;color:#92400e">🔒 节点锁定剥削设置 · ${esc(who)}</strong>
+        <button type="button" class="gto-mini-btn" id="gtoLsCancelBtn">✕ 取消</button>
+      </div>
+      <div style="font-size:11.5px;font-weight:700;color:#78350f;margin-bottom:5px">⚡ 一键套用线下对手常见漏洞（按牌力强弱智能分配）：</div>
+      <div class="gto-ls-presets">${presetsHtml}</div>
+      <div class="gto-agg-bar" style="margin-bottom:8px">${prevSegs}</div>
+      <div class="gto-ls-sliders">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+          <span style="font-size:11.5px;font-weight:800;color:#475569">🎚️ 整体动作频率微调（总和自动 100%）</span>
+          <label style="font-size:11.5px;font-weight:600;color:#334155;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+            <input type="checkbox" id="gtoLsSmartEq" ${lockSmartEquity ? 'checked' : ''} /> 按牌力合理分配
+          </label>
+        </div>
+        ${slidersHtml}
+      </div>
+      <details id="gtoLsDetails" style="margin-bottom:10px"${detailsOpen}>
+        <summary style="font-size:12px;font-weight:700;color:#92400e;cursor:pointer">🎨 进阶：点击 13×13 矩阵精锁 / 解锁单手牌型（金框 = 已锁定）</summary>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:7px">${paintBrushes}</div>
+        <div class="gto-ls-hand-grid">${handCellsHtml}</div>
+      </details>
+      <div class="gto-ls-actions">
+        <span style="font-size:11.5px;color:#78350f;font-weight:700">已锁定 <strong>${p.locked_hands} / ${p.total_hands}</strong> 组合 · 标签：${esc(lockLabelPending)}</span>
+        <button type="button" class="gto-btn-apply-lock" id="gtoLsApplyBtn">🚀 应用锁定并重算剥削最优解</button>
+      </div>`;
+
+    lockStudio.querySelector('#gtoLsCancelBtn').addEventListener('click', () => {
+      lockStudio.classList.remove('open');
+    });
+
+    lockStudio.querySelectorAll('.gto-ls-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lockPresetActive = btn.dataset.pk;
+        lockLabelPending = btn.dataset.lbl.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim() || '自定义锁定';
+        if (worker) {
+          worker.postMessage({ type: 'preview_lock', presetKey: lockPresetActive });
+        }
+      });
+    });
+
+    lockStudio.querySelector('#gtoLsSmartEq').addEventListener('change', (e) => {
+      lockSmartEquity = !!e.target.checked;
+      if (lockPresetActive === 'custom_targets' && worker) {
+        worker.postMessage({
+          type: 'preview_lock',
+          presetKey: 'custom_targets',
+          customJson: JSON.stringify({ targets: lockSliderTargets, smart_equity: lockSmartEquity }),
+        });
+      }
+    });
+
+    lockStudio.querySelectorAll('.gto-ls-slider').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const ai = Number(inp.dataset.ai);
+        const newV = Math.max(0, Math.min(1, Number(inp.value) / 100.0));
+        const n = actions.length;
+        const arr = lockSliderTargets.length === n ? lockSliderTargets.slice() : p.agg_freqs.slice();
+        arr[ai] = newV;
+        const remTarget = Math.max(0, 1.0 - newV);
+        let otherSum = 0;
+        for (let j = 0; j < n; j++) if (j !== ai) otherSum += Math.max(0, arr[j]);
+        for (let j = 0; j < n; j++) {
+          if (j !== ai) {
+            arr[j] = otherSum > 1e-5 ? (Math.max(0, arr[j]) / otherSum) * remTarget : remTarget / Math.max(1, n - 1);
+          }
+          const sl = lockStudio.querySelector(`.gto-ls-slider[data-ai="${j}"]`);
+          const lbl = lockStudio.querySelector(`#gtoLsPct${j}`);
+          const pct = Math.round(arr[j] * 100);
+          if (sl && j !== ai) sl.value = String(pct);
+          if (lbl) lbl.textContent = pct + '%';
+        }
+        lockSliderTargets = arr;
+        lockPresetActive = 'custom_targets';
+        lockLabelPending = '滑块自定义频率';
+        clearTimeout(lockSliderTimer);
+        lockSliderTimer = setTimeout(() => {
+          if (worker) {
+            worker.postMessage({
+              type: 'preview_lock',
+              presetKey: 'custom_targets',
+              customJson: JSON.stringify({ targets: lockSliderTargets, smart_equity: lockSmartEquity }),
+            });
+          }
+        }, 90);
+      });
+    });
+
+    lockStudio.querySelectorAll('[data-pa]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lockPaintActionIdx = Number(btn.dataset.pa);
+        lockStudio.querySelectorAll('[data-pa]').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    lockStudio.querySelectorAll('.gto-ls-hcell:not(.empty)').forEach((el) => {
+      el.addEventListener('click', () => {
+        const ci = Number(el.dataset.ci);
+        let actionFreqs = null;
+        if (lockPaintActionIdx >= 0 && lockPaintActionIdx < actions.length) {
+          actionFreqs = actions.map((_, idx) => (idx === lockPaintActionIdx ? 1.0 : 0.0));
+        }
+        lockPresetActive = 'custom_hand';
+        lockLabelPending = '单牌精锁';
+        if (worker) {
+          worker.postMessage({ type: 'paint_lock', handIdx: ci, actionFreqs });
+        }
+      });
+    });
+
+    lockStudio.querySelector('#gtoLsApplyBtn').addEventListener('click', () => {
+      triggerLockResolve('commit_lock_resolve', { label: lockLabelPending });
+    });
   }
 
   function renderMatrix(st, bb, oopName, ipName) {

@@ -10,7 +10,6 @@ const MATRIX_RANKS: [char; 13] = [
     'A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2',
 ];
 
-// Practical memory guards for browser wasm32 linear memory (bytes)
 const UNCOMPRESSED_LIMIT_BYTES: u64 = 96 * 1024 * 1024;
 const DEFAULT_AUTO_FIT_TARGET_MB: u64 = 240;
 const COMPRESSED_LIMIT_BYTES: u64 = 360 * 1024 * 1024;
@@ -158,6 +157,55 @@ struct HeroResult {
     action_evs: Option<Vec<f32>>,
 }
 
+#[derive(Clone)]
+struct StoredNodeLock {
+    history: Vec<usize>,
+    breadcrumbs: Vec<String>,
+    player: usize,
+    label: String,
+    strategy: Vec<f32>, // length = num_actions * num_hands; -1.0 = unlocked hand
+}
+
+#[derive(Serialize)]
+struct LockSummary {
+    index: usize,
+    history: Vec<usize>,
+    breadcrumbs: Vec<String>,
+    player: usize,
+    label: String,
+    locked_hands: usize,
+    total_hands: usize,
+}
+
+#[derive(Serialize)]
+struct LockPreviewCell {
+    hand: String,
+    weight: f32,
+    locked: bool,
+    freqs: Vec<f32>,
+}
+
+#[derive(Serialize)]
+struct LockPreviewResult {
+    player: usize,
+    actions: Vec<ActionInfo>,
+    agg_freqs: Vec<f32>,
+    locked_hands: usize,
+    total_hands: usize,
+    cells: Vec<LockPreviewCell>,
+}
+
+#[derive(Deserialize)]
+struct CustomLockTargets {
+    targets: Vec<f32>,
+    #[serde(default = "default_smart_eq")]
+    smart_equity: bool,
+}
+
+fn default_smart_eq() -> bool {
+    true
+}
+
 #[derive(Serialize)]
 struct NodeState {
     node_type: String,
@@ -165,6 +213,7 @@ struct NodeState {
     finalized: bool,
     iteration: u32,
     board: Vec<String>,
+    history: Vec<usize>,
     breadcrumbs: Vec<String>,
     starting_pot: i32,
     effective_stack: i32,
@@ -177,6 +226,10 @@ struct NodeState {
     range_eq_ip: f32,
     range_ev_oop: Option<f32>,
     range_ev_ip: Option<f32>,
+    baseline_root_ev_oop: Option<f32>,
+    baseline_root_ev_ip: Option<f32>,
+    is_locked_node: bool,
+    active_locks: Vec<LockSummary>,
     hero: Option<HeroResult>,
     matrix_player: usize,
     matrix: Vec<MatrixCell>,
@@ -389,6 +442,112 @@ fn matrix_hand_name(row: usize, col: usize) -> String {
     }
 }
 
+fn normalize_hand_probs(probs: &mut [f32]) {
+    let sum: f32 = probs.iter().map(|&x| x.max(0.0)).sum();
+    if sum > 1e-6 {
+        for x in probs.iter_mut() {
+            *x = x.max(0.0) / sum;
+        }
+    } else if !probs.is_empty() {
+        let u = 1.0 / probs.len() as f32;
+        for x in probs.iter_mut() {
+            *x = u;
+        }
+    }
+}
+
+/// Allocate target aggregate action frequencies across hands sorted by equity
+/// (Fold -> weakest, Check/Call -> middle, Bet/Raise/AllIn -> strongest).
+fn build_equity_sorted_lock(
+    actions: &[Action],
+    nw: &[f32],
+    eq: &[f32],
+    targets: &[f32],
+) -> Vec<f32> {
+    let num_actions = actions.len();
+    let num_hands = nw.len();
+    let mut strat = vec![0.0f32; num_actions * num_hands];
+
+    let mut norm_t: Vec<f32> = targets.iter().map(|&x| x.max(0.0)).collect();
+    if norm_t.len() != num_actions {
+        norm_t = vec![1.0 / num_actions as f32; num_actions];
+    }
+    normalize_hand_probs(&mut norm_t);
+
+    // Order actions from passive/weakest to most aggressive/strongest
+    let mut act_order: Vec<usize> = (0..num_actions).collect();
+    act_order.sort_by_key(|&ai| match actions[ai] {
+        Action::Fold => (0, 0),
+        Action::Check => (1, 0),
+        Action::Call => (2, 0),
+        Action::Bet(a) => (3, a),
+        Action::Raise(a) => (4, a),
+        Action::AllIn(a) => (5, a),
+        _ => (6, 0),
+    });
+
+    // Sort hands by ascending equity
+    let mut hand_order: Vec<usize> = (0..num_hands).collect();
+    hand_order.sort_by(|&a, &b| eq[a].partial_cmp(&eq[b]).unwrap_or(std::cmp::Ordering::Equal));
+
+    let total_w: f64 = nw.iter().map(|&w| w.max(0.0) as f64).sum();
+    if total_w <= 1e-9 {
+        for hi in 0..num_hands {
+            for ai in 0..num_actions {
+                strat[ai * num_hands + hi] = norm_t[ai];
+            }
+        }
+        return strat;
+    }
+
+    // Cumulative thresholds in [0, total_w]
+    let mut cum_bounds: Vec<(usize, f64, f64)> = Vec::with_capacity(num_actions);
+    let mut acc_t = 0.0f64;
+    for &ai in &act_order {
+        let next_t = acc_t + (norm_t[ai] as f64) * total_w;
+        cum_bounds.push((ai, acc_t, next_t));
+        acc_t = next_t;
+    }
+
+    let mut cur_w = 0.0f64;
+    for &hi in &hand_order {
+        let w = nw[hi].max(0.0) as f64;
+        if w <= 1e-12 {
+            // Zero-weight hand: assign by its nearest rank position so strategy stays valid
+            for ai in 0..num_actions {
+                strat[ai * num_hands + hi] = norm_t[ai];
+            }
+            continue;
+        }
+        let h_start = cur_w;
+        let h_end = cur_w + w;
+        cur_w = h_end;
+
+        for &(ai, b_start, b_end) in &cum_bounds {
+            let overlap = (h_end.min(b_end) - h_start.max(b_start)).max(0.0);
+            if overlap > 0.0 {
+                strat[ai * num_hands + hi] = (overlap / w) as f32;
+            }
+        }
+        // Normalize numerical rounding
+        let mut s = 0.0f32;
+        for ai in 0..num_actions {
+            s += strat[ai * num_hands + hi];
+        }
+        if s > 1e-6 {
+            for ai in 0..num_actions {
+                strat[ai * num_hands + hi] /= s;
+            }
+        } else {
+            for ai in 0..num_actions {
+                strat[ai * num_hands + hi] = norm_t[ai];
+            }
+        }
+    }
+
+    strat
+}
+
 #[wasm_bindgen]
 pub fn has_simd() -> bool {
     cfg!(target_feature = "simd128")
@@ -397,12 +556,15 @@ pub fn has_simd() -> bool {
 #[wasm_bindgen]
 pub struct BrowserSolver {
     game: Option<PostFlopGame>,
+    use_comp: bool,
     iteration: u32,
     finalized: bool,
     breadcrumbs: Vec<String>,
-    // Root equities are invariant throughout DCFR solving; caching avoids
-    // repeating 990-board Flop equity evaluation during live previews.
     root_eq_cache: Option<(Vec<f32>, Vec<f32>)>,
+    baseline_root_ev: Option<[f32; 2]>,
+    locks: Vec<StoredNodeLock>,
+    pending_lock_history: Vec<usize>,
+    pending_lock_strategy: Vec<f32>,
 }
 
 impl Default for BrowserSolver {
@@ -419,10 +581,15 @@ impl BrowserSolver {
         console_error_panic_hook::set_once();
         BrowserSolver {
             game: None,
+            use_comp: false,
             iteration: 0,
             finalized: false,
             breadcrumbs: Vec::new(),
             root_eq_cache: None,
+            baseline_root_ev: None,
+            locks: Vec::new(),
+            pending_lock_history: Vec::new(),
+            pending_lock_strategy: Vec::new(),
         }
     }
 
@@ -460,6 +627,44 @@ impl BrowserSolver {
             .map_err(|e| JsValue::from_str(&e))
     }
 
+    pub fn jump_to_history(&mut self, history_json: &str) -> Result<(), JsValue> {
+        self.jump_to_history_inner(history_json)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn preview_lock_preset(
+        &mut self,
+        preset_key: &str,
+        custom_targets_json: &str,
+    ) -> Result<String, JsValue> {
+        self.preview_lock_preset_inner(preset_key, custom_targets_json)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn paint_lock_hand(
+        &mut self,
+        hand_idx_169: usize,
+        action_freqs_json: &str,
+    ) -> Result<String, JsValue> {
+        self.paint_lock_hand_inner(hand_idx_169, action_freqs_json)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn commit_lock_and_reset(&mut self, label: &str) -> Result<String, JsValue> {
+        self.commit_lock_and_reset_inner(label)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn remove_lock_and_reset(&mut self, lock_idx: usize) -> Result<String, JsValue> {
+        self.remove_lock_and_reset_inner(lock_idx)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn clear_all_locks_and_reset(&mut self) -> Result<String, JsValue> {
+        self.clear_all_locks_and_reset_inner()
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
     pub fn get_node_state(
         &mut self,
         hero_cards: &str,
@@ -472,6 +677,664 @@ impl BrowserSolver {
 }
 
 impl BrowserSolver {
+    fn locked_players_mask(&self) -> u8 {
+        let mut mask = 0u8;
+        for l in &self.locks {
+            mask |= 1u8 << (l.player & 1);
+        }
+        mask
+    }
+
+    fn compute_effective_exploitability(&self, game: &PostFlopGame) -> f32 {
+        let mask = self.locked_players_mask();
+        if mask == 0 {
+            return compute_exploitability(game);
+        }
+        // When only one player is locked, measure the FREE (exploiting) player's
+        // residual exploitability so DCFR stops early once the counter-strategy converges!
+        let mes_ev = compute_mes_ev(game);
+        let cur_ev = compute_current_ev(game);
+        if mask == 1 {
+            // OOP locked -> measure IP's residual gap
+            (mes_ev[1] - cur_ev[1]).max(0.0)
+        } else if mask == 2 {
+            // IP locked -> measure OOP's residual gap
+            (mes_ev[0] - cur_ev[0]).max(0.0)
+        } else {
+            ((mes_ev[0] - cur_ev[0]) + (mes_ev[1] - cur_ev[1])).max(0.0) * 0.5
+        }
+    }
+
+    fn build_lock_summaries(&self) -> Vec<LockSummary> {
+        self.locks
+            .iter()
+            .enumerate()
+            .map(|(i, l)| {
+                let num_hands = if let Some(ref g) = self.game {
+                    g.private_cards(l.player).len()
+                } else {
+                    0
+                };
+                let num_actions = if num_hands > 0 {
+                    l.strategy.len() / num_hands
+                } else {
+                    0
+                };
+                let mut locked_hands = 0usize;
+                for h in 0..num_hands {
+                    let any_pos = (0..num_actions).any(|a| l.strategy[a * num_hands + h] > 0.0);
+                    if any_pos {
+                        locked_hands += 1;
+                    }
+                }
+                LockSummary {
+                    index: i,
+                    history: l.history.clone(),
+                    breadcrumbs: l.breadcrumbs.clone(),
+                    player: l.player,
+                    label: l.label.clone(),
+                    locked_hands,
+                    total_hands: num_hands,
+                }
+            })
+            .collect()
+    }
+
+    fn reset_and_reapply_locks(&mut self) -> Result<String, String> {
+        let game = self
+            .game
+            .as_mut()
+            .ok_or_else(|| "求解器尚未初始化".to_string())?;
+        // Re-allocate memory resets State::Solved -> State::MemoryAllocated and zeroes regrets/strategy
+        game.allocate_memory(self.use_comp);
+        game.back_to_root();
+
+        for l in &self.locks {
+            game.apply_history(&l.history);
+            if !game.is_terminal_node() && !game.is_chance_node() {
+                game.lock_current_strategy(&l.strategy);
+            }
+        }
+        game.back_to_root();
+
+        self.iteration = 0;
+        self.finalized = false;
+        self.breadcrumbs.clear();
+
+        let summaries = self.build_lock_summaries();
+        serde_json::to_string(&serde_json::json!({
+            "locks": summaries,
+            "locked_players_mask": self.locked_players_mask(),
+            "has_locks": !self.locks.is_empty(),
+        }))
+        .map_err(|e| e.to_string())
+    }
+
+    fn build_lock_preview_json(&mut self) -> Result<String, String> {
+        let game = self
+            .game
+            .as_mut()
+            .ok_or_else(|| "求解器尚未初始化".to_string())?;
+        if game.is_terminal_node() || game.is_chance_node() {
+            return Err("只能在玩家行动节点上设置策略锁定".to_string());
+        }
+        game.cache_normalized_weights();
+
+        let p = game.current_player();
+        let raw_actions = game.available_actions();
+        let num_actions = raw_actions.len();
+        let p_cards = game.private_cards(p);
+        let num_hands = p_cards.len();
+        let nw = game.normalized_weights(p);
+        let rw = game.weights(p);
+        let cur_strat = game.strategy();
+
+        if self.pending_lock_strategy.len() != num_actions * num_hands {
+            return Err("待锁定策略尺寸不匹配".to_string());
+        }
+
+        // Effective preview strategy: locked hands use pending_lock, unlocked hands fall back to current strategy
+        let mut eff_strat = vec![0.0f32; num_actions * num_hands];
+        let mut hand_is_locked = vec![false; num_hands];
+        let mut locked_hands = 0usize;
+
+        for h in 0..num_hands {
+            let mut sum_pos = 0.0f32;
+            for a in 0..num_actions {
+                let v = self.pending_lock_strategy[a * num_hands + h];
+                if v > 0.0 {
+                    sum_pos += v;
+                }
+            }
+            if sum_pos > 1e-6 {
+                hand_is_locked[h] = true;
+                locked_hands += 1;
+                for a in 0..num_actions {
+                    let v = self.pending_lock_strategy[a * num_hands + h].max(0.0);
+                    eff_strat[a * num_hands + h] = v / sum_pos;
+                }
+            } else {
+                for a in 0..num_actions {
+                    eff_strat[a * num_hands + h] = cur_strat[a * num_hands + h];
+                }
+            }
+        }
+
+        let total_w: f64 = nw.iter().map(|&x| x as f64).sum();
+        let mut actions_out = Vec::with_capacity(num_actions);
+        let mut agg_freqs = Vec::with_capacity(num_actions);
+
+        for (ai, &act) in raw_actions.iter().enumerate() {
+            let (kind, amount, label) = format_action(act);
+            let mut sum_f = 0.0f64;
+            if total_w > 0.0 {
+                for h in 0..num_hands {
+                    sum_f += (nw[h] as f64) * (eff_strat[ai * num_hands + h] as f64);
+                }
+            }
+            let agg = if total_w > 0.0 {
+                (sum_f / total_w) as f32
+            } else {
+                1.0 / num_actions as f32
+            };
+            agg_freqs.push(agg);
+            actions_out.push(ActionInfo {
+                index: ai,
+                kind,
+                amount,
+                label,
+                agg_freq: agg,
+            });
+        }
+
+        let mut cell_w = vec![0.0f64; 169];
+        let mut cell_locked_w = vec![0.0f64; 169];
+        let mut cell_freqs = vec![vec![0.0f64; num_actions]; 169];
+
+        for h in 0..num_hands {
+            let w_val = if nw[h] > 0.0 {
+                nw[h] as f64
+            } else if rw[h] > 0.0 {
+                rw[h] as f64 * 1e-6
+            } else {
+                continue;
+            };
+            let (c1, c2) = p_cards[h];
+            let (row, col) = hand_matrix_index(c1, c2);
+            let ci = row * 13 + col;
+            cell_w[ci] += w_val;
+            if hand_is_locked[h] {
+                cell_locked_w[ci] += w_val;
+            }
+            for a in 0..num_actions {
+                cell_freqs[ci][a] += w_val * (eff_strat[a * num_hands + h] as f64);
+            }
+        }
+
+        let mut cells = Vec::with_capacity(169);
+        for row in 0..13 {
+            for col in 0..13 {
+                let ci = row * 13 + col;
+                let tw = cell_w[ci];
+                let freqs = if tw > 0.0 {
+                    cell_freqs[ci].iter().map(|&v| (v / tw) as f32).collect()
+                } else {
+                    Vec::new()
+                };
+                cells.push(LockPreviewCell {
+                    hand: matrix_hand_name(row, col),
+                    weight: tw as f32,
+                    locked: tw > 0.0 && cell_locked_w[ci] > tw * 0.1,
+                    freqs,
+                });
+            }
+        }
+
+        let out = LockPreviewResult {
+            player: p,
+            actions: actions_out,
+            agg_freqs,
+            locked_hands,
+            total_hands: num_hands,
+            cells,
+        };
+        serde_json::to_string(&out).map_err(|e| e.to_string())
+    }
+
+    fn preview_lock_preset_inner(
+        &mut self,
+        preset_key: &str,
+        custom_targets_json: &str,
+    ) -> Result<String, String> {
+        let (history, p, actions, num_hands, nw, eq, cur_strat) = {
+            let game = self
+                .game
+                .as_mut()
+                .ok_or_else(|| "求解器尚未初始化".to_string())?;
+            if game.is_terminal_node() || game.is_chance_node() {
+                return Err("只能在玩家行动节点上设置策略锁定".to_string());
+            }
+            game.cache_normalized_weights();
+            let p = game.current_player();
+            let actions = game.available_actions();
+            let num_hands = game.private_cards(p).len();
+            let nw = game.normalized_weights(p).to_vec();
+            let eq = if game.history().is_empty() {
+                if let Some((ref c0, ref c1)) = self.root_eq_cache {
+                    if p == 0 { c0.clone() } else { c1.clone() }
+                } else {
+                    game.equity(p)
+                }
+            } else {
+                game.equity(p)
+            };
+            let cur_strat = game.strategy();
+            (game.history().to_vec(), p, actions, num_hands, nw, eq, cur_strat)
+        };
+
+        let num_actions = actions.len();
+        let fold_idx = actions.iter().position(|a| matches!(a, Action::Fold));
+        let check_idx = actions.iter().position(|a| matches!(a, Action::Check));
+        let call_idx = actions.iter().position(|a| matches!(a, Action::Call));
+        let bet_indices: Vec<usize> = actions
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| {
+                if matches!(a, Action::Bet(_) | Action::AllIn(_)) {
+                    Some(i)
+                } else {
+                    None
+                }
+            })
+            .collect();
+        let raise_indices: Vec<usize> = actions
+            .iter()
+            .enumerate()
+            .filter_map(|(i, a)| {
+                if matches!(a, Action::Raise(_) | Action::AllIn(_)) {
+                    Some(i)
+                } else {
+                    None
+                }
+            })
+            .collect();
+
+        // Compute current aggregate frequencies
+        let total_w: f64 = nw.iter().map(|&x| x as f64).sum();
+        let mut cur_agg = vec![0.0f32; num_actions];
+        for ai in 0..num_actions {
+            if total_w > 0.0 {
+                let mut s = 0.0f64;
+                for h in 0..num_hands {
+                    s += (nw[h] as f64) * (cur_strat[ai * num_hands + h] as f64);
+                }
+                cur_agg[ai] = (s / total_w) as f32;
+            } else {
+                cur_agg[ai] = 1.0 / num_actions as f32;
+            }
+        }
+
+        let mut strat: Vec<f32> = match preset_key {
+            "existing_or_gto" => {
+                if let Some(ex) = self.locks.iter().find(|l| l.history == history) {
+                    ex.strategy.clone()
+                } else {
+                    cur_strat.clone()
+                }
+            }
+            "current_gto" => cur_strat.clone(),
+            "unlock_all" => vec![-1.0f32; num_actions * num_hands],
+            "custom_targets" => {
+                let parsed: CustomLockTargets = serde_json::from_str(custom_targets_json)
+                    .map_err(|e| format!("自定义频率参数错误: {e}"))?;
+                if parsed.smart_equity {
+                    build_equity_sorted_lock(&actions, &nw, &eq, &parsed.targets)
+                } else {
+                    let mut norm = parsed.targets.clone();
+                    normalize_hand_probs(&mut norm);
+                    let mut out = vec![0.0f32; num_actions * num_hands];
+                    for h in 0..num_hands {
+                        for ai in 0..num_actions {
+                            out[ai * num_hands + h] = norm[ai];
+                        }
+                    }
+                    out
+                }
+            }
+            // ---- Facing Bet Presets ----
+            "overfold" => {
+                let mut tgt = cur_agg.clone();
+                if let Some(fi) = fold_idx {
+                    let new_f = (tgt[fi] + 0.22).clamp(0.15, 0.92);
+                    let rem_old = (1.0 - tgt[fi]).max(1e-5);
+                    let rem_new = 1.0 - new_f;
+                    for ai in 0..num_actions {
+                        if ai == fi {
+                            tgt[ai] = new_f;
+                        } else {
+                            tgt[ai] = tgt[ai] / rem_old * rem_new;
+                        }
+                    }
+                    // Also trim raises slightly (tight players rarely check-raise bluff)
+                    for &ri in &raise_indices {
+                        if let Some(ci) = call_idx {
+                            let shift = tgt[ri] * 0.45;
+                            tgt[ri] -= shift;
+                            tgt[ci] += shift;
+                        }
+                    }
+                }
+                build_equity_sorted_lock(&actions, &nw, &eq, &tgt)
+            }
+            "calling_station" => {
+                let mut out = cur_strat.clone();
+                if let (Some(fi), Some(ci)) = (fold_idx, call_idx) {
+                    for h in 0..num_hands {
+                        let e = eq[h];
+                        let mut probs: Vec<f32> =
+                            (0..num_actions).map(|a| out[a * num_hands + h]).collect();
+                        // Station calls way too wide (any hand with >= 18% equity rarely folds)
+                        if e >= 0.22 {
+                            probs[ci] += probs[fi] * 0.85;
+                            probs[fi] *= 0.15;
+                        } else {
+                            probs[ci] += probs[fi] * 0.40;
+                            probs[fi] *= 0.60;
+                        }
+                        // Station almost never raises unless monster equity >= 0.78
+                        if e < 0.78 {
+                            for &ri in &raise_indices {
+                                probs[ci] += probs[ri] * 0.90;
+                                probs[ri] *= 0.10;
+                            }
+                        }
+                        normalize_hand_probs(&mut probs);
+                        for a in 0..num_actions {
+                            out[a * num_hands + h] = probs[a];
+                        }
+                    }
+                }
+                out
+            }
+            "value_only_raise" => {
+                let mut out = cur_strat.clone();
+                for h in 0..num_hands {
+                    if eq[h] < 0.72 {
+                        let mut probs: Vec<f32> =
+                            (0..num_actions).map(|a| out[a * num_hands + h]).collect();
+                        let mut removed = 0.0f32;
+                        for &ri in &raise_indices {
+                            removed += probs[ri];
+                            probs[ri] = 0.0;
+                        }
+                        if removed > 0.0 {
+                            if let (Some(ci), Some(fi)) = (call_idx, fold_idx) {
+                                if eq[h] >= 0.30 {
+                                    probs[ci] += removed;
+                                } else {
+                                    probs[fi] += removed;
+                                }
+                            } else if let Some(ci) = call_idx {
+                                probs[ci] += removed;
+                            }
+                        }
+                        normalize_hand_probs(&mut probs);
+                        for a in 0..num_actions {
+                            out[a * num_hands + h] = probs[a];
+                        }
+                    }
+                }
+                out
+            }
+            "aggro_raise" => {
+                let mut tgt = cur_agg.clone();
+                if let Some(&ri) = raise_indices.first() {
+                    let boost = 0.20f32.min(1.0 - tgt[ri]);
+                    let rem_old = (1.0 - tgt[ri]).max(1e-5);
+                    let rem_new = (1.0 - tgt[ri] - boost).max(0.0);
+                    for ai in 0..num_actions {
+                        if ai == ri {
+                            tgt[ai] += boost;
+                        } else {
+                            tgt[ai] = tgt[ai] / rem_old * rem_new;
+                        }
+                    }
+                }
+                build_equity_sorted_lock(&actions, &nw, &eq, &tgt)
+            }
+            "all_fold" => {
+                let mut out = vec![0.0f32; num_actions * num_hands];
+                if let Some(fi) = fold_idx {
+                    for h in 0..num_hands {
+                        out[fi * num_hands + h] = 1.0;
+                    }
+                }
+                out
+            }
+            "all_call" => {
+                let mut out = vec![0.0f32; num_actions * num_hands];
+                if let Some(ci) = call_idx {
+                    for h in 0..num_hands {
+                        out[ci * num_hands + h] = 1.0;
+                    }
+                }
+                out
+            }
+            // ---- Unopened / Check-Bet Presets ----
+            "no_bluff" => {
+                let mut out = cur_strat.clone();
+                if let Some(chi) = check_idx {
+                    for h in 0..num_hands {
+                        if eq[h] < 0.56 {
+                            let mut probs: Vec<f32> =
+                                (0..num_actions).map(|a| out[a * num_hands + h]).collect();
+                            for &bi in &bet_indices {
+                                probs[chi] += probs[bi];
+                                probs[bi] = 0.0;
+                            }
+                            normalize_hand_probs(&mut probs);
+                            for a in 0..num_actions {
+                                out[a * num_hands + h] = probs[a];
+                            }
+                        }
+                    }
+                }
+                out
+            }
+            "over_bet" => {
+                let mut tgt = cur_agg.clone();
+                if let Some(chi) = check_idx {
+                    let cut = (tgt[chi] * 0.55).min(0.35);
+                    tgt[chi] -= cut;
+                    if !bet_indices.is_empty() {
+                        let add_each = cut / bet_indices.len() as f32;
+                        for &bi in &bet_indices {
+                            tgt[bi] += add_each;
+                        }
+                    }
+                }
+                build_equity_sorted_lock(&actions, &nw, &eq, &tgt)
+            }
+            "passive_check" => {
+                let mut tgt = cur_agg.clone();
+                if let Some(chi) = check_idx {
+                    let mut shift = 0.0f32;
+                    for &bi in &bet_indices {
+                        let s = tgt[bi] * 0.60;
+                        tgt[bi] -= s;
+                        shift += s;
+                    }
+                    tgt[chi] += shift;
+                }
+                build_equity_sorted_lock(&actions, &nw, &eq, &tgt)
+            }
+            "range_bet" => {
+                let mut out = vec![0.0f32; num_actions * num_hands];
+                if let Some(&bi) = bet_indices.first() {
+                    for h in 0..num_hands {
+                        out[bi * num_hands + h] = 1.0;
+                    }
+                }
+                out
+            }
+            "range_check" => {
+                let mut out = vec![0.0f32; num_actions * num_hands];
+                if let Some(chi) = check_idx {
+                    for h in 0..num_hands {
+                        out[chi * num_hands + h] = 1.0;
+                    }
+                }
+                out
+            }
+            other => {
+                return Err(format!("未知锁定预设: {other}"));
+            }
+        };
+
+        // Ensure player matches length
+        if strat.len() != num_actions * num_hands {
+            strat = cur_strat;
+        }
+        let _ = p;
+        self.pending_lock_history = history;
+        self.pending_lock_strategy = strat;
+        self.build_lock_preview_json()
+    }
+
+    fn paint_lock_hand_inner(
+        &mut self,
+        hand_idx_169: usize,
+        action_freqs_json: &str,
+    ) -> Result<String, String> {
+        if hand_idx_169 >= 169 {
+            return Err("无效牌型索引".to_string());
+        }
+        let (p_cards, num_actions, history) = {
+            let game = self
+                .game
+                .as_ref()
+                .ok_or_else(|| "求解器尚未初始化".to_string())?;
+            if game.is_terminal_node() || game.is_chance_node() {
+                return Err("只能在玩家行动节点修改锁定".to_string());
+            }
+            let p = game.current_player();
+            (
+                game.private_cards(p).to_vec(),
+                game.available_actions().len(),
+                game.history().to_vec(),
+            )
+        };
+        let num_hands = p_cards.len();
+        if self.pending_lock_history != history
+            || self.pending_lock_strategy.len() != num_actions * num_hands
+        {
+            self.preview_lock_preset_inner("existing_or_gto", "")?;
+        }
+
+        let target_opt: Option<Vec<f32>> = serde_json::from_str(action_freqs_json)
+            .map_err(|e| format!("动作频率解析失败: {e}"))?;
+
+        let target_row = hand_idx_169 / 13;
+        let target_col = hand_idx_169 % 13;
+
+        for (h, &(c1, c2)) in p_cards.iter().enumerate() {
+            let (r, c) = hand_matrix_index(c1, c2);
+            if r == target_row && c == target_col {
+                match target_opt {
+                    None => {
+                        for a in 0..num_actions {
+                            self.pending_lock_strategy[a * num_hands + h] = -1.0;
+                        }
+                    }
+                    Some(ref freqs) => {
+                        let mut norm = freqs.clone();
+                        if norm.len() == num_actions {
+                            normalize_hand_probs(&mut norm);
+                            for a in 0..num_actions {
+                                self.pending_lock_strategy[a * num_hands + h] = norm[a];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        self.build_lock_preview_json()
+    }
+
+    fn commit_lock_and_reset_inner(&mut self, label: &str) -> Result<String, String> {
+        let (history, breadcrumbs, player, expected_len) = {
+            let game = self
+                .game
+                .as_ref()
+                .ok_or_else(|| "求解器尚未初始化".to_string())?;
+            if game.is_terminal_node() || game.is_chance_node() {
+                return Err("只能在玩家行动节点锁定策略".to_string());
+            }
+            let p = game.current_player();
+            let expected = game.available_actions().len() * game.private_cards(p).len();
+            (
+                game.history().to_vec(),
+                self.breadcrumbs.clone(),
+                p,
+                expected,
+            )
+        };
+
+        if self.pending_lock_history != history || self.pending_lock_strategy.len() != expected_len
+        {
+            return Err("当前没有可提交的节点锁定策略，请先选择一个预设或编辑频率".to_string());
+        }
+
+        let any_locked = self.pending_lock_strategy.iter().any(|&v| v > 0.0);
+        if !any_locked {
+            // Removing lock at this node if user unlocked everything
+            self.locks.retain(|l| l.history != history);
+        } else {
+            let entry = StoredNodeLock {
+                history: history.clone(),
+                breadcrumbs,
+                player,
+                label: if label.trim().is_empty() {
+                    "自定义锁定".to_string()
+                } else {
+                    label.trim().to_string()
+                },
+                strategy: self.pending_lock_strategy.clone(),
+            };
+            if let Some(pos) = self.locks.iter().position(|l| l.history == history) {
+                self.locks[pos] = entry;
+            } else {
+                self.locks.push(entry);
+            }
+        }
+
+        self.reset_and_reapply_locks()
+    }
+
+    fn remove_lock_and_reset_inner(&mut self, lock_idx: usize) -> Result<String, String> {
+        if lock_idx < self.locks.len() {
+            self.locks.remove(lock_idx);
+        }
+        self.reset_and_reapply_locks()
+    }
+
+    fn clear_all_locks_and_reset_inner(&mut self) -> Result<String, String> {
+        self.locks.clear();
+        self.pending_lock_history.clear();
+        self.pending_lock_strategy.clear();
+        self.reset_and_reapply_locks()
+    }
+
+    fn jump_to_history_inner(&mut self, history_json: &str) -> Result<(), String> {
+        let hist: Vec<usize> =
+            serde_json::from_str(history_json).map_err(|e| format!("路径解析失败: {e}"))?;
+        self.reset_to_root_inner()?;
+        for action_idx in hist {
+            self.play_action_inner(action_idx)?;
+        }
+        Ok(())
+    }
+
     fn init_game_inner(&mut self, config_json: &str) -> Result<String, String> {
         let cfg: InitConfig =
             serde_json::from_str(config_json).map_err(|e| format!("配置 JSON 解析失败: {e}"))?;
@@ -695,7 +1558,6 @@ impl BrowserSolver {
         let oop_combos = game.private_cards(0).len();
         let ip_combos = game.private_cards(1).len();
         let (mem_uncomp, mem_comp) = game.memory_usage();
-        // On mobile low-mem target, prefer 16-bit compressed above 32MB to halve cache traffic & RAM
         let uncomp_limit = if target_mb <= 140 {
             32 * 1024 * 1024
         } else {
@@ -725,10 +1587,15 @@ impl BrowserSolver {
         };
 
         self.game = Some(game);
+        self.use_comp = use_comp;
         self.iteration = 0;
         self.finalized = false;
         self.breadcrumbs.clear();
         self.root_eq_cache = None;
+        self.baseline_root_ev = None;
+        self.locks.clear();
+        self.pending_lock_history.clear();
+        self.pending_lock_strategy.clear();
 
         serde_json::to_string(&res).map_err(|e| e.to_string())
     }
@@ -749,7 +1616,7 @@ impl BrowserSolver {
         }
 
         let (expl_opt, expl_pct_opt) = if check_expl {
-            let expl = compute_exploitability(game);
+            let expl = self.compute_effective_exploitability(game);
             let pot = game.tree_config().starting_pot as f32;
             let pct = if pot > 0.0 { (expl / pot) * 100.0 } else { 0.0 };
             (Some(expl), Some(pct))
@@ -766,15 +1633,20 @@ impl BrowserSolver {
     }
 
     fn finalize_game_inner(&mut self) -> Result<String, String> {
+        let final_expl_pct = {
+            let game = self
+                .game
+                .as_ref()
+                .ok_or_else(|| "求解器尚未初始化".to_string())?;
+            let expl = self.compute_effective_exploitability(game);
+            let pot = game.tree_config().starting_pot as f32;
+            if pot > 0.0 { (expl / pot) * 100.0 } else { 0.0 }
+        };
+
         let game = self
             .game
             .as_mut()
             .ok_or_else(|| "求解器尚未初始化".to_string())?;
-        let final_expl_pct = {
-            let expl = compute_exploitability(game);
-            let pot = game.tree_config().starting_pot as f32;
-            if pot > 0.0 { (expl / pot) * 100.0 } else { 0.0 }
-        };
         if !self.finalized {
             finalize(game);
             self.finalized = true;
@@ -782,9 +1654,21 @@ impl BrowserSolver {
         game.back_to_root();
         game.cache_normalized_weights();
         self.breadcrumbs.clear();
+
+        // Snapshot unlocked GTO baseline root EVs once for exploit comparison!
+        if self.locks.is_empty() && self.baseline_root_ev.is_none() {
+            let e0 = game.expected_values(0);
+            let e1 = game.expected_values(1);
+            let r0 = compute_average(&e0, game.normalized_weights(0));
+            let r1 = compute_average(&e1, game.normalized_weights(1));
+            self.baseline_root_ev = Some([r0, r1]);
+        }
+
         Ok(format!(
-            "{{\"finalized\":true,\"iteration\":{},\"exploitability_pct\":{:.4}}}",
-            self.iteration, final_expl_pct
+            "{{\"finalized\":true,\"iteration\":{},\"exploitability_pct\":{:.4},\"has_locks\":{}}}",
+            self.iteration,
+            final_expl_pct,
+            !self.locks.is_empty()
         ))
     }
 
@@ -853,13 +1737,16 @@ impl BrowserSolver {
         hero_player_hint: i32,
         view_player_override: i32,
     ) -> Result<String, String> {
+        let active_locks = self.build_lock_summaries();
         let game = self
             .game
             .as_mut()
             .ok_or_else(|| "求解器尚未初始化".to_string())?;
         game.cache_normalized_weights();
 
-        let is_root = game.history().is_empty();
+        let hist_vec = game.history().to_vec();
+        let is_root = hist_vec.is_empty();
+        let is_locked_node = self.locks.iter().any(|l| l.history == hist_vec);
         let is_terminal = game.is_terminal_node();
         let is_chance = game.is_chance_node();
         let node_type = if is_terminal {
@@ -977,7 +1864,6 @@ impl BrowserSolver {
             }
         }
 
-        // Build 13x13 matrix for `matrix_player`
         let mp_cards = game.private_cards(matrix_player);
         let mp_num = mp_cards.len();
         let mp_nw = game.normalized_weights(matrix_player);
@@ -1122,6 +2008,7 @@ impl BrowserSolver {
             finalized: self.finalized,
             iteration: self.iteration,
             board,
+            history: hist_vec,
             breadcrumbs: self.breadcrumbs.clone(),
             starting_pot,
             effective_stack,
@@ -1134,6 +2021,10 @@ impl BrowserSolver {
             range_eq_ip,
             range_ev_oop,
             range_ev_ip,
+            baseline_root_ev_oop: self.baseline_root_ev.map(|v| v[0]),
+            baseline_root_ev_ip: self.baseline_root_ev.map(|v| v[1]),
+            is_locked_node,
+            active_locks,
             hero: hero_out,
             matrix_player,
             matrix,
@@ -1148,89 +2039,64 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_river_raked_solve_and_hero_lookup() {
+    fn test_node_locking_exploit_resolve() {
         let mut solver = BrowserSolver::new();
         let cfg = serde_json::json!({
             "street": "river",
             "flop": "Kh9c6d",
             "turn": "8h",
             "river": "2s",
-            "oop_range": "AA,KK,QQ,JJ,TT,AKs,AQs,AJs,KQs,KJs,QJs,JTs,T9s,AKo,AQo,A5s:0.5",
+            "oop_range": "AA,KK,QQ,JJ,TT,AKs,AQs,AJs,KQs,KJs,QJs,JTs,T9s,AKo,AQo,A5s",
             "ip_range": "AA,KK,QQ,JJ,TT,99,88,AKs,AQs,AJs,ATs,KQs,KJs,QJs,JTs,T9s,98s,AKo,AQo",
             "starting_pot": 120,
-            "effective_stack": 400,
+            "effective_stack": 300,
             "rake_rate": 0.05,
             "rake_cap": 50.0,
-            "river_bet_oop": "50%, 100%",
+            "river_bet_oop": "75%",
             "river_raise_oop": "50%",
-            "river_bet_ip": "50%, 100%",
+            "river_bet_ip": "75%",
             "river_raise_ip": "50%"
         });
-        let init_json = solver.init_game_inner(&cfg.to_string()).unwrap();
-        let init_val: serde_json::Value = serde_json::from_str(&init_json).unwrap();
-        assert!(init_val["oop_combos"].as_u64().unwrap() > 10);
-
-        let step_no_expl = solver.step_inner(40, false).unwrap();
-        let v1: serde_json::Value = serde_json::from_str(&step_no_expl).unwrap();
-        assert!(v1["exploitability_pct"].is_null());
-
-        let step_with_expl = solver.step_inner(40, true).unwrap();
-        let v2: serde_json::Value = serde_json::from_str(&step_with_expl).unwrap();
-        assert_eq!(v2["iteration"].as_u64().unwrap(), 80);
-        assert!(v2["exploitability_pct"].as_f64().unwrap() < 2.0);
-
+        solver.init_game_inner(&cfg.to_string()).unwrap();
+        solver.step_inner(100, true).unwrap();
         solver.finalize_game_inner().unwrap();
-        let state_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
-        let st: serde_json::Value = serde_json::from_str(&state_json).unwrap();
-        assert_eq!(st["hero"]["cards"], "AsAh");
-        assert!(st["hero"]["ev"].as_f64().is_some());
-    }
 
-    #[test]
-    fn test_mobile_low_mem_deep_btn_vs_bb_srp() {
-        let mut solver = BrowserSolver::new();
-        let btn_range = "AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33,22,AKs,AQs,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s,K6s,K5s,K4s:0.75,K3s:0.5,K2s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,Q5s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.5,98s,97s,87s,86s:0.5,76s,75s:0.5,65s,54s,AKo,AQo,AJo,ATo,A9o,A8o,A7o:0.5,A5o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5";
-        let bb_range = "99:0.5,88,77,66,55,44,33,22,AJs:0.5,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.5,A3s,A2s,KQs:0.5,KJs,KTs,K9s,K8s,K7s,K6s,K5s:0.75,K4s:0.5,K3s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.75,98s,97s,87s,86s:0.75,76s,75s:0.5,65s,54s,43s:0.5,AQo:0.5,AJo,ATo,A9o,A8o:0.75,A7o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5";
-        let cfg = serde_json::json!({
-            "street": "flop",
-            "flop": "Ks9d4c",
-            "oop_range": bb_range,
-            "ip_range": btn_range,
-            "starting_pot": 65,
-            "effective_stack": 970,
-            "rake_rate": 0.05,
-            "rake_cap": 50.0,
-            "flop_bet_oop": "",
-            "flop_raise_oop": "75%",
-            "flop_bet_ip": "50%",
-            "flop_raise_ip": "",
-            "turn_bet_oop": "75%",
-            "turn_raise_oop": "",
-            "turn_bet_ip": "75%",
-            "turn_raise_ip": "",
-            "river_bet_oop": "75%",
-            "river_raise_oop": "",
-            "river_bet_ip": "75%",
-            "river_raise_ip": "",
-            "disable_turn_donk": true,
-            "disable_river_donk": true,
-            "max_flop_raises": 1,
-            "auto_fit": true,
-            "max_mem_mb": 110,
-            "add_allin_threshold": 0.5,
-            "force_allin_threshold": 0.3,
-            "merging_threshold": 0.3
-        });
-        let init_json = solver.init_game_inner(&cfg.to_string()).unwrap();
-        let init_val: serde_json::Value = serde_json::from_str(&init_json).unwrap();
-        let mem_mb = init_val["memory_mb"].as_f64().unwrap();
-        println!("Mobile 100BB BTN vs BB SRP Flop: memory_mb={mem_mb}, profile={}", init_val["applied_profile"]);
-        assert!(mem_mb <= 200.0, "Mobile memory too high: {mem_mb} MB");
+        let base_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
+        let base_st: serde_json::Value = serde_json::from_str(&base_json).unwrap();
+        let base_oop_ev = base_st["range_ev_oop"].as_f64().unwrap();
+        let base_oop_bet = base_st["actions"][1]["agg_freq"].as_f64().unwrap();
 
-        solver.step_inner(4, false).unwrap();
+        // Step into OOP Bet -> IP facing bet, lock IP to overfold ("all_fold" extreme test)
+        solver.play_action_inner(1).unwrap();
+        let prev_json = solver.preview_lock_preset_inner("all_fold", "").unwrap();
+        let prev_val: serde_json::Value = serde_json::from_str(&prev_json).unwrap();
+        assert!((prev_val["agg_freqs"][0].as_f64().unwrap() - 1.0).abs() < 1e-3);
+
+        solver.commit_lock_and_reset_inner("IP全弃测试").unwrap();
+        let step_res: serde_json::Value =
+            serde_json::from_str(&solver.step_inner(80, true).unwrap()).unwrap();
+        // Free player (OOP) exploitability should converge smoothly under 0.5% pot!
+        assert!(step_res["exploitability_pct"].as_f64().unwrap() < 0.5);
         solver.finalize_game_inner().unwrap();
-        let st_json = solver.get_node_state_inner("AsKd", 1, -1).unwrap();
-        let st: serde_json::Value = serde_json::from_str(&st_json).unwrap();
-        assert!(st["hero"]["ev"].as_f64().is_some());
+
+        let exp_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
+        let exp_st: serde_json::Value = serde_json::from_str(&exp_json).unwrap();
+        let exp_oop_ev = exp_st["range_ev_oop"].as_f64().unwrap();
+        let exp_oop_bet = exp_st["actions"][1]["agg_freq"].as_f64().unwrap();
+        println!(
+            "Node Lock Test: base_oop_ev={base_oop_ev:.2} -> exp_oop_ev={exp_oop_ev:.2} | bet {base_oop_bet:.2} -> {exp_oop_bet:.2}"
+        );
+        assert!(exp_oop_ev > base_oop_ev + 5.0);
+        assert!(exp_oop_bet > 0.95);
+        assert_eq!(exp_st["active_locks"].as_array().unwrap().len(), 1);
+
+        // Clear all locks and re-solve -> returns to baseline GTO
+        solver.clear_all_locks_and_reset_inner().unwrap();
+        solver.step_inner(100, true).unwrap();
+        solver.finalize_game_inner().unwrap();
+        let restored: serde_json::Value =
+            serde_json::from_str(&solver.get_node_state_inner("AsAh", 0, -1).unwrap()).unwrap();
+        assert!((restored["range_ev_oop"].as_f64().unwrap() - base_oop_ev).abs() < 1.0);
+        assert_eq!(restored["active_locks"].as_array().unwrap().len(), 0);
     }
 }

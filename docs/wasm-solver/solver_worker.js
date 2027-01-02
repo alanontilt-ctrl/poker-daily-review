@@ -1,8 +1,7 @@
 // Web Worker hosting the compiled Rust/WASM b-inary/postflop-solver engine.
-// Automatically loads the 128-bit WASM SIMD build on modern mobile & desktop browsers
-// (2-3x faster on Apple Silicon / ARM NEON / x86 AVX) with seamless scalar fallback.
+// Supports 128-bit WASM SIMD + scalar fallback and native Node Locking exploitative re-solving.
 
-const WASM_VER = '5';
+const WASM_VER = '8';
 
 // Minimal valid WASM module using a v128 SIMD opcode (i32x4.splat + v128.any_true)
 const SIMD_TEST_BYTES = new Uint8Array([
@@ -57,13 +56,102 @@ function getNodeStateSafe(heroCards, heroPlayer, viewPlayer) {
   return JSON.parse(raw);
 }
 
-// Check exploitability sparsely (especially for raked Flop trees where each check = 4 tree traversals)
 function shouldCheckExploitability(iter, maxIters, street) {
   if (iter >= maxIters) return true;
   if (street === 'flop') {
     return iter === 8 || iter === 16 || iter === 28 || iter === 40 || iter === 56 || (iter > 56 && iter % 16 === 0);
   }
   return iter % 20 === 0;
+}
+
+function runDcfrLoop({ mySeq, street, heroCards, heroPlayer, targetExplPct, maxIters, t0, isExploitResolve, returnHistory }) {
+  const batchSize = street === 'river' ? 20 : street === 'turn' ? 10 : 4;
+  let lastIter = 0;
+  let lastExplPct = null;
+  let lastPreviewAt = performance.now();
+
+  const stepLoop = () => {
+    if (mySeq !== runSeq) {
+      running = false;
+      return;
+    }
+    try {
+      const converged = lastExplPct != null && lastIter >= 8 && lastExplPct <= targetExplPct;
+      if (stopRequested || lastIter >= maxIters || converged) {
+        const finInfo = JSON.parse(solver.finalize_game());
+        if (Array.isArray(returnHistory) && returnHistory.length > 0) {
+          try {
+            solver.jump_to_history(JSON.stringify(returnHistory));
+          } catch (_) {
+            solver.reset_to_root();
+          }
+        }
+        const elapsedMs = Math.round(performance.now() - t0);
+        const finalState = getNodeStateSafe(heroCards, heroPlayer, -1);
+        const finalExpl =
+          finInfo && typeof finInfo.exploitability_pct === 'number'
+            ? finInfo.exploitability_pct
+            : lastExplPct || 0;
+        running = false;
+        self.postMessage({
+          type: 'done',
+          seq: mySeq,
+          iteration: lastIter,
+          exploitability_pct: finalExpl,
+          stoppedByUser: stopRequested,
+          isExploitResolve: !!isExploitResolve,
+          hasLocks: !!(finInfo && finInfo.has_locks),
+          simd: simdActive,
+          elapsedMs,
+        });
+        self.postMessage({ type: 'node', seq: mySeq, state: finalState });
+        return;
+      }
+
+      const remaining = maxIters - lastIter;
+      const stepN = Math.min(batchSize, remaining);
+      const nextIter = lastIter + stepN;
+      const checkExpl = shouldCheckExploitability(nextIter, maxIters, street);
+      const st = JSON.parse(solver.step_fast(stepN, checkExpl));
+      lastIter = st.iteration;
+      if (typeof st.exploitability_pct === 'number') {
+        lastExplPct = st.exploitability_pct;
+      }
+
+      const now = performance.now();
+      self.postMessage({
+        type: 'progress',
+        seq: mySeq,
+        iteration: lastIter,
+        maxIters,
+        exploitability_pct: lastExplPct,
+        targetExplPct,
+        isExploitResolve: !!isExploitResolve,
+        simd: simdActive,
+        elapsedMs: Math.round(now - t0),
+      });
+
+      if (now - lastPreviewAt >= 900) {
+        lastPreviewAt = now;
+        self.postMessage({
+          type: 'node',
+          seq: mySeq,
+          state: getNodeStateSafe(heroCards, heroPlayer, -1),
+        });
+      }
+
+      setTimeout(stepLoop, 0);
+    } catch (err) {
+      running = false;
+      self.postMessage({
+        type: 'error',
+        seq: mySeq,
+        message: err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
+
+  setTimeout(stepLoop, 0);
 }
 
 self.onmessage = async (event) => {
@@ -81,9 +169,7 @@ self.onmessage = async (event) => {
     if (cmd === 'solve') {
       stopRequested = true;
       const mySeq = ++runSeq;
-      if (running) {
-        await new Promise((r) => setTimeout(r, 20));
-      }
+      if (running) await new Promise((r) => setTimeout(r, 20));
       if (mySeq !== runSeq) return;
 
       stopRequested = false;
@@ -95,8 +181,6 @@ self.onmessage = async (event) => {
       const targetExplPct = Number(msg.targetExplPct) > 0 ? Number(msg.targetExplPct) : 0.5;
       const maxIters = Math.max(10, Math.min(1000, Number(msg.maxIters) || 120));
       const street = String(config.street || 'flop').toLowerCase();
-      // Flop chunks of 4 keep stop button snappy while skipping 75% of raked exploitability checks
-      const batchSize = street === 'river' ? 20 : street === 'turn' ? 10 : 4;
 
       const t0 = performance.now();
       const initInfo = JSON.parse(solver.init_game(JSON.stringify(config)));
@@ -108,90 +192,83 @@ self.onmessage = async (event) => {
         elapsedMs: Math.round(performance.now() - t0),
       });
 
-      // Emit initial root state preview right away (also warms root equity cache once)
       self.postMessage({
         type: 'node',
         seq: mySeq,
         state: getNodeStateSafe(heroCards, heroPlayer, -1),
       });
 
-      let lastIter = 0;
-      let lastExplPct = null;
-      let lastPreviewAt = performance.now();
+      runDcfrLoop({
+        mySeq,
+        street,
+        heroCards,
+        heroPlayer,
+        targetExplPct,
+        maxIters,
+        t0,
+        isExploitResolve: false,
+        returnHistory: null,
+      });
+      return;
+    }
 
-      const stepLoop = () => {
-        if (mySeq !== runSeq) {
-          running = false;
-          return;
-        }
-        try {
-          const converged = lastExplPct != null && lastIter >= 8 && lastExplPct <= targetExplPct;
-          if (stopRequested || lastIter >= maxIters || converged) {
-            const finInfo = JSON.parse(solver.finalize_game());
-            const elapsedMs = Math.round(performance.now() - t0);
-            const finalState = getNodeStateSafe(heroCards, heroPlayer, -1);
-            const finalExpl =
-              finInfo && typeof finInfo.exploitability_pct === 'number'
-                ? finInfo.exploitability_pct
-                : lastExplPct || 0;
-            running = false;
-            self.postMessage({
-              type: 'done',
-              seq: mySeq,
-              iteration: lastIter,
-              exploitability_pct: finalExpl,
-              stoppedByUser: stopRequested,
-              simd: simdActive,
-              elapsedMs,
-            });
-            self.postMessage({ type: 'node', seq: mySeq, state: finalState });
-            return;
-          }
+    if (cmd === 'preview_lock') {
+      const preview = JSON.parse(
+        solver.preview_lock_preset(msg.presetKey || 'existing_or_gto', msg.customJson || '')
+      );
+      self.postMessage({ type: 'lock_preview', seq: runSeq, preview });
+      return;
+    }
 
-          const remaining = maxIters - lastIter;
-          const stepN = Math.min(batchSize, remaining);
-          const nextIter = lastIter + stepN;
-          const checkExpl = shouldCheckExploitability(nextIter, maxIters, street);
-          const st = JSON.parse(solver.step_fast(stepN, checkExpl));
-          lastIter = st.iteration;
-          if (typeof st.exploitability_pct === 'number') {
-            lastExplPct = st.exploitability_pct;
-          }
+    if (cmd === 'paint_lock') {
+      const preview = JSON.parse(
+        solver.paint_lock_hand(Number(msg.handIdx), JSON.stringify(msg.actionFreqs))
+      );
+      self.postMessage({ type: 'lock_preview', seq: runSeq, preview });
+      return;
+    }
 
-          const now = performance.now();
-          self.postMessage({
-            type: 'progress',
-            seq: mySeq,
-            iteration: lastIter,
-            maxIters,
-            exploitability_pct: lastExplPct,
-            targetExplPct,
-            simd: simdActive,
-            elapsedMs: Math.round(now - t0),
-          });
+    if (cmd === 'commit_lock_resolve' || cmd === 'remove_lock_resolve' || cmd === 'clear_locks_resolve') {
+      stopRequested = true;
+      const mySeq = ++runSeq;
+      if (running) await new Promise((r) => setTimeout(r, 20));
+      if (mySeq !== runSeq) return;
 
-          // Stream live matrix updates ~every 900ms (root equity is now cached, <1ms!)
-          if (now - lastPreviewAt >= 900) {
-            lastPreviewAt = now;
-            self.postMessage({
-              type: 'node',
-              seq: mySeq,
-              state: getNodeStateSafe(heroCards, heroPlayer, -1),
-            });
-          }
+      stopRequested = false;
+      running = true;
+      const t0 = performance.now();
 
-          setTimeout(stepLoop, 0);
-        } catch (err) {
-          running = false;
-          self.postMessage({
-            type: 'error',
-            seq: mySeq,
-            message: err instanceof Error ? err.message : String(err),
-          });
-        }
-      };
+      let lockRes;
+      if (cmd === 'commit_lock_resolve') {
+        lockRes = JSON.parse(solver.commit_lock_and_reset(msg.label || '自定义锁定'));
+      } else if (cmd === 'remove_lock_resolve') {
+        lockRes = JSON.parse(solver.remove_lock_and_reset(Number(msg.lockIdx)));
+      } else {
+        lockRes = JSON.parse(solver.clear_all_locks_and_reset());
+      }
 
-      setTimeout(stepLoop, 0);
+      self.postMessage({
+        type: 'lock_resolving',
+        seq: mySeq,
+        info: lockRes,
+        simd: simdActive,
+      });
+
+      const street = String(msg.street || 'flop').toLowerCase();
+      const targetExplPct = Number(msg.targetExplPct) > 0 ? Number(msg.targetExplPct) : 0.6;
+      const maxIters = Math.max(16, Math.min(300, Number(msg.maxIters) || (street === 'flop' ? 64 : 100)));
+
+      runDcfrLoop({
+        mySeq,
+        street,
+        heroCards: msg.heroCards || '',
+        heroPlayer: Number.isInteger(msg.heroPlayer) ? msg.heroPlayer : -1,
+        targetExplPct,
+        maxIters,
+        t0,
+        isExploitResolve: !!(lockRes && lockRes.has_locks),
+        returnHistory: Array.isArray(msg.returnHistory) ? msg.returnHistory : null,
+      });
       return;
     }
 
@@ -217,6 +294,16 @@ self.onmessage = async (event) => {
 
     if (cmd === 'root') {
       solver.reset_to_root();
+      self.postMessage({
+        type: 'node',
+        seq: runSeq,
+        state: getNodeStateSafe(msg.heroCards, msg.heroPlayer, msg.viewPlayer),
+      });
+      return;
+    }
+
+    if (cmd === 'jump_history') {
+      solver.jump_to_history(JSON.stringify(msg.history || []));
       self.postMessage({
         type: 'node',
         seq: runSeq,
