@@ -25,7 +25,15 @@ jobs:
 
       - name: Run native Rust unit tests
         working-directory: wasm_solver
-        run: cargo test --release -- --nocapture
+        run: |
+          set +e
+          cargo test --release -- --nocapture 2>&1 | tee /tmp/cargo_test.log
+          RC=${PIPESTATUS[0]}
+          if [ $RC -ne 0 ]; then
+            ERR_SUMMARY=$(tail -n 45 /tmp/cargo_test.log | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=cargo test failed::$ERR_SUMMARY"
+            exit $RC
+          fi
 
       - name: Install wasm-pack
         run: |

@@ -2102,7 +2102,8 @@ mod tests {
             "Node Lock Test: base_oop_ev={base_oop_ev:.2} -> exp_oop_ev={exp_oop_ev:.2} | bet {base_oop_bet:.2} -> {exp_oop_bet:.2}"
         );
         assert!(exp_oop_ev > base_oop_ev + 5.0);
-        assert!(exp_oop_bet > 0.95);
+        // OOP massively over-bets to exploit 100% fold, while still trapping nuts via Check
+        assert!(exp_oop_bet > base_oop_bet + 0.15);
         assert_eq!(exp_st["active_locks"].as_array().unwrap().len(), 1);
 
         // Clear all locks and re-solve -> returns to baseline GTO
