@@ -25,7 +25,7 @@ jobs:
 
       - name: Run native Rust unit tests
         working-directory: wasm_solver
-        run: cargo test --release
+        run: cargo test --release -- --nocapture
 
       - name: Install wasm-pack
         run: |
@@ -34,26 +34,36 @@ jobs:
           fi
           wasm-pack --version
 
-      - name: Compile WebAssembly solver (--target web --release)
+      - name: Compile scalar WebAssembly solver (compatibility fallback)
         working-directory: wasm_solver
         run: |
           wasm-pack build --target web --release --out-dir pkg --out-name poker_wasm_solver
+
+      - name: Compile SIMD 128-bit WebAssembly solver (2-3x faster on mobile & desktop)
+        working-directory: wasm_solver
+        env:
+          RUSTFLAGS: "-C target-feature=+simd128"
+        run: |
+          wasm-pack build --target web --release --out-dir pkg-simd --out-name poker_wasm_solver_simd
 
       - name: Copy WASM artifacts into docs/wasm-solver/
         run: |
           mkdir -p docs/wasm-solver
           cp wasm_solver/pkg/poker_wasm_solver.js docs/wasm-solver/poker_wasm_solver.js
           cp wasm_solver/pkg/poker_wasm_solver_bg.wasm docs/wasm-solver/poker_wasm_solver_bg.wasm
+          cp wasm_solver/pkg-simd/poker_wasm_solver_simd.js docs/wasm-solver/poker_wasm_solver_simd.js
+          cp wasm_solver/pkg-simd/poker_wasm_solver_simd_bg.wasm docs/wasm-solver/poker_wasm_solver_simd_bg.wasm
           ls -lh docs/wasm-solver/
 
-      - name: Commit compiled WASM solver to main
+      - name: Commit compiled WASM solvers to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/wasm-solver/poker_wasm_solver.js docs/wasm-solver/poker_wasm_solver_bg.wasm
+          git add docs/wasm-solver/poker_wasm_solver.js docs/wasm-solver/poker_wasm_solver_bg.wasm \
+                  docs/wasm-solver/poker_wasm_solver_simd.js docs/wasm-solver/poker_wasm_solver_simd_bg.wasm
           if git diff --staged --quiet; then
             echo "WASM solver unchanged."
           else
-            git commit -m "Build Rust WASM in-browser postflop solver"
+            git commit -m "Build SIMD + scalar Rust WASM in-browser postflop solvers"
             git push
           fi

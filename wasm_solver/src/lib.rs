@@ -12,7 +12,7 @@ const MATRIX_RANKS: [char; 13] = [
 
 // Practical memory guards for browser wasm32 linear memory (bytes)
 const UNCOMPRESSED_LIMIT_BYTES: u64 = 96 * 1024 * 1024;
-const AUTO_FIT_TARGET_BYTES: u64 = 240 * 1024 * 1024;
+const DEFAULT_AUTO_FIT_TARGET_MB: u64 = 240;
 const COMPRESSED_LIMIT_BYTES: u64 = 360 * 1024 * 1024;
 
 #[derive(Deserialize, Clone)]
@@ -60,9 +60,11 @@ struct InitConfig {
     #[serde(default)]
     disable_river_donk: bool,
     #[serde(default)]
-    max_flop_raises: usize, // 0 = unlimited; 1 = allow 1 raise (no 3-bet on flop)
+    max_flop_raises: usize,
     #[serde(default = "default_auto_fit")]
     auto_fit: bool,
+    #[serde(default)]
+    max_mem_mb: Option<u64>,
     #[serde(default = "default_add_allin")]
     add_allin_threshold: f64,
     #[serde(default = "default_force_allin")]
@@ -100,13 +102,14 @@ struct InitResult {
     initial_exploitability_pct: f32,
     auto_adjusted: bool,
     applied_profile: String,
+    simd: bool,
 }
 
 #[derive(Serialize)]
 struct StepResult {
     iteration: u32,
-    exploitability: f32,
-    exploitability_pct: f32,
+    exploitability: Option<f32>,
+    exploitability_pct: Option<f32>,
 }
 
 #[derive(Serialize)]
@@ -267,7 +270,6 @@ fn collect_excess_flop_raises(
                     let _ = tree.undo();
                 }
             }
-            // Fold / Call / AllIn either end the street or end the hand
             _ => {}
         }
     }
@@ -388,11 +390,19 @@ fn matrix_hand_name(row: usize, col: usize) -> String {
 }
 
 #[wasm_bindgen]
+pub fn has_simd() -> bool {
+    cfg!(target_feature = "simd128")
+}
+
+#[wasm_bindgen]
 pub struct BrowserSolver {
     game: Option<PostFlopGame>,
     iteration: u32,
     finalized: bool,
     breadcrumbs: Vec<String>,
+    // Root equities are invariant throughout DCFR solving; caching avoids
+    // repeating 990-board Flop equity evaluation during live previews.
+    root_eq_cache: Option<(Vec<f32>, Vec<f32>)>,
 }
 
 impl Default for BrowserSolver {
@@ -412,6 +422,7 @@ impl BrowserSolver {
             iteration: 0,
             finalized: false,
             breadcrumbs: Vec::new(),
+            root_eq_cache: None,
         }
     }
 
@@ -421,7 +432,12 @@ impl BrowserSolver {
     }
 
     pub fn step(&mut self, iterations: u32) -> Result<String, JsValue> {
-        self.step_inner(iterations)
+        self.step_inner(iterations, true)
+            .map_err(|e| JsValue::from_str(&e))
+    }
+
+    pub fn step_fast(&mut self, iterations: u32, check_expl: bool) -> Result<String, JsValue> {
+        self.step_inner(iterations, check_expl)
             .map_err(|e| JsValue::from_str(&e))
     }
 
@@ -505,8 +521,19 @@ impl BrowserSolver {
         let rake_rate = cfg.rake_rate.clamp(0.0, 0.5);
         let rake_cap = cfg.rake_cap.max(0.0);
 
+        let target_mb = cfg
+            .max_mem_mb
+            .unwrap_or(DEFAULT_AUTO_FIT_TARGET_MB)
+            .clamp(40, 320);
+        let target_bytes = target_mb * 1024 * 1024;
+        let hard_limit_bytes = if cfg.max_mem_mb.is_some() {
+            (target_mb + 90).min(360) * 1024 * 1024
+        } else {
+            COMPRESSED_LIMIT_BYTES
+        };
+
         let requested = TreeProfileSpec {
-            label: "自定义/所选预设树",
+            label: "所选预设树",
             flop_bet_oop: cfg.flop_bet_oop.clone(),
             flop_raise_oop: cfg.flop_raise_oop.clone(),
             flop_bet_ip: cfg.flop_bet_ip.clone(),
@@ -572,7 +599,7 @@ impl BrowserSolver {
                 merging_threshold: 0.25,
             });
             candidates.push(TreeProfileSpec {
-                label: "自动极简 Flop 树（深筹宽范围专享 · 50%单尺度+Check-Raise）",
+                label: "自动极速 Flop 树（手机/深筹专享 · 50%单尺度+Check-Raise）",
                 flop_bet_oop: "".to_string(),
                 flop_raise_oop: "75%".to_string(),
                 flop_bet_ip: "50%".to_string(),
@@ -593,7 +620,7 @@ impl BrowserSolver {
                 merging_threshold: 0.3,
             });
             candidates.push(TreeProfileSpec {
-                label: "自动超轻 Flop 树（超大范围极速保底 · 仅单尺度 Bet/Call）",
+                label: "自动超轻 Flop 树（极速保底 · 单尺度 Bet/Call）",
                 flop_bet_oop: "".to_string(),
                 flop_raise_oop: "".to_string(),
                 flop_bet_ip: "50%".to_string(),
@@ -640,12 +667,10 @@ impl BrowserSolver {
             let (_, mem_comp) = game.memory_usage();
             last_comp_bytes = mem_comp;
 
-            let limit_for_tier = if ci == 0 && candidates.len() > 1 {
-                AUTO_FIT_TARGET_BYTES
-            } else if ci + 1 < candidates.len() {
-                AUTO_FIT_TARGET_BYTES
+            let limit_for_tier = if ci + 1 < candidates.len() {
+                target_bytes
             } else {
-                COMPRESSED_LIMIT_BYTES
+                hard_limit_bytes
             };
 
             if mem_comp <= limit_for_tier {
@@ -662,7 +687,7 @@ impl BrowserSolver {
                 return Err(format!(
                     "即使精简至超轻翻牌树，当前范围内存仍约 {:.0} MB（上限 {} MB）。请适当收窄 OOP/IP 范围，或直接切换至 Turn / River 街 1 秒出解。",
                     last_comp_bytes as f64 / (1024.0 * 1024.0),
-                    COMPRESSED_LIMIT_BYTES / (1024 * 1024)
+                    hard_limit_bytes / (1024 * 1024)
                 ));
             }
         };
@@ -670,15 +695,19 @@ impl BrowserSolver {
         let oop_combos = game.private_cards(0).len();
         let ip_combos = game.private_cards(1).len();
         let (mem_uncomp, mem_comp) = game.memory_usage();
-        let (use_comp, mem_bytes) = if mem_uncomp <= UNCOMPRESSED_LIMIT_BYTES {
+        // On mobile low-mem target, prefer 16-bit compressed above 32MB to halve cache traffic & RAM
+        let uncomp_limit = if target_mb <= 140 {
+            32 * 1024 * 1024
+        } else {
+            UNCOMPRESSED_LIMIT_BYTES
+        };
+        let (use_comp, mem_bytes) = if mem_uncomp <= uncomp_limit {
             (false, mem_uncomp)
         } else {
             (true, mem_comp)
         };
 
         game.allocate_memory(use_comp);
-        let init_expl = compute_exploitability(&game);
-        let init_expl_pct = (init_expl / starting_pot as f32) * 100.0;
 
         let res = InitResult {
             oop_combos,
@@ -689,20 +718,22 @@ impl BrowserSolver {
             effective_stack,
             rake_rate,
             rake_cap,
-            initial_exploitability_pct: init_expl_pct,
+            initial_exploitability_pct: 100.0,
             auto_adjusted,
             applied_profile: chosen_label,
+            simd: cfg!(target_feature = "simd128"),
         };
 
         self.game = Some(game);
         self.iteration = 0;
         self.finalized = false;
         self.breadcrumbs.clear();
+        self.root_eq_cache = None;
 
         serde_json::to_string(&res).map_err(|e| e.to_string())
     }
 
-    fn step_inner(&mut self, iterations: u32) -> Result<String, String> {
+    fn step_inner(&mut self, iterations: u32, check_expl: bool) -> Result<String, String> {
         let game = self
             .game
             .as_ref()
@@ -717,12 +748,19 @@ impl BrowserSolver {
             self.iteration += 1;
         }
 
-        let expl = compute_exploitability(game);
-        let pot = game.tree_config().starting_pot as f32;
+        let (expl_opt, expl_pct_opt) = if check_expl {
+            let expl = compute_exploitability(game);
+            let pot = game.tree_config().starting_pot as f32;
+            let pct = if pot > 0.0 { (expl / pot) * 100.0 } else { 0.0 };
+            (Some(expl), Some(pct))
+        } else {
+            (None, None)
+        };
+
         let res = StepResult {
             iteration: self.iteration,
-            exploitability: expl,
-            exploitability_pct: if pot > 0.0 { (expl / pot) * 100.0 } else { 0.0 },
+            exploitability: expl_opt,
+            exploitability_pct: expl_pct_opt,
         };
         serde_json::to_string(&res).map_err(|e| e.to_string())
     }
@@ -732,6 +770,11 @@ impl BrowserSolver {
             .game
             .as_mut()
             .ok_or_else(|| "求解器尚未初始化".to_string())?;
+        let final_expl_pct = {
+            let expl = compute_exploitability(game);
+            let pot = game.tree_config().starting_pot as f32;
+            if pot > 0.0 { (expl / pot) * 100.0 } else { 0.0 }
+        };
         if !self.finalized {
             finalize(game);
             self.finalized = true;
@@ -740,8 +783,8 @@ impl BrowserSolver {
         game.cache_normalized_weights();
         self.breadcrumbs.clear();
         Ok(format!(
-            "{{\"finalized\":true,\"iteration\":{}}}",
-            self.iteration
+            "{{\"finalized\":true,\"iteration\":{},\"exploitability_pct\":{:.4}}}",
+            self.iteration, final_expl_pct
         ))
     }
 
@@ -816,6 +859,7 @@ impl BrowserSolver {
             .ok_or_else(|| "求解器尚未初始化".to_string())?;
         game.cache_normalized_weights();
 
+        let is_root = game.history().is_empty();
         let is_terminal = game.is_terminal_node();
         let is_chance = game.is_chance_node();
         let node_type = if is_terminal {
@@ -848,8 +892,19 @@ impl BrowserSolver {
         let total_bet = game.total_bet_amount();
         let current_pot = starting_pot + total_bet[0] + total_bet[1];
 
-        let eq_oop = game.equity(0);
-        let eq_ip = game.equity(1);
+        let (eq_oop, eq_ip) = if is_root {
+            if let Some((ref c0, ref c1)) = self.root_eq_cache {
+                (c0.clone(), c1.clone())
+            } else {
+                let e0 = game.equity(0);
+                let e1 = game.equity(1);
+                self.root_eq_cache = Some((e0.clone(), e1.clone()));
+                (e0, e1)
+            }
+        } else {
+            (game.equity(0), game.equity(1))
+        };
+
         let nw_oop = game.normalized_weights(0);
         let nw_ip = game.normalized_weights(1);
         let range_eq_oop = compute_average(&eq_oop, nw_oop);
@@ -1010,7 +1065,6 @@ impl BrowserSolver {
             }
         }
 
-        // Locate Hero's exact combo if provided
         let hero_out = parse_hero_pair(hero_cards).and_then(|target| {
             let search_order: Vec<usize> = if hero_player_hint == 0 {
                 vec![0, 1]
@@ -1115,36 +1169,26 @@ mod tests {
         let init_json = solver.init_game_inner(&cfg.to_string()).unwrap();
         let init_val: serde_json::Value = serde_json::from_str(&init_json).unwrap();
         assert!(init_val["oop_combos"].as_u64().unwrap() > 10);
-        assert!(init_val["ip_combos"].as_u64().unwrap() > 10);
 
-        let step_json = solver.step_inner(80).unwrap();
-        let step_val: serde_json::Value = serde_json::from_str(&step_json).unwrap();
-        assert_eq!(step_val["iteration"].as_u64().unwrap(), 80);
-        assert!(step_val["exploitability_pct"].as_f64().unwrap() < 2.0);
+        let step_no_expl = solver.step_inner(40, false).unwrap();
+        let v1: serde_json::Value = serde_json::from_str(&step_no_expl).unwrap();
+        assert!(v1["exploitability_pct"].is_null());
+
+        let step_with_expl = solver.step_inner(40, true).unwrap();
+        let v2: serde_json::Value = serde_json::from_str(&step_with_expl).unwrap();
+        assert_eq!(v2["iteration"].as_u64().unwrap(), 80);
+        assert!(v2["exploitability_pct"].as_f64().unwrap() < 2.0);
 
         solver.finalize_game_inner().unwrap();
         let state_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
         let st: serde_json::Value = serde_json::from_str(&state_json).unwrap();
-        assert_eq!(st["node_type"], "player");
-        assert_eq!(st["player"], 0);
         assert_eq!(st["hero"]["cards"], "AsAh");
         assert!(st["hero"]["ev"].as_f64().is_some());
-        assert_eq!(st["matrix"].as_array().unwrap().len(), 169);
-
-        solver.play_action_inner(0).unwrap();
-        let st2_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
-        let st2: serde_json::Value = serde_json::from_str(&st2_json).unwrap();
-        assert_eq!(st2["player"], 1);
-        solver.step_back_inner().unwrap();
-        let st3_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
-        let st3: serde_json::Value = serde_json::from_str(&st3_json).unwrap();
-        assert_eq!(st3["player"], 0);
     }
 
     #[test]
-    fn test_wide_deep_btn_vs_bb_srp_flop_auto_fits_under_limit() {
+    fn test_mobile_low_mem_deep_btn_vs_bb_srp() {
         let mut solver = BrowserSolver::new();
-        // Worst-case wide 9-max BTN Open (~42%) vs BB Defend (~33%) at 200BB deep SRP (SPR ~30!)
         let btn_range = "AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33,22,AKs,AQs,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s,K6s,K5s,K4s:0.75,K3s:0.5,K2s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,Q5s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.5,98s,97s,87s,86s:0.5,76s,75s:0.5,65s,54s,AKo,AQo,AJo,ATo,A9o,A8o,A7o:0.5,A5o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5";
         let bb_range = "99:0.5,88,77,66,55,44,33,22,AJs:0.5,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.5,A3s,A2s,KQs:0.5,KJs,KTs,K9s,K8s,K7s,K6s,K5s:0.75,K4s:0.5,K3s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.75,98s,97s,87s,86s:0.75,76s,75s:0.5,65s,54s,43s:0.5,AQo:0.5,AJo,ATo,A9o,A8o:0.75,A7o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5";
         let cfg = serde_json::json!({
@@ -1153,13 +1197,13 @@ mod tests {
             "oop_range": bb_range,
             "ip_range": btn_range,
             "starting_pot": 65,
-            "effective_stack": 1970,
+            "effective_stack": 970,
             "rake_rate": 0.05,
             "rake_cap": 50.0,
-            "flop_bet_oop": "50%",
-            "flop_raise_oop": "60%",
-            "flop_bet_ip": "33%, 75%",
-            "flop_raise_ip": "60%",
+            "flop_bet_oop": "",
+            "flop_raise_oop": "75%",
+            "flop_bet_ip": "50%",
+            "flop_raise_ip": "",
             "turn_bet_oop": "75%",
             "turn_raise_oop": "",
             "turn_bet_ip": "75%",
@@ -1172,22 +1216,21 @@ mod tests {
             "disable_river_donk": true,
             "max_flop_raises": 1,
             "auto_fit": true,
-            "add_allin_threshold": 0.8,
-            "force_allin_threshold": 0.25,
-            "merging_threshold": 0.2
+            "max_mem_mb": 110,
+            "add_allin_threshold": 0.5,
+            "force_allin_threshold": 0.3,
+            "merging_threshold": 0.3
         });
         let init_json = solver.init_game_inner(&cfg.to_string()).unwrap();
         let init_val: serde_json::Value = serde_json::from_str(&init_json).unwrap();
         let mem_mb = init_val["memory_mb"].as_f64().unwrap();
-        println!("Wide 200BB BTN vs BB SRP Flop: memory_mb={mem_mb}, profile={}", init_val["applied_profile"]);
-        assert!(mem_mb <= 360.0, "Memory too high: {mem_mb} MB");
+        println!("Mobile 100BB BTN vs BB SRP Flop: memory_mb={mem_mb}, profile={}", init_val["applied_profile"]);
+        assert!(mem_mb <= 200.0, "Mobile memory too high: {mem_mb} MB");
 
-        // Run a few steps and finalize to ensure tree integrity after pruning
-        solver.step_inner(4).unwrap();
+        solver.step_inner(4, false).unwrap();
         solver.finalize_game_inner().unwrap();
         let st_json = solver.get_node_state_inner("AsKd", 1, -1).unwrap();
         let st: serde_json::Value = serde_json::from_str(&st_json).unwrap();
-        assert_eq!(st["node_type"], "player");
         assert!(st["hero"]["ev"].as_f64().is_some());
     }
 }

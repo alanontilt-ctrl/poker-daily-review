@@ -857,3 +857,17 @@
   gap: 8px;
   flex-shrink: 0;
 }
+
+@media (max-width: 640px) {
+  .gto-backdrop { padding: 4px; }
+  .gto-modal { max-height: 96vh; border-radius: 12px; }
+  .gto-head { padding: 11px 12px; }
+  .gto-head h3 { font-size: 14.5px; }
+  .gto-scroll { padding: 10px 10px 14px; }
+  .gto-params-row { grid-template-columns: repeat(2, 1fr); }
+  .gto-cell { font-size: 9px; border-radius: 3px; }
+  .gto-cell-sub { font-size: 7.5px; }
+  .gto-matrix { gap: 1.5px; }
+  .gto-act-pill { font-size: 11px; padding: 2px 6px; }
+  .gto-foot { padding: 7px 12px; font-size: 10.5px; }
+}

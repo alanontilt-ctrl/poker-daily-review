@@ -17,8 +17,38 @@
   const SUIT_SYM = { s: '♠', h: '♥', d: '♦', c: '♣' };
   const SUIT_RED = { h: true, d: true };
 
-  // Bet sizing presets: tuned for fast browser WASM solving
+  function isMobileDevice() {
+    return (
+      window.innerWidth <= 768 ||
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '')
+    );
+  }
+
+  // Bet sizing presets: tuned for fast browser WASM solving (incl. mobile SIMD mode)
   const TREE_PRESETS = {
+    mobile_fast: {
+      label: '📱 手机极速 Flop 树（低内存 ≤110MB · 3–10秒）',
+      flop_bet_oop: '',
+      flop_raise_oop: '75%',
+      flop_bet_ip: '50%',
+      flop_raise_ip: '',
+      turn_bet_oop: '75%',
+      turn_raise_oop: '',
+      turn_bet_ip: '75%',
+      turn_raise_ip: '',
+      river_bet_oop: '75%',
+      river_raise_oop: '',
+      river_bet_ip: '75%',
+      river_raise_ip: '',
+      disable_turn_donk: true,
+      disable_river_donk: true,
+      max_flop_raises: 1,
+      auto_fit: true,
+      max_mem_mb: 110,
+      add_allin_threshold: 0.5,
+      force_allin_threshold: 0.3,
+      merging_threshold: 0.3,
+    },
     flop_lite: {
       label: '轻量 Flop 树（无转河Donk · 限1次加注 · 自动内存拟合）',
       flop_bet_oop: '50%',
@@ -37,6 +67,7 @@
       disable_river_donk: true,
       max_flop_raises: 1,
       auto_fit: true,
+      max_mem_mb: 240,
       add_allin_threshold: 0.8,
       force_allin_threshold: 0.25,
       merging_threshold: 0.2,
@@ -292,7 +323,8 @@
               <div class="gto-field">
                 <label for="gtoPresetSel">下注树预设</label>
                 <select id="gtoPresetSel">
-                  <option value="flop_lite">轻量 Flop 树（深筹翻牌推荐）</option>
+                  <option value="mobile_fast">📱 手机极速 Flop 树（超快/省内存）</option>
+                  <option value="flop_lite">轻量 Flop 树（电脑深筹翻牌推荐）</option>
                   <option value="fast">均衡 Flop 树（中短 SPR）</option>
                   <option value="standard">标准树（推荐 Turn/River）</option>
                   <option value="deep">深筹多尺度（精细）</option>
@@ -301,6 +333,7 @@
               <div class="gto-field">
                 <label for="gtoAccSel">目标收敛精度</label>
                 <select id="gtoAccSel">
+                  <option value="1.5">极速 1.5% Pot（手机推荐）</option>
                   <option value="1.0">快速 1.0% Pot</option>
                   <option value="0.5" selected>均衡 0.5% Pot</option>
                   <option value="0.2">高精度 0.2% Pot</option>
@@ -445,7 +478,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=3', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=5', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
@@ -484,13 +517,14 @@
     potInp.value = stInfo.pot_bb != null ? stInfo.pot_bb : 6.0;
     stackInp.value = stInfo.stack_bb != null ? stInfo.stack_bb : 95.0;
 
-    // Auto-select best preset for speed vs richness
+    // Auto-select best preset for speed vs richness (mobile uses low-RAM ultra-fast Flop preset)
+    const mobile = isMobileDevice();
     if (street === 'flop') {
-      presetSel.value = 'flop_lite';
-      accSel.value = '1.0';
+      presetSel.value = mobile ? 'mobile_fast' : 'flop_lite';
+      accSel.value = mobile ? '1.5' : '1.0';
     } else {
       presetSel.value = 'standard';
-      accSel.value = '0.5';
+      accSel.value = mobile ? '1.0' : '0.5';
     }
   }
 
@@ -520,6 +554,11 @@
 
     // Notices
     const nParts = [];
+    if (isMobileDevice()) {
+      nParts.push(
+        `<div class="gto-pill-info">📱 已自动启用手机极速模式（WASM SIMD 向量加速 + ≤110MB 低内存树）；若要 1 秒内秒解后街，直接点上方「Turn 转牌」或「River 河牌」。</div>`
+      );
+    }
     if (spec.is_multiway) {
       nParts.push(
         `<div class="gto-pill-warn">⚠️ 原局为 ${spec.n_flop_players} 人底池；浏览器求解器为 2 人精准博弈，已自动提取 Hero 与主对抗对手 (${esc(spec.oop.pos)} vs ${esc(spec.ip.pos)}) 近似求解。</div>`
@@ -625,12 +664,21 @@
       disable_river_donk: !!preset.disable_river_donk,
       max_flop_raises: preset.max_flop_raises || 0,
       auto_fit: preset.auto_fit !== false,
+      max_mem_mb: preset.max_mem_mb || (isMobileDevice() ? 110 : 240),
       add_allin_threshold: preset.add_allin_threshold,
       force_allin_threshold: preset.force_allin_threshold,
       merging_threshold: preset.merging_threshold,
     };
 
-    const maxIters = selectedStreet === 'flop' ? 120 : selectedStreet === 'turn' ? 160 : 200;
+    const mobile = isMobileDevice();
+    const maxIters =
+      selectedStreet === 'flop'
+        ? presetSel.value === 'mobile_fast' || mobile
+          ? 56
+          : 96
+        : selectedStreet === 'turn'
+        ? 140
+        : 180;
 
     isSolving = true;
     pinnedCellHand = null;
@@ -656,9 +704,10 @@
     if (msg.type === 'inited') {
       const info = msg.info || {};
       const modeTxt = info.compressed ? '16-bit 压缩' : '32-bit 浮点';
+      const simdTag = info.simd ? '🚀 SIMD · ' : '';
       const autoTag = info.auto_adjusted && info.applied_profile ? ` · ${info.applied_profile}` : '';
-      progStatus.textContent = `⚡ DCFR 迭代求解中（OOP ${info.oop_combos} 组合 vs IP ${info.ip_combos} 组合 · ${info.memory_mb} MB ${modeTxt}${autoTag}）`;
-      progMetrics.textContent = `初始误差 ${Number(info.initial_exploitability_pct || 0).toFixed(2)}% Pot`;
+      progStatus.textContent = `⚡ ${simdTag}DCFR 求解中（OOP ${info.oop_combos} vs IP ${info.ip_combos} · ${info.memory_mb} MB ${modeTxt}${autoTag}）`;
+      progMetrics.textContent = '启动迭代中...';
       progBar.style.width = '12%';
       setupCard.classList.add('collapsed');
       resultArea.style.display = 'block';
@@ -667,12 +716,15 @@
 
     if (msg.type === 'progress') {
       const iter = msg.iteration || 0;
-      const maxI = msg.maxIters || 120;
-      const expl = Number(msg.exploitability_pct || 0);
+      const maxI = msg.maxIters || 96;
       const sec = ((msg.elapsedMs || 0) / 1000).toFixed(1);
       const pct = Math.min(96, Math.max(12, Math.round((iter / maxI) * 100)));
       progBar.style.width = pct + '%';
-      progMetrics.textContent = `Iter ${iter}/${maxI} · 误差 ${expl.toFixed(2)}% Pot · ${sec}s`;
+      const explTxt =
+        typeof msg.exploitability_pct === 'number'
+          ? `误差 ${msg.exploitability_pct.toFixed(2)}% Pot · `
+          : '';
+      progMetrics.textContent = `Iter ${iter}/${maxI} · ${explTxt}${sec}s`;
       return;
     }
 
@@ -681,10 +733,11 @@
       updateRunButtons();
       const sec = ((msg.elapsedMs || 0) / 1000).toFixed(2);
       const expl = Number(msg.exploitability_pct || 0);
+      const simdTag = msg.simd ? '（SIMD 加速）' : '';
       progBar.style.width = '100%';
       progStatus.textContent = msg.stoppedByUser
-        ? `✅ 已停止并完成 EV 封存（可点击下方动作与发牌深度探索）`
-        : `✅ 本地 GTO 求解完成（已封存全树精确 EV 与策略，支持自由点击推演）`;
+        ? `✅ 已停止并完成 EV 封存${simdTag}（可点击下方动作与发牌推演）`
+        : `✅ 本地 GTO 求解完成${simdTag}（已封存全树精确 EV 与策略）`;
       progMetrics.textContent = `Iter ${msg.iteration} · 最终误差 ${expl.toFixed(2)}% Pot · 用时 ${sec}s`;
       return;
     }
