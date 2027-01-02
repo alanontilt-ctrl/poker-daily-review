@@ -1,0 +1,17 @@
+In-Browser Postflop GTO Solver Attribution & License Notice
+===========================================================
+
+The WebAssembly postflop solver binary (`poker_wasm_solver_bg.wasm`) and wrapper
+crate (`wasm_solver/`) are built upon the open-source `postflop-solver` library:
+
+  - Upstream project: https://github.com/b-inary/postflop-solver
+  - Copyright: Wataru Inariba (b-inary)
+  - License: GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later)
+
+In compliance with AGPL-3.0-or-later, the complete corresponding source code of
+our wrapper crate (`wasm_solver/`) and browser interface (`docs/wasm-solver/`)
+is publicly hosted in this repository:
+  https://github.com/alanontilt-ctrl/poker-daily-review
+
+Full text of the GNU Affero General Public License v3.0:
+  https://www.gnu.org/licenses/agpl-3.0.en.html
