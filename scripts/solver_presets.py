@@ -427,10 +427,13 @@ def _build_real_streets(
     board_raw = [_norm_card(c) for c in (hand.get("board") or []) if len(c) == 2]
     facts_streets = {st.get("street"): st for st in (facts.get("streets") or [])}
     key_to_meta = {
-        "pre": ("Preflop", "翻前", []),
-        "flop": ("Flop", "FLOP", board_raw[:3]),
-        "turn": ("Turn", "TURN", board_raw[3:4]),
-        "river": ("River", "RIVER", board_raw[4:5]),
+        "pre": ("pre", "Preflop", "翻前", []),
+        "f": ("flop", "Flop", "FLOP", board_raw[:3]),
+        "flop": ("flop", "Flop", "FLOP", board_raw[:3]),
+        "t": ("turn", "Turn", "TURN", board_raw[3:4]),
+        "turn": ("turn", "Turn", "TURN", board_raw[3:4]),
+        "r": ("river", "River", "RIVER", board_raw[4:5]),
+        "river": ("river", "River", "RIVER", board_raw[4:5]),
     }
 
     action_meta = {
@@ -447,10 +450,10 @@ def _build_real_streets(
 
     real_streets: list[dict[str, Any]] = []
     for st in hand.get("streets") or []:
-        skey = str(st.get("key") or "").lower()
-        if skey not in key_to_meta:
+        raw_key = str(st.get("key") or "").lower()
+        if raw_key not in key_to_meta:
             continue
-        fact_name, label, new_cards = key_to_meta[skey]
+        skey, fact_name, label, new_cards = key_to_meta[raw_key]
         st_fact = facts_streets.get(fact_name) or {}
         pot_chips = st_fact.get("start_pot")
         pot_bb = round(float(pot_chips) / bb, 1) if (pot_chips and bb > 0) else None
