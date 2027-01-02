@@ -31,6 +31,12 @@ if str(ROOT_DIR) not in sys.path:
 from scripts.ai_reviewer import generate_weekly_synthesis
 from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import TZ_CST, to_pokerstars_hh
+from scripts.holdemsolver_export import (
+    HOLDEMSOLVER_MODAL_CSS,
+    HOLDEMSOLVER_MODAL_HTML,
+    HOLDEMSOLVER_MODAL_JS,
+    build_holdemsolver_spec,
+)
 from scripts.knowledge_loader import get_knowledge_stats, load_player_db
 
 REPO_WEB_BASE = "https://github.com/alanontilt-ctrl/poker-daily-review/edit/main"
@@ -165,6 +171,7 @@ def build_weekly_report(
                         "street_actions": street_actions,
                         "summary_text": h.get("summary_text") or "",
                         "pokerstars_hh": to_pokerstars_hh(h),
+                        "hs_spec": build_holdemsolver_spec(h, facts=facts),
                         "day_page_href": f"poker_{tier}_{date_str}.html#hand-{hid}",
                         "replayer_url": h.get("url") or f"https://pokerbankrolltracker.net/replayer/{hid}",
                     }
@@ -242,6 +249,7 @@ def build_weekly_report(
                         <p class="top-hand-why">{_linkify_refs(str(item.get('why_study') or ''), idx_map, hid_map)}</p>
                         <div class="top-hand-btns">
                           <a class="btn btn-sm btn-primary" href="#idx-{code}" data-jump="{code}">↓ 展开 [{code}] 完整牌谱</a>
+                          <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="{code}">🧮 HoldemSolver</button>
                           <button type="button" class="btn btn-sm copy-hh-btn" data-idx="{code}">📋 复制 HH</button>
                           <button type="button" class="btn btn-sm dl-hh-btn" data-idx="{code}">⬇️ .txt</button>
                           <a class="btn btn-sm" href="{_esc(rec['replayer_url'])}" target="_blank" rel="noopener">官方回放 ↗</a>
@@ -346,10 +354,12 @@ def build_weekly_report(
         """
 
     hh_store: dict[str, str] = {}
+    hs_store: dict[str, dict[str, Any]] = {}
     index_cards_html: list[str] = []
     for r in raw_records:
         code = r["index"]
         hh_store[code] = r["pokerstars_hh"]
+        hs_store[code] = r["hs_spec"]
         beating_str = " / ".join(r["beating_cats"]) or "无"
         search_blob = " ".join(
             [
@@ -397,6 +407,7 @@ def build_weekly_report(
                   </div>
                 </div>
                 <div class="idx-actions">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="{code}">🧮 HoldemSolver</button>
                   <button type="button" class="btn btn-sm toggle-idx-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-idx="{code}">📋 复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-idx="{code}">⬇️ .txt</button>
@@ -523,6 +534,8 @@ def build_weekly_report(
     .muted {{ color:var(--muted); }}
     .toast {{ position:fixed; right:20px; bottom:20px; z-index:999; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:600; box-shadow:0 10px 25px rgba(15,23,42,.25); opacity:0; transform:translateY(8px); pointer-events:none; transition:all .2s ease; }}
     .toast.show {{ opacity:1; transform:translateY(0); }}
+    .badge-purple {{ background:#ede9fe; color:#6d28d9; }}
+    {HOLDEMSOLVER_MODAL_CSS}
   </style>
 </head>
 <body>
@@ -570,8 +583,10 @@ def build_weekly_report(
     </section>
   </div>
 
+  {HOLDEMSOLVER_MODAL_HTML}
   <div class="toast" id="toast"></div>
   <script type="application/json" id="hhStore">{_json_script(hh_store)}</script>
+  <script type="application/json" id="hsStore">{_json_script(hs_store)}</script>
   <script>
   (function() {{
     const HH = JSON.parse(document.getElementById('hhStore').textContent || '{{}}');
@@ -656,6 +671,7 @@ def build_weekly_report(
       jumpTo(location.hash.replace('#idx-', ''));
     }}
   }})();
+  {HOLDEMSOLVER_MODAL_JS}
   </script>
 </body>
 </html>

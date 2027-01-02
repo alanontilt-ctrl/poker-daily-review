@@ -21,6 +21,12 @@ from typing import Any
 
 from scripts.hand_facts import compute_hand_facts
 from scripts.hand_parser import to_pokerstars_hh
+from scripts.holdemsolver_export import (
+    HOLDEMSOLVER_MODAL_CSS,
+    HOLDEMSOLVER_MODAL_HTML,
+    HOLDEMSOLVER_MODAL_JS,
+    build_holdemsolver_spec,
+)
 from scripts.knowledge_loader import get_knowledge_stats, load_player_db
 
 SUIT_META = {
@@ -440,10 +446,12 @@ def build_table_page_html(
     show_blinds = cfg["show_blinds_prefix"]
     rows: list[str] = []
     hh_store: dict[str, str] = {}
+    hs_store: dict[str, dict[str, Any]] = {}
 
     for idx, h in enumerate(hands, start=1):
         hid = h["hid"]
         hh_store[str(hid)] = to_pokerstars_hh(h)
+        hs_store[str(hid)] = build_holdemsolver_spec(h)
 
         blinds_prefix = f"[{h['stakes_label']}] " if show_blinds else ""
         g_desc = f"{blinds_prefix}{h['game_type']} · {h['seats']}人"
@@ -462,6 +470,7 @@ def build_table_page_html(
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="{hid}">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="{esc(h['url'])}" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">下载 .txt</button>
@@ -494,7 +503,7 @@ def build_table_page_html(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PokerBankrollTracker 公开牌局汇总 · {esc(cfg['title'])} ({esc(date_str)})</title>
-  <style>{BASE_CSS}{TABLE_EXTRA_CSS}</style>
+  <style>{BASE_CSS}{TABLE_EXTRA_CSS}{HOLDEMSOLVER_MODAL_CSS}</style>
 </head>
 <body>
   <div class="wrap">
@@ -519,8 +528,10 @@ def build_table_page_html(
 
     <div class="table-card">{table_inner}</div>
   </div>
+  {HOLDEMSOLVER_MODAL_HTML}
   <div class="toast" id="toast"></div>
   <script type="application/json" id="hhStore">{json_for_script(hh_store)}</script>
+  <script type="application/json" id="hsStore">{json_for_script(hs_store)}</script>
   <script>
   (function() {{
     const KEY = {json.dumps(storage_key)};
@@ -621,6 +632,7 @@ def build_table_page_html(
 
     render();
   }})();
+  {HOLDEMSOLVER_MODAL_JS}
   </script>
 </body>
 </html>
@@ -638,6 +650,7 @@ def build_daily_hands_page_html(
     stakes_lbl = cfg["short_label"]
     cards_html: list[str] = []
     hh_store: dict[str, str] = {}
+    hs_store: dict[str, dict[str, Any]] = {}
 
     sd_cls_map = {
         "完整摊牌": "sd-full",
@@ -653,6 +666,7 @@ def build_daily_hands_page_html(
         pot_bb = float(h.get("pot_bb") or 0)
         is_big_pot = pot_bb >= 100.0
         hh_store[str(hid)] = to_pokerstars_hh(h)
+        hs_store[str(hid)] = build_holdemsolver_spec(h, facts=facts)
 
         sd_short = facts["showdown_short"]
         sd_cls = sd_cls_map.get(sd_short, "sd-one")
@@ -673,6 +687,7 @@ def build_daily_hands_page_html(
             <div class="profile-box"><div class="profile-k">摊牌口径</div><div class="profile-v">{esc(facts['showdown_type'])}</div></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+            <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="{hid}">🧮 HoldemSolver (9人·5%抽水5BB Cap)</button>
             <button type="button" class="btn btn-sm btn-primary copy-hh-btn" data-hid="{hid}">📋 复制标准 HH</button>
             <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">⬇️ 下载 .txt</button>
             <a class="btn btn-sm" href="https://app.gtowizard.com/analyze/v4/uploads" target="_blank" rel="noopener">打开 GTO Wizard ↗</a>
@@ -726,6 +741,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
                     <input type="checkbox" class="seen-cb" /> 已看
                   </label>
                   <button type="button" class="star-btn" aria-label="收藏">☆</button>
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="{hid}">🧮 HoldemSolver</button>
                   <button type="button" class="btn btn-sm toggle-detail-btn">展开行动线</button>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="{hid}">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="{hid}">下载 .txt</button>
@@ -747,7 +763,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{esc(stakes_lbl)} 每日公开牌局汇总 ({esc(date_str)})</title>
-  <style>{BASE_CSS}{DAILY_ARCHIVE_CSS}</style>
+  <style>{BASE_CSS}{DAILY_ARCHIVE_CSS}{HOLDEMSOLVER_MODAL_CSS}</style>
 </head>
 <body>
   <div class="wrap">
@@ -756,8 +772,9 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
       <h1>{esc(stakes_lbl)} 级别每日公开牌局汇总 ({esc(date_str)})</h1>
       <p>日期：{esc(date_str)} (UTC+8) · 共 <strong>{len(hands)}</strong> 局 {esc(stakes_lbl)} 公开牌局（其中 <strong>100+BB 大底池 {big_100_cnt} 局</strong>；当日跳过私密牌局 {private_skipped} 局）</p>
       <div class="hero-badges">
-        <a class="badge badge-teal" href="weekly.html" style="text-decoration:none">📊 打开每周 100+BB 深度周报 →</a>
-        <span class="badge badge-blue">⚡ 一键复制 / 下载 PokerStars HH 导入 GTO Wizard</span>
+        <a class="badge badge-teal" href="weekly.html" style="text-decoration:none">📊 打开每周 100–1200BB 周报 →</a>
+        <a class="badge badge-purple" href="pool_2026.html" style="text-decoration:none">🌊 2026 分级别玩家池倾向 →</a>
+        <span class="badge badge-blue">🧮 每手牌支持 HoldemSolver 9人桌 5%抽水 5BB Cap 一键建树 &amp; Pio 范围导出</span>
       </div>
     </header>
 
@@ -778,8 +795,10 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
 
     <main>{main_content}</main>
   </div>
+  {HOLDEMSOLVER_MODAL_HTML}
   <div class="toast" id="toast"></div>
   <script type="application/json" id="hhStore">{json_for_script(hh_store)}</script>
+  <script type="application/json" id="hsStore">{json_for_script(hs_store)}</script>
   <script>
   (function() {{
     const KEY = {json.dumps(storage_key)};
@@ -898,6 +917,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
       }}
     }}
   }})();
+  {HOLDEMSOLVER_MODAL_JS}
   </script>
 </body>
 </html>

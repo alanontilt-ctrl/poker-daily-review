@@ -848,7 +848,7 @@ def compute_hand_facts(
         "stakes": f"{sb}/{bb}",
         "game_format": f"{hand.get('game_type') or 'NL Holdem Cash Game'} · {hand.get('seats') or 9}人桌（实际{hand.get('active_players') or len(players)}人在座）",
         "currency": "未知（PokerBankrollTracker 公开页面未标注币种）",
-        "rake": "未知（页面未记录抽水比例与封顶）",
+        "rake": f"页面未记录（用户默认求解基准：9人桌现金 5% 抽水 · 5BB Cap = {_fmt_num(bb * 5) if bb > 0 else '5BB'}，No-Flop-No-Drop）",
         "ante": f"BB Ante {bbante}" if bbante > 0 else "无记录（默认无 Ante 或未知）",
         "straddle": "存在 Straddle" if has_straddle else "无记录",
     }
