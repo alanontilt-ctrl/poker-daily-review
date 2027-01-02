@@ -1,7 +1,7 @@
 // Web Worker hosting the compiled Rust/WASM b-inary/postflop-solver engine.
 // Supports 128-bit WASM SIMD + scalar fallback and native Node Locking exploitative re-solving.
 
-const WASM_VER = '10';
+const WASM_VER = '11';
 
 // Minimal valid WASM module using a v128 SIMD opcode (i32x4.splat + v128.any_true)
 const SIMD_TEST_BYTES = new Uint8Array([

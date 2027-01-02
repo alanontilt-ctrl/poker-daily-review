@@ -1059,19 +1059,76 @@ impl BrowserSolver {
                         let e = eq[h];
                         let mut probs: Vec<f32> =
                             (0..num_actions).map(|a| out[a * num_hands + h]).collect();
-                        // Realistic sticky player: folds ~40% less with marginal hands, ~15% less with weak hands
+                        // Classic passive calling station: folds less, calls wider, rarely raises
                         if e >= 0.25 {
-                            probs[ci] += probs[fi] * 0.40;
-                            probs[fi] *= 0.60;
+                            probs[ci] += probs[fi] * 0.45;
+                            probs[fi] *= 0.55;
                         } else {
-                            probs[ci] += probs[fi] * 0.15;
-                            probs[fi] *= 0.85;
+                            probs[ci] += probs[fi] * 0.18;
+                            probs[fi] *= 0.82;
                         }
-                        // Moderately fewer raises with non-nut hands
-                        if e < 0.75 {
+                        if e < 0.78 {
                             for &ri in &raise_indices {
-                                probs[ci] += probs[ri] * 0.45;
-                                probs[ri] *= 0.55;
+                                probs[ci] += probs[ri] * 0.65;
+                                probs[ri] *= 0.35;
+                            }
+                        }
+                        normalize_hand_probs(&mut probs);
+                        for a in 0..num_actions {
+                            out[a * num_hands + h] = probs[a];
+                        }
+                    }
+                }
+                out
+            }
+            "bluff_catcher" => {
+                let mut out = cur_strat.clone();
+                if let (Some(fi), Some(ci)) = (fold_idx, call_idx) {
+                    for h in 0..num_hands {
+                        let e = eq[h];
+                        let mut probs: Vec<f32> =
+                            (0..num_actions).map(|a| out[a * num_hands + h]).collect();
+                        // Hero-caller / 爱抓鸡: specifically refuses to fold bluff-catchers (20%–58% eq),
+                        // while still folding true air and keeping normal raise frequencies.
+                        if (0.20..=0.58).contains(&e) {
+                            probs[ci] += probs[fi] * 0.60;
+                            probs[fi] *= 0.40;
+                        } else if e < 0.20 {
+                            probs[ci] += probs[fi] * 0.05;
+                            probs[fi] *= 0.95;
+                        }
+                        normalize_hand_probs(&mut probs);
+                        for a in 0..num_actions {
+                            out[a * num_hands + h] = probs[a];
+                        }
+                    }
+                }
+                out
+            }
+            "whale" => {
+                let mut out = cur_strat.clone();
+                if let (Some(fi), Some(ci)) = (fold_idx, call_idx) {
+                    let splash_ri = raise_indices.first().copied();
+                    for h in 0..num_hands {
+                        let e = eq[h];
+                        let mut probs: Vec<f32> =
+                            (0..num_actions).map(|a| out[a * num_hands + h]).collect();
+                        // Loose splashy VIP / 鲸鱼: calls wide even with weak junk AND splashes extra raises
+                        if e >= 0.18 {
+                            probs[ci] += probs[fi] * 0.52;
+                            probs[fi] *= 0.48;
+                        } else {
+                            probs[ci] += probs[fi] * 0.28;
+                            probs[fi] *= 0.72;
+                        }
+                        if let Some(ri) = splash_ri {
+                            let boost = if e < 0.65 { 0.06f32 } else { 0.04f32 };
+                            let avail = (probs[fi] + probs[ci]).max(0.0);
+                            let add = boost.min(avail * 0.5);
+                            if avail > 1e-5 && add > 0.0 {
+                                probs[fi] -= add * (probs[fi] / avail);
+                                probs[ci] -= add * (probs[ci] / avail);
+                                probs[ri] += add;
                             }
                         }
                         normalize_hand_probs(&mut probs);
@@ -1189,6 +1246,57 @@ impl BrowserSolver {
                     }
                 }
                 build_equity_sorted_lock(&actions, &nw, &eq, &tgt)
+            }
+            "whale_bet" => {
+                let mut out = cur_strat.clone();
+                if let Some(chi) = check_idx {
+                    if !bet_indices.is_empty() {
+                        // Compute raw weighted shift first so total extra bet stays <= 14% (realistic, non-extreme)
+                        let mut raw_shift_w = 0.0f64;
+                        let denom_w = if total_w > 1e-9 {
+                            total_w
+                        } else {
+                            num_hands.max(1) as f64
+                        };
+                        for h in 0..num_hands {
+                            let hw = if total_w > 1e-9 { nw[h] as f64 } else { 1.0 };
+                            let frac = if eq[h] < 0.60 { 0.22 } else { 0.10 };
+                            raw_shift_w += hw * (out[chi * num_hands + h] as f64) * frac;
+                        }
+                        let raw_shift = (raw_shift_w / denom_w) as f32;
+                        let scale = if raw_shift > 0.14 { 0.14 / raw_shift } else { 1.0 };
+
+                        // Distribute extra whale stabs across bet sizes (mix of existing proportions + uniform splash)
+                        let bet_sum: f32 = bet_indices.iter().map(|&bi| cur_agg[bi]).sum();
+                        let n_bets = bet_indices.len() as f32;
+                        let weights_b: Vec<f32> = bet_indices
+                            .iter()
+                            .map(|&bi| {
+                                if bet_sum > 1e-4 {
+                                    0.5 * (cur_agg[bi] / bet_sum) + 0.5 / n_bets
+                                } else {
+                                    1.0 / n_bets
+                                }
+                            })
+                            .collect();
+
+                        for h in 0..num_hands {
+                            let mut probs: Vec<f32> =
+                                (0..num_actions).map(|a| out[a * num_hands + h]).collect();
+                            let frac = (if eq[h] < 0.60 { 0.22f32 } else { 0.10f32 }) * scale;
+                            let shift = probs[chi] * frac;
+                            probs[chi] -= shift;
+                            for (k, &bi) in bet_indices.iter().enumerate() {
+                                probs[bi] += shift * weights_b[k];
+                            }
+                            normalize_hand_probs(&mut probs);
+                            for a in 0..num_actions {
+                                out[a * num_hands + h] = probs[a];
+                            }
+                        }
+                    }
+                }
+                out
             }
             "passive_check" => {
                 let mut tgt = cur_agg.clone();
@@ -2121,8 +2229,22 @@ mod tests {
         let base_oop_ev = base_st["range_ev_oop"].as_f64().unwrap();
         let base_oop_bet = base_st["actions"][1]["agg_freq"].as_f64().unwrap();
 
-        // Step into OOP Bet -> IP facing bet, lock IP to overfold ("all_fold" extreme test)
+        // Verify Check/Bet presets work cleanly
+        for pk in ["no_bluff", "over_bet", "whale_bet", "passive_check"] {
+            let pj = solver.preview_lock_preset_inner(pk, "").unwrap();
+            let pv: serde_json::Value = serde_json::from_str(&pj).unwrap();
+            let sum: f64 = pv["agg_freqs"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).sum();
+            assert!((sum - 1.0).abs() < 1e-2, "preset {pk} agg_freqs sum={sum}");
+        }
+
+        // Step into OOP Bet -> IP facing bet, verify new realistic facing-bet presets
         solver.play_action_inner(1).unwrap();
+        for pk in ["overfold", "calling_station", "bluff_catcher", "whale", "value_only_raise", "aggro_raise"] {
+            let pj = solver.preview_lock_preset_inner(pk, "").unwrap();
+            let pv: serde_json::Value = serde_json::from_str(&pj).unwrap();
+            let sum: f64 = pv["agg_freqs"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).sum();
+            assert!((sum - 1.0).abs() < 1e-2, "preset {pk} agg_freqs sum={sum}");
+        }
         let prev_json = solver.preview_lock_preset_inner("all_fold", "").unwrap();
         let prev_val: serde_json::Value = serde_json::from_str(&prev_json).unwrap();
         assert!((prev_val["agg_freqs"][0].as_f64().unwrap() - 1.0).abs() < 1e-3);

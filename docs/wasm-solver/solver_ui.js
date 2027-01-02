@@ -1556,7 +1556,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=10', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=11', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
@@ -2474,14 +2474,17 @@
     const presets = [];
     if (hasFold) {
       presets.push({ key: 'overfold', label: '🛡️ 偏紧爱弃牌 (+10%)' });
-      presets.push({ key: 'calling_station', label: '🐟 偏爱跟注 (少弃牌)' });
+      presets.push({ key: 'calling_station', label: '📞 跟注站 (少弃少加)' });
+      presets.push({ key: 'bluff_catcher', label: '🎯 爱抓鸡 (边缘牌多跟)' });
+      presets.push({ key: 'whale', label: '🐳 鲸鱼 (宽跟+乱加)' });
       if (hasRaise) {
         presets.push({ key: 'value_only_raise', label: '🏔️ 加注偏价值 (少诈唬)' });
-        presets.push({ key: 'aggro_raise', label: '🔥 偏激进加注 (+8%)' });
+        presets.push({ key: 'aggro_raise', label: '🔥 激进 (+8%加注)' });
       }
     } else if (hasBet) {
       presets.push({ key: 'no_bluff', label: '🧊 下注偏少诈唬' });
-      presets.push({ key: 'over_bet', label: '🔥 偏高频下注 (+10%)' });
+      presets.push({ key: 'over_bet', label: '🔥 激进 (+10%下注)' });
+      presets.push({ key: 'whale_bet', label: '🐳 鲸鱼 (爱乱打)' });
       presets.push({ key: 'passive_check', label: '🐢 偏被动爱过牌 (-10%)' });
     }
     presets.push({ key: 'current_gto', label: '↺ 按当前 GTO' });
