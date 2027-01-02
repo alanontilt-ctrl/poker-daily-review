@@ -740,13 +740,22 @@ impl BrowserSolver {
             .collect()
     }
 
-    fn reset_and_reapply_locks(&mut self) -> Result<String, String> {
+    fn reset_and_reapply_locks(&mut self, prev_histories: &[Vec<usize>]) -> Result<String, String> {
         let game = self
             .game
             .as_mut()
             .ok_or_else(|| "求解器尚未初始化".to_string())?;
         // Re-allocate memory resets State::Solved -> State::MemoryAllocated and zeroes regrets/strategy
         game.allocate_memory(self.use_comp);
+        game.back_to_root();
+
+        // Explicitly unlock all previously locked nodes (allocate_memory retains is_locked flags!)
+        for h in prev_histories {
+            game.apply_history(h);
+            if !game.is_terminal_node() && !game.is_chance_node() {
+                game.unlock_current_strategy();
+            }
+        }
         game.back_to_root();
 
         for l in &self.locks {
@@ -1285,6 +1294,8 @@ impl BrowserSolver {
             return Err("当前没有可提交的节点锁定策略，请先选择一个预设或编辑频率".to_string());
         }
 
+        let prev_histories: Vec<Vec<usize>> =
+            self.locks.iter().map(|l| l.history.clone()).collect();
         let any_locked = self.pending_lock_strategy.iter().any(|&v| v > 0.0);
         if !any_locked {
             // Removing lock at this node if user unlocked everything
@@ -1308,21 +1319,25 @@ impl BrowserSolver {
             }
         }
 
-        self.reset_and_reapply_locks()
+        self.reset_and_reapply_locks(&prev_histories)
     }
 
     fn remove_lock_and_reset_inner(&mut self, lock_idx: usize) -> Result<String, String> {
+        let prev_histories: Vec<Vec<usize>> =
+            self.locks.iter().map(|l| l.history.clone()).collect();
         if lock_idx < self.locks.len() {
             self.locks.remove(lock_idx);
         }
-        self.reset_and_reapply_locks()
+        self.reset_and_reapply_locks(&prev_histories)
     }
 
     fn clear_all_locks_and_reset_inner(&mut self) -> Result<String, String> {
+        let prev_histories: Vec<Vec<usize>> =
+            self.locks.iter().map(|l| l.history.clone()).collect();
         self.locks.clear();
         self.pending_lock_history.clear();
         self.pending_lock_strategy.clear();
-        self.reset_and_reapply_locks()
+        self.reset_and_reapply_locks(&prev_histories)
     }
 
     fn jump_to_history_inner(&mut self, history_json: &str) -> Result<(), String> {
