@@ -830,19 +830,30 @@ impl BrowserSolver {
         }
 
         let total_w: f64 = nw.iter().map(|&x| x as f64).sum();
+        let total_rw: f64 = rw.iter().map(|&x| x as f64).sum();
         let mut actions_out = Vec::with_capacity(num_actions);
         let mut agg_freqs = Vec::with_capacity(num_actions);
 
         for (ai, &act) in raw_actions.iter().enumerate() {
             let (kind, amount, label) = format_action(act);
-            let mut sum_f = 0.0f64;
-            if total_w > 0.0 {
+            let agg = if total_w > 1e-9 {
+                let mut sum_f = 0.0f64;
                 for h in 0..num_hands {
                     sum_f += (nw[h] as f64) * (eff_strat[ai * num_hands + h] as f64);
                 }
-            }
-            let agg = if total_w > 0.0 {
                 (sum_f / total_w) as f32
+            } else if total_rw > 1e-9 {
+                let mut sum_f = 0.0f64;
+                for h in 0..num_hands {
+                    sum_f += (rw[h] as f64) * (eff_strat[ai * num_hands + h] as f64);
+                }
+                (sum_f / total_rw) as f32
+            } else if num_hands > 0 {
+                let mut sum_f = 0.0f64;
+                for h in 0..num_hands {
+                    sum_f += eff_strat[ai * num_hands + h] as f64;
+                }
+                (sum_f / num_hands as f64) as f32
             } else {
                 1.0 / num_actions as f32
             };
@@ -972,12 +983,18 @@ impl BrowserSolver {
         let total_w: f64 = nw.iter().map(|&x| x as f64).sum();
         let mut cur_agg = vec![0.0f32; num_actions];
         for ai in 0..num_actions {
-            if total_w > 0.0 {
+            if total_w > 1e-9 {
                 let mut s = 0.0f64;
                 for h in 0..num_hands {
                     s += (nw[h] as f64) * (cur_strat[ai * num_hands + h] as f64);
                 }
                 cur_agg[ai] = (s / total_w) as f32;
+            } else if num_hands > 0 {
+                let mut s = 0.0f64;
+                for h in 0..num_hands {
+                    s += cur_strat[ai * num_hands + h] as f64;
+                }
+                cur_agg[ai] = (s / num_hands as f64) as f32;
             } else {
                 cur_agg[ai] = 1.0 / num_actions as f32;
             }
@@ -1838,19 +1855,31 @@ impl BrowserSolver {
             }
 
             let p_nw = game.normalized_weights(p);
+            let p_rw = game.weights(p);
             let total_w: f64 = p_nw.iter().map(|&x| x as f64).sum();
+            let total_rw: f64 = p_rw.iter().map(|&x| x as f64).sum();
 
             for (ai, &act) in raw_actions.iter().enumerate() {
                 let (kind, amount, label) = format_action(act);
-                let mut sum_f = 0.0f64;
-                if total_w > 0.0 {
-                    let row_offset = ai * num_hands;
+                let row_offset = ai * num_hands;
+                let agg_freq = if total_w > 1e-9 {
+                    let mut sum_f = 0.0f64;
                     for hi in 0..num_hands {
                         sum_f += (p_nw[hi] as f64) * (strategy_vec[row_offset + hi] as f64);
                     }
-                }
-                let agg_freq = if total_w > 0.0 {
                     (sum_f / total_w) as f32
+                } else if total_rw > 1e-9 {
+                    let mut sum_f = 0.0f64;
+                    for hi in 0..num_hands {
+                        sum_f += (p_rw[hi] as f64) * (strategy_vec[row_offset + hi] as f64);
+                    }
+                    (sum_f / total_rw) as f32
+                } else if num_hands > 0 {
+                    let mut sum_f = 0.0f64;
+                    for hi in 0..num_hands {
+                        sum_f += strategy_vec[row_offset + hi] as f64;
+                    }
+                    (sum_f / num_hands as f64) as f32
                 } else if num_actions > 0 {
                     1.0 / num_actions as f32
                 } else {
