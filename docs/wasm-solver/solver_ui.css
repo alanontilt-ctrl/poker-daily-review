@@ -244,18 +244,282 @@
     grid-template-columns: 1fr;
   }
 }
+.gto-range-card {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 9px 11px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.gto-range-card.editing {
+  border-color: #2563eb;
+  background: #f0f7ff;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+.gto-rc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.gto-rc-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.gto-rc-stat {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f766e;
+  white-space: nowrap;
+}
+.gto-rc-meter {
+  height: 5px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+.gto-rc-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0f766e, #2563eb);
+  transition: width 0.18s ease;
+}
+.gto-rc-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.gto-rc-tools select {
+  flex: 1;
+  min-width: 130px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #fff;
+  color: #0f172a;
+}
+.gto-mini-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.gto-mini-btn:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+.gto-mini-btn.primary {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+.gto-mini-btn.primary:hover {
+  background: #1d4ed8;
+}
+.gto-mini-btn.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+
+/* Interactive 13x13 Visual Range Editor Drawer */
+.gto-range-editor {
+  margin-top: 10px;
+  background: #ffffff;
+  border: 1.5px solid #93c5fd;
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: none;
+}
+.gto-range-editor.open {
+  display: block;
+}
+.gto-re-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.gto-re-side-tabs {
+  display: inline-flex;
+  background: #f1f5f9;
+  padding: 3px;
+  border-radius: 8px;
+  gap: 3px;
+}
+.gto-re-side-btn {
+  border: none;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+  cursor: pointer;
+}
+.gto-re-side-btn.active {
+  background: #0f172a;
+  color: #fff;
+}
+.gto-re-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 390px) minmax(240px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 820px) {
+  .gto-re-layout {
+    grid-template-columns: 1fr;
+  }
+}
+.gto-re-matrix {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 2px;
+  user-select: none;
+  touch-action: none;
+}
+.gto-re-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #64748b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.gto-re-cell.in-range {
+  color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.gto-re-cell.pair {
+  border-color: #94a3b8;
+}
+.gto-re-cell.hero-mark {
+  box-shadow: inset 0 0 0 2px #facc15, 0 0 0 1px #0f172a;
+  z-index: 2;
+}
+.gto-re-w {
+  font-size: 7.5px;
+  font-weight: 700;
+  opacity: 0.9;
+  margin-top: 1px;
+}
+.gto-re-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gto-re-sec-lbl {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #475569;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gto-brush-row,
+.gto-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.gto-brush-btn {
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #1e293b;
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.gto-brush-btn.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+.gto-brush-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.gto-slider-wrap {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.gto-slider-wrap input[type="range"] {
+  width: 100%;
+  accent-color: #2563eb;
+  cursor: pointer;
+}
+.gto-pio-details {
+  margin-top: 8px;
+  border-top: 1px dashed #e2e8f0;
+  padding-top: 7px;
+}
+.gto-pio-details summary {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+  cursor: pointer;
+  user-select: none;
+}
+.gto-pio-raw-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 7px;
+}
+@media (max-width: 780px) {
+  .gto-pio-raw-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .gto-range-col label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  color: #334155;
-  margin-bottom: 4px;
+  color: #475569;
+  margin-bottom: 3px;
 }
 .gto-range-col textarea {
   width: 100%;
-  min-height: 54px;
+  min-height: 52px;
   resize: vertical;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
@@ -865,9 +1129,9 @@
   .gto-head h3 { font-size: 14.5px; }
   .gto-scroll { padding: 10px 10px 14px; }
   .gto-params-row { grid-template-columns: repeat(2, 1fr); }
-  .gto-cell { font-size: 9px; border-radius: 3px; }
-  .gto-cell-sub { font-size: 7.5px; }
-  .gto-matrix { gap: 1.5px; }
+  .gto-cell, .gto-re-cell { font-size: 9px; border-radius: 3px; }
+  .gto-cell-sub, .gto-re-w { font-size: 7px; }
+  .gto-matrix, .gto-re-matrix { gap: 1.5px; }
   .gto-act-pill { font-size: 11px; padding: 2px 6px; }
   .gto-foot { padding: 7px 12px; font-size: 10.5px; }
 }

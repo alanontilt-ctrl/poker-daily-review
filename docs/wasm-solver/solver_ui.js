@@ -267,6 +267,274 @@
     return `${chips.toLocaleString()}`;
   }
 
+  // --- Visual 13x13 Interactive Range Studio Helpers ---
+  const RE_RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
+  const RE_CELL_META = [];
+  const RE_HAND_TO_IDX = {};
+
+  (function initRangeMeta() {
+    for (let r = 0; r < 13; r++) {
+      for (let c = 0; c < 13; c++) {
+        const idx = r * 13 + c;
+        const isPair = r === c;
+        const isSuited = r < c;
+        const hiIdx = Math.min(r, c);
+        const loIdx = Math.max(r, c);
+        const name = isPair
+          ? RE_RANKS[r] + RE_RANKS[c]
+          : RE_RANKS[hiIdx] + RE_RANKS[loIdx] + (isSuited ? 's' : 'o');
+        const combos = isPair ? 6 : isSuited ? 4 : 12;
+        const rHi = 14 - hiIdx;
+        const rLo = 14 - loIdx;
+        const gap = rHi - rLo;
+        let score;
+        if (isPair) {
+          score = 32 + rHi * 3.8;
+        } else {
+          score =
+            rHi * 2.5 +
+            rLo * 1.45 +
+            (isSuited ? 9.8 : 0) +
+            (rHi === 14 && isSuited && rLo <= 5 ? 9.5 : 0) +
+            (gap === 1 ? 6.8 : gap === 2 ? 3.6 : gap === 3 ? 1.2 : -gap * 1.1) +
+            (rHi >= 11 && rLo >= 10 ? 5.5 : 0);
+        }
+        RE_CELL_META.push({ idx, r, c, name, combos, isPair, isSuited, score });
+        RE_HAND_TO_IDX[name.toUpperCase()] = idx;
+      }
+    }
+  })();
+
+  const RE_ORDER_BY_STRENGTH = RE_CELL_META.slice()
+    .sort((a, b) => b.score - a.score)
+    .map((m) => m.idx);
+
+  const QUICK_RANGE_PRESETS = {
+    utg_rfi: {
+      label: 'UTG Open (~12%)',
+      pio: 'AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s:0.25,A5s:0.5,A4s:0.25,KQs,KJs,KTs,QJs,QTs:0.5,JTs,T9s:0.5,AKo,AQo,AJo:0.5,KQo:0.5',
+    },
+    hj_rfi: {
+      label: 'HJ Open (~19%)',
+      pio: 'AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33:0.5,AKs,AQs,AJs,ATs,A9s,A8s,A7s:0.5,A6s:0.5,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s:0.5,QJs,QTs,Q9s,JTs,J9s,T9s,T8s:0.5,98s,87s:0.75,76s:0.5,65s:0.25,AKo,AQo,AJo,ATo,KQo,KJo,QJo:0.5',
+    },
+    co_rfi: {
+      label: 'CO Open (~27%)',
+      pio: 'AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33,22,AKs,AQs,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s:0.5,K6s:0.5,QJs,QTs,Q9s,Q8s:0.5,JTs,J9s,J8s:0.5,T9s,T8s,98s,97s:0.5,87s,76s,65s:0.75,54s:0.5,AKo,AQo,AJo,ATo,A9o:0.5,KQo,KJo,KTo:0.75,QJo,QTo:0.5,JTo:0.5',
+    },
+    btn_rfi: {
+      label: 'BTN Open (~42%)',
+      pio: 'AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33,22,AKs,AQs,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s,K6s,K5s,K4s:0.75,K3s:0.5,K2s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,Q5s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.5,98s,97s,87s,86s:0.5,76s,75s:0.5,65s,54s,AKo,AQo,AJo,ATo,A9o,A8o,A7o:0.5,A5o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5',
+    },
+    sb_rfi: {
+      label: 'SB Open (~34%)',
+      pio: 'AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33,22:0.5,AKs,AQs,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s:0.75,K6s:0.75,K5s:0.5,QJs,QTs,Q9s,Q8s:0.75,JTs,J9s,J8s:0.5,T9s,T8s:0.75,98s,87s,76s:0.75,65s:0.5,54s:0.5,AKo,AQo,AJo,ATo,A9o:0.75,A8o:0.5,KQo,KJo,KTo,QJo,QTo:0.5,JTo:0.5',
+    },
+    bb_vs_ep: {
+      label: 'BB 防守 vs 前位 (~22%)',
+      pio: 'TT:0.5,99,88,77,66,55,44,33,22,AQs:0.5,AJs,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.75,A3s,A2s,KQs:0.75,KJs,KTs,K9s,K8s:0.5,QJs,QTs,Q9s,Q8s:0.5,JTs,J9s,J8s:0.5,T9s,T8s:0.75,98s,97s:0.5,87s,76s,65s,54s,AQo:0.75,AJo,ATo,KQo,KJo:0.75,QJo:0.5',
+    },
+    bb_vs_lp: {
+      label: 'BB 防守 vs 后位 (~36%)',
+      pio: '99:0.5,88,77,66,55,44,33,22,AJs:0.5,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.5,A3s,A2s,KQs:0.5,KJs,KTs,K9s,K8s,K7s,K6s,K5s:0.75,K4s:0.5,K3s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.75,98s,97s,87s,86s:0.75,76s,75s:0.5,65s,54s,43s:0.5,AQo:0.5,AJo,ATo,A9o,A8o:0.75,A7o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5',
+    },
+    tbet_ep: {
+      label: '3-Bet vs 前位 (~6%)',
+      pio: 'AA,KK,QQ,JJ:0.75,TT:0.25,AKs,AQs:0.5,AJs:0.25,A5s:0.75,A4s:0.5,KQs:0.5,KJs:0.25,QJs:0.25,JTs:0.25,T9s:0.25,AKo,AQo:0.5',
+    },
+    tbet_lp: {
+      label: '3-Bet vs 后位 (~11%)',
+      pio: 'AA,KK,QQ,JJ,TT:0.75,99:0.5,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s,A3s:0.5,A2s:0.5,KQs,KJs:0.75,KTs:0.5,QJs:0.5,QTs:0.5,JTs:0.5,T9s:0.5,98s:0.25,87s:0.25,AKo,AQo,AJo:0.5,KQo:0.5',
+    },
+    call_3b: {
+      label: '跟注 3-Bet (~9%)',
+      pio: 'QQ:0.5,JJ,TT,99,88,77:0.75,66:0.5,AKs:0.25,AQs,AJs,ATs,A5s:0.5,A4s:0.5,KQs,KJs,KTs:0.75,QJs,QTs:0.5,JTs,T9s:0.75,98s:0.5,87s:0.5,AKo:0.5,AQo:0.75',
+    },
+    fbet: {
+      label: '4-Bet 范围 (~3.5%)',
+      pio: 'AA,KK,QQ:0.5,JJ:0.25,AKs:0.75,A5s:0.5,A4s:0.25,KQs:0.25,AKo:0.75,AQo:0.25',
+    },
+    tight_call: {
+      label: '紧手/老实人跟注 (~11%)',
+      pio: 'JJ:0.25,TT,99,88,77,66,55:0.5,AQs:0.75,AJs,ATs,KQs,KJs,QJs,JTs,T9s:0.5,AQo:0.75,AJo:0.5,KQo:0.5',
+    },
+    loose_fish: {
+      label: '松鱼/娱乐玩家宽跟注 (~48%)',
+      pio: 'JJ:0.5,TT,99,88,77,66,55,44,33,22,AQs:0.5,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s,K6s,K5s,K4s,K3s,K2s,QJs,QTs,Q9s,Q8s,Q7s,Q6s,Q5s,Q4s,JTs,J9s,J8s,J7s,J6s,T9s,T8s,T7s,T6s,98s,97s,96s,87s,86s,76s,75s,65s,64s,54s,43s,AQo:0.5,AJo,ATo,A9o,A8o,A7o,A6o,A5o,A4o,KQo,KJo,KTo,K9o,K8o,QJo,QTo,Q9o,JTo,J9o,T9o,98o',
+    },
+    super_wide: {
+      label: '超松任意牌 (~70%)',
+      pio: '22+,A2s+,K2s+,Q2s+,J2s+,T4s+,95s+,84s+,74s+,63s+,53s+,43s,A2o+,K5o+,Q7o+,J7o+,T7o+,97o+,86o+,76o,65o',
+    },
+  };
+
+  function presetOptionsHtml() {
+    let html = '<option value="">⚡ 套用常用 9人桌范围 ▾</option><option value="__default__">↺ 还原此手牌默认范围</option>';
+    Object.keys(QUICK_RANGE_PRESETS).forEach((k) => {
+      html += `<option value="${k}">${esc(QUICK_RANGE_PRESETS[k].label)}</option>`;
+    });
+    return html;
+  }
+
+  function parsePioToWeights(pioStr) {
+    const weights = new Float32Array(169);
+    const extras = [];
+    const tokens = String(pioStr || '').split(',');
+    const rankIdx = (ch) => RE_RANKS.indexOf(ch.toUpperCase());
+
+    const setHand = (h, w) => {
+      const idx = RE_HAND_TO_IDX[h.toUpperCase()];
+      if (idx != null) weights[idx] = w;
+    };
+
+    tokens.forEach((raw) => {
+      const t = raw.trim();
+      if (!t) return;
+      let expr = t;
+      let w = 1.0;
+      const colon = t.indexOf(':');
+      if (colon >= 0) {
+        expr = t.slice(0, colon).trim();
+        const parsedW = parseFloat(t.slice(colon + 1));
+        w = Number.isFinite(parsedW) ? Math.max(0, Math.min(1, parsedW)) : 1.0;
+      }
+      if (!expr) return;
+
+      // Exact singleton (AA, AKs, AKo)
+      if (RE_HAND_TO_IDX[expr.toUpperCase()] != null) {
+        setHand(expr, w);
+        return;
+      }
+      // Generic pairless 2-char non-pair (e.g., AK -> AKs + AKo)
+      if (expr.length === 2 && rankIdx(expr[0]) >= 0 && rankIdx(expr[1]) >= 0 && expr[0].toUpperCase() !== expr[1].toUpperCase()) {
+        const i1 = rankIdx(expr[0]);
+        const i2 = rankIdx(expr[1]);
+        const hi = RE_RANKS[Math.min(i1, i2)];
+        const lo = RE_RANKS[Math.max(i1, i2)];
+        setHand(hi + lo + 's', w);
+        setHand(hi + lo + 'o', w);
+        return;
+      }
+      // Plus range: TT+, ATs+, KJo+
+      if (expr.endsWith('+')) {
+        const base = expr.slice(0, -1);
+        const r1 = rankIdx(base[0] || '');
+        const r2 = rankIdx(base[1] || '');
+        const suf = (base[2] || '').toLowerCase();
+        if (r1 >= 0 && r2 >= 0) {
+          if (r1 === r2) {
+            for (let i = r1; i >= 0; i--) setHand(RE_RANKS[i] + RE_RANKS[i], w);
+            return;
+          }
+          const hi = Math.min(r1, r2);
+          const lo = Math.max(r1, r2);
+          for (let j = lo; j > hi; j--) {
+            if (!suf || suf === 's') setHand(RE_RANKS[hi] + RE_RANKS[j] + 's', w);
+            if (!suf || suf === 'o') setHand(RE_RANKS[hi] + RE_RANKS[j] + 'o', w);
+          }
+          return;
+        }
+      }
+      // Dash range: QQ-77, A9s-A5s, 98s-65s
+      if (expr.includes('-')) {
+        const [a, b] = expr.split('-', 2).map((x) => x.trim());
+        const a1 = rankIdx((a || '')[0] || '');
+        const a2 = rankIdx((a || '')[1] || '');
+        const b1 = rankIdx((b || '')[0] || '');
+        const b2 = rankIdx((b || '')[1] || '');
+        const suf = ((a || '')[2] || (b || '')[2] || '').toLowerCase();
+        if (a1 >= 0 && a2 >= 0 && b1 >= 0 && b2 >= 0) {
+          if (a1 === a2 && b1 === b2) {
+            const loI = Math.min(a1, b1);
+            const hiI = Math.max(a1, b1);
+            for (let i = loI; i <= hiI; i++) setHand(RE_RANKS[i] + RE_RANKS[i], w);
+            return;
+          }
+          if (a1 === b1) {
+            const loI = Math.min(a2, b2);
+            const hiI = Math.max(a2, b2);
+            for (let j = loI; j <= hiI; j++) {
+              if (j === a1) continue;
+              const hi = RE_RANKS[Math.min(a1, j)];
+              const lo = RE_RANKS[Math.max(a1, j)];
+              if (!suf || suf === 's') setHand(hi + lo + 's', w);
+              if (!suf || suf === 'o') setHand(hi + lo + 'o', w);
+            }
+            return;
+          }
+          if (a2 - a1 === b2 - b1) {
+            const gap = a2 - a1;
+            const loI = Math.min(a1, b1);
+            const hiI = Math.max(a1, b1);
+            for (let i = loI; i <= hiI; i++) {
+              const j = i + gap;
+              if (j >= 0 && j < 13 && i !== j) {
+                const hi = RE_RANKS[Math.min(i, j)];
+                const lo = RE_RANKS[Math.max(i, j)];
+                if (!suf || suf === 's') setHand(hi + lo + 's', w);
+                if (!suf || suf === 'o') setHand(hi + lo + 'o', w);
+              }
+            }
+            return;
+          }
+        }
+      }
+      // Preserve specific suit combos (e.g. AsKh) safely
+      extras.push(t);
+    });
+    return { weights, extras };
+  }
+
+  function serializeWeightsToPio(weights, extras) {
+    const parts = [];
+    for (let i = 0; i < 169; i++) {
+      const w = weights[i];
+      if (w > 0.005) {
+        const name = RE_CELL_META[i].name;
+        if (Math.abs(w - 1.0) < 0.005) {
+          parts.push(name);
+        } else {
+          parts.push(`${name}:${Number(w.toFixed(2))}`);
+        }
+      }
+    }
+    (extras || []).forEach((x) => {
+      if (x) parts.push(x);
+    });
+    return parts.join(',');
+  }
+
+  function calcWeightsStats(weights) {
+    let combos = 0;
+    for (let i = 0; i < 169; i++) {
+      if (weights[i] > 0.005) combos += RE_CELL_META[i].combos * weights[i];
+    }
+    const pct = (combos / 1326.0) * 100.0;
+    return { combos: Math.round(combos * 10) / 10, pct: Math.round(pct * 10) / 10 };
+  }
+
+  function weightsForTopPct(targetPct) {
+    const out = new Float32Array(169);
+    const goalCombos = (Math.max(0, Math.min(100, targetPct)) / 100.0) * 1326.0;
+    let acc = 0;
+    for (let k = 0; k < RE_ORDER_BY_STRENGTH.length; k++) {
+      const idx = RE_ORDER_BY_STRENGTH[k];
+      const c = RE_CELL_META[idx].combos;
+      if (acc + c <= goalCombos + 0.01) {
+        out[idx] = 1.0;
+        acc += c;
+      } else if (acc < goalCombos) {
+        const frac = (goalCombos - acc) / c;
+        const snapped = Math.round(frac * 4) / 4;
+        if (snapped > 0) out[idx] = snapped;
+        break;
+      } else {
+        break;
+      }
+    }
+    return out;
+  }
+
   // Inject modal DOM once
   const modalHtml = `
   <div class="gto-backdrop" id="gtoSolverModal" role="dialog" aria-modal="true" aria-label="浏览器本地 GTO 求解器">
@@ -342,21 +610,104 @@
             </div>
 
             <div class="gto-ranges-grid">
-              <div class="gto-range-col">
-                <label for="gtoOopRange">
-                  <span id="gtoOopLbl">OOP 范围</span>
-                  <span class="muted" id="gtoOopMeta"></span>
-                </label>
-                <textarea id="gtoOopRange" spellcheck="false"></textarea>
+              <div class="gto-range-card" id="gtoOopCard">
+                <div class="gto-rc-top">
+                  <span class="gto-rc-title" id="gtoOopLbl">OOP 范围</span>
+                  <span class="gto-rc-stat" id="gtoOopMeta">0 combos (0%)</span>
+                </div>
+                <div class="gto-rc-meter"><div class="gto-rc-meter-fill" id="gtoOopMeter" style="width:0%"></div></div>
+                <div class="gto-rc-tools">
+                  <button type="button" class="gto-mini-btn primary gto-open-re-btn" data-side="0">🎨 选牌矩阵</button>
+                  <select class="gto-preset-rng-sel" data-side="0" aria-label="OOP 预设范围">${presetOptionsHtml()}</select>
+                  <button type="button" class="gto-mini-btn gto-nudge-rng" data-side="0" data-delta="-12" title="收紧 12%">收紧</button>
+                  <button type="button" class="gto-mini-btn gto-nudge-rng" data-side="0" data-delta="12" title="放宽 12%">放宽</button>
+                </div>
               </div>
-              <div class="gto-range-col">
-                <label for="gtoIpRange">
-                  <span id="gtoIpLbl">IP 范围</span>
-                  <span class="muted" id="gtoIpMeta"></span>
-                </label>
-                <textarea id="gtoIpRange" spellcheck="false"></textarea>
+
+              <div class="gto-range-card" id="gtoIpCard">
+                <div class="gto-rc-top">
+                  <span class="gto-rc-title" id="gtoIpLbl">IP 范围</span>
+                  <span class="gto-rc-stat" id="gtoIpMeta">0 combos (0%)</span>
+                </div>
+                <div class="gto-rc-meter"><div class="gto-rc-meter-fill" id="gtoIpMeter" style="width:0%"></div></div>
+                <div class="gto-rc-tools">
+                  <button type="button" class="gto-mini-btn primary gto-open-re-btn" data-side="1">🎨 选牌矩阵</button>
+                  <select class="gto-preset-rng-sel" data-side="1" aria-label="IP 预设范围">${presetOptionsHtml()}</select>
+                  <button type="button" class="gto-mini-btn gto-nudge-rng" data-side="1" data-delta="-12" title="收紧 12%">收紧</button>
+                  <button type="button" class="gto-mini-btn gto-nudge-rng" data-side="1" data-delta="12" title="放宽 12%">放宽</button>
+                </div>
               </div>
             </div>
+
+            <div class="gto-range-editor" id="gtoRangeEditor">
+              <div class="gto-re-header">
+                <div class="gto-re-side-tabs">
+                  <button type="button" class="gto-re-side-btn active" data-side="0" id="gtoReTab0">OOP 范围</button>
+                  <button type="button" class="gto-re-side-btn" data-side="1" id="gtoReTab1">IP 范围</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span class="muted" style="font-size:11.5px;font-weight:600">点击或按住拖动涂抹选牌</span>
+                  <button type="button" class="gto-mini-btn" id="gtoReCloseBtn">✓ 完成收起</button>
+                </div>
+              </div>
+
+              <div class="gto-re-layout">
+                <div class="gto-re-matrix" id="gtoReMatrix"></div>
+                <div class="gto-re-controls">
+                  <div>
+                    <div class="gto-re-sec-lbl"><span>🖌️ 权重画笔（再次点击同权格即擦除）</span></div>
+                    <div class="gto-brush-row" id="gtoReBrushes">
+                      <button type="button" class="gto-brush-btn active" data-w="1"><span class="gto-brush-swatch" style="background:#0f766e"></span>100%</button>
+                      <button type="button" class="gto-brush-btn" data-w="0.75"><span class="gto-brush-swatch" style="background:#2563eb"></span>75%</button>
+                      <button type="button" class="gto-brush-btn" data-w="0.5"><span class="gto-brush-swatch" style="background:#0ea5e9"></span>50%</button>
+                      <button type="button" class="gto-brush-btn" data-w="0.25"><span class="gto-brush-swatch" style="background:#6366f1"></span>25%</button>
+                      <button type="button" class="gto-brush-btn" data-w="0"><span class="gto-brush-swatch" style="background:#cbd5e1"></span>0% 擦除</button>
+                    </div>
+                  </div>
+
+                  <div class="gto-slider-wrap">
+                    <div class="gto-re-sec-lbl">
+                      <span>📏 按牌力强度快选范围宽度</span>
+                      <span class="mono" style="color:#2563eb;font-weight:800" id="gtoReSliderVal">25.0%</span>
+                    </div>
+                    <input type="range" min="0" max="100" step="1" value="25" id="gtoReSlider" />
+                  </div>
+
+                  <div>
+                    <div class="gto-re-sec-lbl"><span>⚡ 一键增减整类牌型（按当前画笔权重）</span></div>
+                    <div class="gto-group-row" id="gtoReGroups">
+                      <button type="button" class="gto-mini-btn" data-grp="pairs">全部对子 22+</button>
+                      <button type="button" class="gto-mini-btn" data-grp="bigpairs">大对子 TT+</button>
+                      <button type="button" class="gto-mini-btn" data-grp="suited_a">同花A A2s+</button>
+                      <button type="button" class="gto-mini-btn" data-grp="broadway_s">同花大牌</button>
+                      <button type="button" class="gto-mini-btn" data-grp="sc">同花连张</button>
+                      <button type="button" class="gto-mini-btn" data-grp="broadway_o">非同花大牌</button>
+                      <button type="button" class="gto-mini-btn" data-grp="hero" id="gtoReHeroBtn" style="display:none">★ 补入 Hero 底牌</button>
+                    </div>
+                  </div>
+
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button type="button" class="gto-mini-btn" id="gtoReResetBtn">↺ 还原默认</button>
+                    <button type="button" class="gto-mini-btn" id="gtoReAllBtn">全选 100%</button>
+                    <button type="button" class="gto-mini-btn" id="gtoReClearBtn">清空 0%</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <details class="gto-pio-details" id="gtoPioDetails">
+              <summary>📝 高级：查看 / 粘贴 Pio 文本格式（与上方矩阵实时双向同步）</summary>
+              <div class="gto-pio-raw-grid">
+                <div class="gto-range-col">
+                  <label for="gtoOopRange">OOP Pio 范围文本</label>
+                  <textarea id="gtoOopRange" spellcheck="false"></textarea>
+                </div>
+                <div class="gto-range-col">
+                  <label for="gtoIpRange">IP Pio 范围文本</label>
+                  <textarea id="gtoIpRange" spellcheck="false"></textarea>
+                </div>
+              </div>
+            </details>
           </div>
         </div>
 
@@ -443,10 +794,21 @@
   const accSel = document.getElementById('gtoAccSel');
   const oopLbl = document.getElementById('gtoOopLbl');
   const oopMeta = document.getElementById('gtoOopMeta');
+  const oopMeter = document.getElementById('gtoOopMeter');
+  const oopCard = document.getElementById('gtoOopCard');
   const oopRangeEl = document.getElementById('gtoOopRange');
   const ipLbl = document.getElementById('gtoIpLbl');
   const ipMeta = document.getElementById('gtoIpMeta');
+  const ipMeter = document.getElementById('gtoIpMeter');
+  const ipCard = document.getElementById('gtoIpCard');
   const ipRangeEl = document.getElementById('gtoIpRange');
+  const rangeEditorEl = document.getElementById('gtoRangeEditor');
+  const reMatrixEl = document.getElementById('gtoReMatrix');
+  const reTab0 = document.getElementById('gtoReTab0');
+  const reTab1 = document.getElementById('gtoReTab1');
+  const reSlider = document.getElementById('gtoReSlider');
+  const reSliderVal = document.getElementById('gtoReSliderVal');
+  const reHeroBtn = document.getElementById('gtoReHeroBtn');
   const runBtn = document.getElementById('gtoRunBtn');
   const stopBtn = document.getElementById('gtoStopBtn');
   const realLineEl = document.getElementById('gtoRealLine');
@@ -475,6 +837,161 @@
   let viewPlayerOverride = -1;
   let pinnedCellHand = null;
   let isSolving = false;
+
+  // Interactive visual range editor state
+  const rangeState = [
+    { weights: new Float32Array(169), extras: [] },
+    { weights: new Float32Array(169), extras: [] },
+  ];
+  let editorSide = 0; // 0 = OOP, 1 = IP
+  let brushWeight = 1.0;
+  let isPaintingRange = false;
+  let dragPaintWeight = 1.0;
+
+  function setSideFromPio(side, pioStr, syncTextarea) {
+    const parsed = parsePioToWeights(pioStr);
+    rangeState[side].weights = parsed.weights;
+    rangeState[side].extras = parsed.extras;
+    if (syncTextarea !== false) {
+      const ta = side === 0 ? oopRangeEl : ipRangeEl;
+      ta.value = pioStr;
+    }
+    updateRangeSummaryUI();
+    if (rangeEditorEl.classList.contains('open') && editorSide === side) {
+      renderRangeEditorMatrix();
+    }
+  }
+
+  function syncSideToTextarea(side) {
+    const ta = side === 0 ? oopRangeEl : ipRangeEl;
+    ta.value = serializeWeightsToPio(rangeState[side].weights, rangeState[side].extras);
+    updateRangeSummaryUI();
+  }
+
+  function updateRangeSummaryUI() {
+    const s0 = calcWeightsStats(rangeState[0].weights);
+    const s1 = calcWeightsStats(rangeState[1].weights);
+    oopMeta.textContent = `${s0.combos} combos (${s0.pct}%)`;
+    oopMeter.style.width = `${Math.min(100, s0.pct)}%`;
+    ipMeta.textContent = `${s1.combos} combos (${s1.pct}%)`;
+    ipMeter.style.width = `${Math.min(100, s1.pct)}%`;
+
+    const p0 = currentSpec ? currentSpec.oop.pos : 'OOP';
+    const p1 = currentSpec ? currentSpec.ip.pos : 'IP';
+    reTab0.textContent = `OOP · ${p0} (${s0.pct}%)`;
+    reTab1.textContent = `IP · ${p1} (${s1.pct}%)`;
+
+    const curStats = editorSide === 0 ? s0 : s1;
+    reSlider.value = String(Math.round(curStats.pct));
+    reSliderVal.textContent = `${curStats.pct.toFixed(1)}% (${curStats.combos} 组合)`;
+
+    const isOpen = rangeEditorEl.classList.contains('open');
+    oopCard.classList.toggle('editing', isOpen && editorSide === 0);
+    ipCard.classList.toggle('editing', isOpen && editorSide === 1);
+  }
+
+  function weightFillBg(w, side) {
+    if (w <= 0.005) return '#f1f5f9';
+    const col = side === 0 ? '#0f766e' : '#2563eb';
+    const pct = Math.round(w * 100);
+    if (pct >= 99) return col;
+    return `linear-gradient(to top, ${col} ${pct}%, #e2e8f0 ${pct}%)`;
+  }
+
+  function renderRangeEditorMatrix() {
+    const weights = rangeState[editorSide].weights;
+    const heroCls =
+      currentSpec && currentSpec.hero_player === editorSide && currentSpec.hero_cards
+        ? handClassFromCombo(currentSpec.hero_cards)
+        : '';
+
+    if (heroCls) {
+      reHeroBtn.style.display = 'inline-block';
+      reHeroBtn.textContent = `★ 补入 Hero (${heroCls})`;
+    } else {
+      reHeroBtn.style.display = 'none';
+    }
+
+    reTab0.classList.toggle('active', editorSide === 0);
+    reTab1.classList.toggle('active', editorSide === 1);
+
+    let html = '';
+    for (let i = 0; i < 169; i++) {
+      const m = RE_CELL_META[i];
+      const w = weights[i];
+      const inR = w > 0.005;
+      const isHero = heroCls && m.name === heroCls;
+      const wTxt = inR && w < 0.99 ? `${Math.round(w * 100)}%` : '';
+      html += `<div class="gto-re-cell ${inR ? 'in-range' : ''} ${m.isPair ? 'pair' : ''} ${isHero ? 'hero-mark' : ''}" data-ri="${i}" style="background:${weightFillBg(w, editorSide)}" title="${m.name}: ${Math.round(w * 100)}%">
+        <span>${m.name}</span>
+        ${wTxt ? `<span class="gto-re-w">${wTxt}</span>` : ''}
+      </div>`;
+    }
+    reMatrixEl.innerHTML = html;
+    updateRangeSummaryUI();
+  }
+
+  function paintCellIndex(idx, targetW) {
+    if (idx < 0 || idx >= 169) return;
+    const weights = rangeState[editorSide].weights;
+    if (Math.abs(weights[idx] - targetW) < 0.005) return;
+    weights[idx] = targetW;
+    const cellEl = reMatrixEl.children[idx];
+    if (cellEl) {
+      const m = RE_CELL_META[idx];
+      const inR = targetW > 0.005;
+      cellEl.classList.toggle('in-range', inR);
+      cellEl.style.background = weightFillBg(targetW, editorSide);
+      cellEl.title = `${m.name}: ${Math.round(targetW * 100)}%`;
+      const wTxt = inR && targetW < 0.99 ? `${Math.round(targetW * 100)}%` : '';
+      cellEl.innerHTML = `<span>${m.name}</span>${wTxt ? `<span class="gto-re-w">${wTxt}</span>` : ''}`;
+    }
+    syncSideToTextarea(editorSide);
+  }
+
+  function openRangeEditor(side) {
+    if (rangeEditorEl.classList.contains('open') && editorSide === side) {
+      rangeEditorEl.classList.remove('open');
+      updateRangeSummaryUI();
+      return;
+    }
+    editorSide = side;
+    rangeEditorEl.classList.add('open');
+    renderRangeEditorMatrix();
+  }
+
+  function applyGroupToggle(groupKey) {
+    const weights = rangeState[editorSide].weights;
+    const indices = [];
+    for (let i = 0; i < 169; i++) {
+      const m = RE_CELL_META[i];
+      if (groupKey === 'pairs' && m.isPair) indices.push(i);
+      else if (groupKey === 'bigpairs' && m.isPair && m.r <= 4) indices.push(i); // TT+
+      else if (groupKey === 'suited_a' && m.isSuited && m.r === 0) indices.push(i); // A2s+
+      else if (groupKey === 'broadway_s' && m.isSuited && m.r <= 4 && m.c <= 4) indices.push(i);
+      else if (groupKey === 'broadway_o' && !m.isSuited && !m.isPair && m.r <= 4 && m.c <= 4) indices.push(i);
+      else if (groupKey === 'sc' && m.isSuited && m.c - m.r === 1 && m.r >= 3 && m.r <= 9) indices.push(i); // JTs..54s
+    }
+    if (groupKey === 'hero') {
+      const hc = currentSpec && currentSpec.hero_cards ? handClassFromCombo(currentSpec.hero_cards) : '';
+      const hIdx = RE_HAND_TO_IDX[hc.toUpperCase()];
+      if (hIdx != null) {
+        weights[hIdx] = 1.0;
+        syncSideToTextarea(editorSide);
+        renderRangeEditorMatrix();
+      }
+      return;
+    }
+    if (!indices.length) return;
+    // If all already >= brushWeight (and brush > 0), toggle them off to 0; otherwise paint brushWeight
+    const allAlready = brushWeight > 0 && indices.every((i) => Math.abs(weights[i] - brushWeight) < 0.02);
+    const target = allAlready ? 0 : brushWeight;
+    indices.forEach((i) => {
+      weights[i] = target;
+    });
+    syncSideToTextarea(editorSide);
+    renderRangeEditorMatrix();
+  }
 
   function ensureWorker() {
     if (worker) return worker;
@@ -596,12 +1113,14 @@
     capInp.value = spec.rake_cap_bb != null ? spec.rake_cap_bb : 5;
 
     oopLbl.textContent = `OOP · ${spec.oop.label}${spec.hero_player === 0 ? ' ★Hero' : ''} (${spec.oop.role_label})`;
-    oopMeta.textContent = `${spec.oop.combos} combos (${spec.oop.pct}%)`;
-    oopRangeEl.value = spec.oop.pio_range || '';
-
     ipLbl.textContent = `IP · ${spec.ip.label}${spec.hero_player === 1 ? ' ★Hero' : ''} (${spec.ip.role_label})`;
-    ipMeta.textContent = `${spec.ip.combos} combos (${spec.ip.pct}%)`;
-    ipRangeEl.value = spec.ip.pio_range || '';
+
+    rangeEditorEl.classList.remove('open');
+    document.querySelectorAll('.gto-preset-rng-sel').forEach((sel) => {
+      sel.value = '';
+    });
+    setSideFromPio(0, spec.oop.pio_range || '', true);
+    setSideFromPio(1, spec.ip.pio_range || '', true);
 
     const realHtml = renderRealLineHtml(spec);
     if (realHtml) {
@@ -1172,6 +1691,138 @@
   document.getElementById('gtoToggleSetupBtn').addEventListener('click', () => {
     setupCard.classList.toggle('collapsed');
   });
+
+  // Visual Range Studio event wiring
+  function ensureHeroInSideIfNeeded(side) {
+    if (!currentSpec || currentSpec.hero_player !== side || !currentSpec.hero_cards) return;
+    const hc = handClassFromCombo(currentSpec.hero_cards);
+    const hIdx = RE_HAND_TO_IDX[hc.toUpperCase()];
+    if (hIdx != null && rangeState[side].weights[hIdx] <= 0.005) {
+      rangeState[side].weights[hIdx] = 1.0;
+    }
+  }
+
+  document.querySelectorAll('.gto-open-re-btn').forEach((btn) => {
+    btn.addEventListener('click', () => openRangeEditor(Number(btn.dataset.side)));
+  });
+
+  document.querySelectorAll('.gto-preset-rng-sel').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const side = Number(sel.dataset.side);
+      const val = sel.value;
+      if (!val || !currentSpec) return;
+      if (val === '__default__') {
+        setSideFromPio(side, side === 0 ? currentSpec.oop.pio_range : currentSpec.ip.pio_range, true);
+      } else if (QUICK_RANGE_PRESETS[val]) {
+        setSideFromPio(side, QUICK_RANGE_PRESETS[val].pio, false);
+        ensureHeroInSideIfNeeded(side);
+        syncSideToTextarea(side);
+        if (rangeEditorEl.classList.contains('open') && editorSide === side) {
+          renderRangeEditorMatrix();
+        }
+      }
+      sel.value = '';
+    });
+  });
+
+  document.querySelectorAll('.gto-nudge-rng').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const side = Number(btn.dataset.side);
+      const delta = Number(btn.dataset.delta || 0);
+      const cur = calcWeightsStats(rangeState[side].weights).pct;
+      const nextPct = Math.max(2, Math.min(100, Math.round(cur + delta)));
+      rangeState[side].weights = weightsForTopPct(nextPct);
+      rangeState[side].extras = [];
+      ensureHeroInSideIfNeeded(side);
+      syncSideToTextarea(side);
+      if (rangeEditorEl.classList.contains('open') && editorSide === side) {
+        renderRangeEditorMatrix();
+      }
+    });
+  });
+
+  reTab0.addEventListener('click', () => {
+    editorSide = 0;
+    renderRangeEditorMatrix();
+  });
+  reTab1.addEventListener('click', () => {
+    editorSide = 1;
+    renderRangeEditorMatrix();
+  });
+  document.getElementById('gtoReCloseBtn').addEventListener('click', () => {
+    rangeEditorEl.classList.remove('open');
+    updateRangeSummaryUI();
+  });
+
+  document.querySelectorAll('#gtoReBrushes .gto-brush-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      brushWeight = Number(btn.dataset.w);
+      document
+        .querySelectorAll('#gtoReBrushes .gto-brush-btn')
+        .forEach((b) => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  reSlider.addEventListener('input', () => {
+    const pct = Number(reSlider.value || 0);
+    rangeState[editorSide].weights = weightsForTopPct(pct);
+    rangeState[editorSide].extras = [];
+    syncSideToTextarea(editorSide);
+    renderRangeEditorMatrix();
+  });
+
+  document.querySelectorAll('#gtoReGroups .gto-mini-btn').forEach((btn) => {
+    btn.addEventListener('click', () => applyGroupToggle(btn.dataset.grp));
+  });
+
+  document.getElementById('gtoReResetBtn').addEventListener('click', () => {
+    if (!currentSpec) return;
+    setSideFromPio(
+      editorSide,
+      editorSide === 0 ? currentSpec.oop.pio_range : currentSpec.ip.pio_range,
+      true
+    );
+  });
+  document.getElementById('gtoReAllBtn').addEventListener('click', () => {
+    rangeState[editorSide].weights.fill(1.0);
+    rangeState[editorSide].extras = [];
+    syncSideToTextarea(editorSide);
+    renderRangeEditorMatrix();
+  });
+  document.getElementById('gtoReClearBtn').addEventListener('click', () => {
+    rangeState[editorSide].weights.fill(0.0);
+    rangeState[editorSide].extras = [];
+    syncSideToTextarea(editorSide);
+    renderRangeEditorMatrix();
+  });
+
+  reMatrixEl.addEventListener('pointerdown', (e) => {
+    const cell = e.target.closest('.gto-re-cell');
+    if (!cell) return;
+    e.preventDefault();
+    const ri = Number(cell.dataset.ri);
+    const curW = rangeState[editorSide].weights[ri] || 0;
+    dragPaintWeight = brushWeight > 0 && Math.abs(curW - brushWeight) < 0.02 ? 0 : brushWeight;
+    isPaintingRange = true;
+    paintCellIndex(ri, dragPaintWeight);
+  });
+  reMatrixEl.addEventListener('pointermove', (e) => {
+    if (!isPaintingRange) return;
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const cell = hit && hit.closest ? hit.closest('.gto-re-cell') : null;
+    if (cell && reMatrixEl.contains(cell)) {
+      paintCellIndex(Number(cell.dataset.ri), dragPaintWeight);
+    }
+  });
+  window.addEventListener('pointerup', () => {
+    isPaintingRange = false;
+  });
+  window.addEventListener('pointercancel', () => {
+    isPaintingRange = false;
+  });
+
+  oopRangeEl.addEventListener('input', () => setSideFromPio(0, oopRangeEl.value, false));
+  ipRangeEl.addEventListener('input', () => setSideFromPio(1, ipRangeEl.value, false));
 
   runBtn.addEventListener('click', startSolve);
   stopBtn.addEventListener('click', () => {
