@@ -4,7 +4,7 @@
 //   2) Single-Thread 128-bit SIMD (automatic fallback for non-COI / WeChat WebView)
 //   3) Scalar fallback (legacy browsers without WASM SIMD)
 
-const WASM_VER = '12';
+const WASM_VER = '13';
 
 // Minimal valid WASM module using a v128 SIMD opcode (i32x4.splat + v128.any_true)
 const SIMD_TEST_BYTES = new Uint8Array([

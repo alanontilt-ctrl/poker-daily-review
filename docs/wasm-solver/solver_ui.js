@@ -1580,7 +1580,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=12', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=13', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
