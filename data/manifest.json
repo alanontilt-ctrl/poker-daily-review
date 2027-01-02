@@ -1,6 +1,16 @@
 {
   "days": [
     {
+      "date": "2027-01-02",
+      "count_50_100": 23,
+      "count_100_200": 15,
+      "count_200_400_plus": 15,
+      "count_100bb_50_100": 16,
+      "count_100bb_100_200": 6,
+      "oversized_skipped": 5,
+      "private_skipped": 308
+    },
+    {
       "date": "2027-01-01",
       "count_50_100": 3,
       "count_100_200": 12,
@@ -21,6 +31,6 @@
       "private_skipped": 268
     }
   ],
-  "updated_at": "2027-01-02 02:42:20 UTC+8",
+  "updated_at": "2027-01-03 00:56:22 UTC+8",
   "max_pot_bb": 1200.0
 }
