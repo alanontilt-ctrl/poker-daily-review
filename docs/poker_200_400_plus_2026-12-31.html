@@ -124,6 +124,70 @@ tbody tr.hidden-row { display: none; }
   tbody tr { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); }
   tbody td { border: none; padding: 2px 4px; }
 }
+
+.btn-hs {
+  background: #ede9fe; color: #5b21b6; border-color: #c4b5fd;
+}
+.btn-hs:hover { background: #ddd6fe; border-color: #a78bfa; color: #4c1d95; }
+.hs-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(15, 23, 42, .58); backdrop-filter: blur(3px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.hs-backdrop.open { display: flex; }
+.hs-modal {
+  background: #fff; color: #0f172a; border-radius: 16px;
+  max-width: 860px; width: 100%; max-height: 88vh; overflow-y: auto;
+  box-shadow: 0 24px 55px rgba(15, 23, 42, .32); border: 1px solid #cbd5e1;
+}
+.hs-head {
+  position: sticky; top: 0; z-index: 2;
+  background: linear-gradient(135deg, #0f172a 0%, #312e81 100%); color: #fff;
+  padding: 16px 20px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+}
+.hs-head h3 { margin: 0 0 4px; font-size: 16.5px; }
+.hs-head-sub { font-size: 12px; color: #c7d2fe; display: flex; flex-wrap: wrap; gap: 8px; }
+.hs-close {
+  background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.25);
+  border-radius: 8px; padding: 4px 10px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.hs-close:hover { background: rgba(255,255,255,.25); }
+.hs-body { padding: 16px 20px 20px; }
+.hs-meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px; margin-bottom: 12px;
+}
+.hs-kv {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 10px;
+}
+.hs-k { font-size: 11px; color: #64748b; font-weight: 700; }
+.hs-v { font-size: 13.5px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+.hs-toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;
+  padding-bottom: 12px; border-bottom: 1px solid #e2e8f0;
+}
+.hs-sec-h { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #334155; }
+.hs-player-card {
+  background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+  padding: 11px 13px; margin-bottom: 10px;
+}
+.hs-player-card.hero { border-color: #818cf8; background: #eef2ff; }
+.hs-p-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 6px;
+}
+.hs-p-title { font-size: 13.5px; font-weight: 800; color: #0f172a; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hs-p-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.hs-range-box {
+  background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 9px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+  color: #1e293b; word-break: break-all; line-height: 1.45;
+}
+.hs-sizing-box {
+  background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px;
+  padding: 11px 14px; margin-top: 12px; font-size: 12.5px; color: #134e4a;
+}
+.hs-sizing-box div { margin-bottom: 3px; }
 </style>
 </head>
 <body>
@@ -168,6 +232,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814174">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814174" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814174">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814174">下载 .txt</button>
@@ -187,6 +252,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814200">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814200" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814200">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814200">下载 .txt</button>
@@ -206,6 +272,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814280">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814280" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814280">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814280">下载 .txt</button>
@@ -225,6 +292,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814468">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814468" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814468">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814468">下载 .txt</button>
@@ -244,6 +312,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814471">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814471" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814471">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814471">下载 .txt</button>
@@ -263,6 +332,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814475">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814475" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814475">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814475">下载 .txt</button>
@@ -282,6 +352,7 @@ tbody tr.hidden-row { display: none; }
               <td><button type="button" class="star-btn" aria-label="收藏">☆</button></td>
               <td>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn btn-sm btn-hs open-hs-btn" data-hs-key="814484">🧮 HoldemSolver</button>
                   <a class="btn btn-sm btn-blue open-link" href="https://pokerbankrolltracker.net/replayer/814484" target="_blank" rel="noopener">打开 ↗</a>
                   <button type="button" class="btn btn-sm copy-hh-btn" data-hid="814484">复制 HH</button>
                   <button type="button" class="btn btn-sm dl-hh-btn" data-hid="814484">下载 .txt</button>
@@ -292,8 +363,23 @@ tbody tr.hidden-row { display: none; }
         </table>
         </div>
   </div>
+  
+<div class="hs-backdrop" id="hsModal" role="dialog" aria-modal="true" aria-label="HoldemSolver 9-Max 本地建树参数">
+  <div class="hs-modal">
+    <div class="hs-head">
+      <div>
+        <h3 id="hsTitle">🧮 HoldemSolver 9-Max 本地建树参数</h3>
+        <div class="hs-head-sub" id="hsSub">9-Max Cash · Rake 5% · Cap 5 BB · No-Flop-No-Drop · Local 模式</div>
+      </div>
+      <button type="button" class="hs-close" id="hsCloseBtn">✕ 关闭</button>
+    </div>
+    <div class="hs-body" id="hsBody"></div>
+  </div>
+</div>
+
   <div class="toast" id="toast"></div>
   <script type="application/json" id="hhStore">{"814174": "PokerStars Hand #240000814174:  Hold'em No Limit ($10000/$20000 USD) - 2026/12/30 18:29:35 ET\nTable 'PBT_814174' 9-max Seat #6 is the button\nSeat 1: Hero ($6500000 in chips)\nSeat 2: Villain_UTG2 ($2000000 in chips)\nSeat 3: Villain_LJ ($2000000 in chips)\nSeat 4: Villain_HJ ($2000000 in chips)\nSeat 5: Villain_CO ($2000000 in chips)\nSeat 6: Villain_BU ($2000000 in chips)\nSeat 7: Villain_SB ($6000000 in chips)\nSeat 9: Villain_BB ($6000000 in chips)\nVillain_SB: posts small blind $10000\nVillain_BB: posts big blind $20000\n*** HOLE CARDS ***\nDealt to Hero [Kc 6c]\nVillain_UTG2: folds\nVillain_LJ: folds\nVillain_HJ: folds\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: raises $80000 to $100000\nVillain_BB: folds\nHero: raises $250000 to $350000\nVillain_SB: calls $250000\n*** FLOP *** [7d 4d 8s]\nVillain_SB: checks\nHero: bets $500000\nVillain_SB: calls $500000\n*** TURN *** [7d 4d 8s] [Jh]\nVillain_SB: checks\nHero: checks\n*** RIVER *** [7d 4d 8s Jh] [5s]\nVillain_SB: checks\nHero: bets $1460000\nVillain_SB: folds\nUncalled bet ($1460000) returned to Hero\nHero collected $1720000 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $1720000 | Rake $0\nBoard [7d 4d 8s Jh 5s]\nSeat 1: Hero collected ($1720000)\nSeat 2: Villain_UTG2 folded before Flop (didn't bet)\nSeat 3: Villain_LJ folded before Flop (didn't bet)\nSeat 4: Villain_HJ folded before Flop (didn't bet)\nSeat 5: Villain_CO folded before Flop (didn't bet)\nSeat 6: Villain_BU (button) folded before Flop (didn't bet)\nSeat 7: Villain_SB (small blind) folded on the River\nSeat 9: Villain_BB (big blind) folded before Flop", "814200": "PokerStars Hand #240000814200:  Hold'em No Limit ($300/$600 USD) - 2026/12/30 19:00:45 ET\nTable 'PBT_814200' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($60000 in chips)\nSeat 2: Villain_SB ($60000 in chips)\nSeat 3: Villain_BB ($60000 in chips)\nSeat 4: Villain_UTG1 ($60000 in chips)\nSeat 5: Villain_UTG2 ($60000 in chips)\nSeat 6: Villain_MP ($60000 in chips)\nSeat 7: Hero ($11000 in chips)\nSeat 8: Villain_HJ ($60000 in chips)\nSeat 9: Villain_CO ($30000 in chips)\nVillain_SB: posts small blind $300\nVillain_BB: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [Jh 4h]\nVillain_UTG1: folds\nVillain_UTG2: folds\nVillain_MP: folds\nHero: calls $600\nVillain_HJ: folds\nVillain_CO: raises $1900 to $2500\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: folds\nHero: calls $1900\n*** FLOP *** [Ts 5h 4d]\nHero: checks\nVillain_CO: bets $2000\nHero: calls $2000\n*** TURN *** [Ts 5h 4d] [3c]\nHero: bets $6500 and is all-in\nVillain_CO: calls $6500\n*** RIVER *** [Ts 5h 4d 3c] [Js]\n*** SHOW DOWN ***\nHero: shows [Jh 4h]\nVillain_CO: mucks hand\nHero collected $22900 from pot\n*** SUMMARY ***\nTotal pot $22900 | Rake $0\nBoard [Ts 5h 4d 3c Js]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Villain_BB (big blind) folded before Flop\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Hero showed [Jh 4h] and won ($22900)\nSeat 8: Villain_HJ folded before Flop (didn't bet)\nSeat 9: Villain_CO mucked", "814280": "PokerStars Hand #240000814280:  Hold'em No Limit ($800/$1600 USD) - 2026/12/30 21:03:13 ET\nTable 'PBT_814280' 9-max Seat #5 is the button\nSeat 1: Villain_MP ($160000 in chips)\nSeat 2: Villain_LJ ($160000 in chips)\nSeat 3: Hero ($60000 in chips)\nSeat 4: Villain_CO ($160000 in chips)\nSeat 5: Villain_BU ($160000 in chips)\nSeat 6: Villain_SB ($160000 in chips)\nSeat 7: Villain_BB ($160000 in chips)\nSeat 8: Villain_UTG1 ($80000 in chips)\nSeat 9: Villain_UTG2 ($21000 in chips)\nVillain_SB: posts small blind $800\nVillain_BB: posts big blind $1600\n*** HOLE CARDS ***\nDealt to Hero [6s 6h]\nVillain_UTG1: calls $1600\nVillain_UTG2: raises $1900 to $3500\nVillain_MP: folds\nVillain_LJ: folds\nHero: calls $3500\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: folds\nVillain_UTG1: calls $1900\n*** FLOP *** [4d 6d 6c]\nVillain_UTG1: checks\nVillain_UTG2: bets $3000\nHero: calls $3000\nVillain_UTG1: calls $3000\n*** TURN *** [4d 6d 6c] [9c]\nVillain_UTG1: checks\nVillain_UTG2: checks\nHero: checks\n*** RIVER *** [4d 6d 6c 9c] [Qh]\nVillain_UTG1: checks\nVillain_UTG2: bets $7000\nHero: raises $18000 to $25000\nVillain_UTG1: folds\nVillain_UTG2: folds\nUncalled bet ($18000) returned to Hero\nHero collected $35900 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $35900 | Rake $0\nBoard [4d 6d 6c 9c Qh]\nSeat 1: Villain_MP folded before Flop (didn't bet)\nSeat 2: Villain_LJ folded before Flop (didn't bet)\nSeat 3: Hero collected ($35900)\nSeat 4: Villain_CO folded before Flop (didn't bet)\nSeat 5: Villain_BU (button) folded before Flop (didn't bet)\nSeat 6: Villain_SB (small blind) folded before Flop\nSeat 7: Villain_BB (big blind) folded before Flop\nSeat 8: Villain_UTG1 folded on the River\nSeat 9: Villain_UTG2 folded on the River", "814468": "PokerStars Hand #240000814468:  Hold'em No Limit ($300/$600 USD) - 2026/12/31 05:49:09 ET\nTable 'PBT_814468' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($60000 in chips)\nSeat 3: Hero ($140000 in chips)\nSeat 4: Villain_BB ($60000 in chips)\nSeat 5: Villain_UTG ($60000 in chips)\nSeat 7: Villain_HJ ($60000 in chips)\nSeat 8: Villain_CO ($72000 in chips)\nHero: posts small blind $300\nVillain_BB: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [Kc Kd]\nVillain_BB: folds\nVillain_UTG: folds\nVillain_HJ: folds\nVillain_CO: raises $600 to $1200\nVillain_BU: folds\nHero: raises $6000 to $7200\nVillain_CO: calls $6000\n*** FLOP *** [6h 6c 2h]\nHero: bets $9500\nVillain_CO: calls $9500\n*** TURN *** [6h 6c 2h] [5c]\nHero: bets $22000\nVillain_CO: calls $22000\n*** RIVER *** [6h 6c 2h 5c] [Jd]\nHero: bets $101300 and is all-in\nVillain_CO: folds\nUncalled bet ($101300) returned to Hero\nHero collected $78000 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $78000 | Rake $0\nBoard [6h 6c 2h 5c Jd]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 3: Hero (small blind) collected ($78000)\nSeat 4: Villain_BB (big blind) folded before Flop\nSeat 5: Villain_UTG folded before Flop (didn't bet)\nSeat 7: Villain_HJ folded before Flop (didn't bet)\nSeat 8: Villain_CO folded on the River", "814471": "PokerStars Hand #240000814471:  Hold'em No Limit ($300/$600 USD) - 2026/12/31 06:12:03 ET\nTable 'PBT_814471' 9-max Seat #7 is the button\nSeat 1: Villain_BB ($170000 in chips)\nSeat 3: Hero ($170000 in chips)\nSeat 4: Villain_HJ ($60000 in chips)\nSeat 5: Villain_CO ($60000 in chips)\nSeat 7: Villain_BU ($60000 in chips)\nSeat 8: Villain_SB ($72000 in chips)\nVillain_SB: posts small blind $300\nVillain_BB: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [6h 6d]\nHero: raises $900 to $1500\nVillain_HJ: folds\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nVillain_BB: calls $900\n*** FLOP *** [8s 4c 3d]\nVillain_BB: checks\nHero: bets $1300\nVillain_BB: folds\nUncalled bet ($1300) returned to Hero\nHero collected $3300 from pot\nHero: doesn't show hand\n*** SUMMARY ***\nTotal pot $3300 | Rake $0\nBoard [8s 4c 3d]\nSeat 1: Villain_BB (big blind) folded on the Flop\nSeat 3: Hero collected ($3300)\nSeat 4: Villain_HJ folded before Flop (didn't bet)\nSeat 5: Villain_CO folded before Flop (didn't bet)\nSeat 7: Villain_BU (button) folded before Flop (didn't bet)\nSeat 8: Villain_SB (small blind) folded before Flop", "814475": "PokerStars Hand #240000814475:  Hold'em No Limit ($300/$600 USD) - 2026/12/31 06:16:16 ET\nTable 'PBT_814475' 9-max Seat #1 is the button\nSeat 1: Villain_BU ($60000 in chips)\nSeat 2: Villain_SB ($60000 in chips)\nSeat 3: Hero ($104400 in chips)\nSeat 4: Villain_UTG1 ($60000 in chips)\nSeat 5: Villain_UTG2 ($60000 in chips)\nSeat 6: Villain_MP ($60000 in chips)\nSeat 7: Villain_LJ ($104400 in chips)\nSeat 8: Villain_HJ ($60000 in chips)\nSeat 9: Villain_CO ($60000 in chips)\nVillain_SB: posts small blind $300\nHero: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [Kc 9d]\nVillain_UTG1: folds\nVillain_UTG2: folds\nVillain_MP: folds\nVillain_LJ: raises $1000 to $1600\nVillain_HJ: folds\nVillain_CO: folds\nVillain_BU: folds\nVillain_SB: folds\nHero: calls $1000\n*** FLOP *** [Ks 8s 8c]\nHero: checks\nVillain_LJ: bets $900\nHero: raises $1800 to $2700\nVillain_LJ: calls $1800\n*** TURN *** [Ks 8s 8c] [2c]\nHero: checks\nVillain_LJ: bets $5400\nHero: calls $5400\n*** RIVER *** [Ks 8s 8c 2c] [7s]\nHero: checks\nVillain_LJ: bets $15000\nHero: raises $49700 to $64700\nVillain_LJ: calls $49700\n*** SHOW DOWN ***\nHero: shows [Kc 9d]\nVillain_LJ: shows [Kd 8d]\nVillain_LJ collected $149100 from pot\n*** SUMMARY ***\nTotal pot $149100 | Rake $0\nBoard [Ks 8s 8c 2c 7s]\nSeat 1: Villain_BU (button) folded before Flop (didn't bet)\nSeat 2: Villain_SB (small blind) folded before Flop\nSeat 3: Hero (big blind) showed [Kc 9d] and lost\nSeat 4: Villain_UTG1 folded before Flop (didn't bet)\nSeat 5: Villain_UTG2 folded before Flop (didn't bet)\nSeat 6: Villain_MP folded before Flop (didn't bet)\nSeat 7: Villain_LJ showed [Kd 8d] and won ($149100)\nSeat 8: Villain_HJ folded before Flop (didn't bet)\nSeat 9: Villain_CO folded before Flop (didn't bet)", "814484": "PokerStars Hand #240000814484:  Hold'em No Limit ($300/$600 USD) - 2026/12/31 06:35:11 ET\nTable 'PBT_814484' 9-max Seat #3 is the button\nSeat 1: Villain_HJ ($170000 in chips)\nSeat 2: Villain_CO ($60000 in chips)\nSeat 3: Hero ($180000 in chips)\nSeat 5: Villain_SB ($160000 in chips)\nSeat 7: Villain_BB ($250000 in chips)\nSeat 8: Villain_UTG ($72000 in chips)\nVillain_SB: posts small blind $300\nVillain_BB: posts big blind $600\n*** HOLE CARDS ***\nDealt to Hero [9h 9c]\nVillain_UTG: folds\nVillain_HJ: folds\nVillain_CO: folds\nHero: raises $900 to $1500\nVillain_SB: calls $1200\nVillain_BB: raises $7000 to $8500\nHero: calls $7000\nVillain_SB: calls $7000\n*** FLOP *** [7h 2h 2d]\nVillain_SB: checks\nVillain_BB: bets $14000\nHero: folds\nVillain_SB: folds\nUncalled bet ($14000) returned to Villain_BB\nVillain_BB collected $25500 from pot\nVillain_BB: doesn't show hand\n*** SUMMARY ***\nTotal pot $25500 | Rake $0\nBoard [7h 2h 2d]\nSeat 1: Villain_HJ folded before Flop (didn't bet)\nSeat 2: Villain_CO folded before Flop (didn't bet)\nSeat 3: Hero (button) folded on the Flop\nSeat 5: Villain_SB (small blind) folded on the Flop\nSeat 7: Villain_BB (big blind) collected ($25500)\nSeat 8: Villain_UTG folded before Flop (didn't bet)"}</script>
+  <script type="application/json" id="hsStore">{"814174": {"hid": 814174, "stakes": "10000/20000", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 100000, "pot_type": "3BP (3-Bet底池) · 单挑(HU)", "eff_stack_display": "300.0 BB · 深筹 (>120bb)", "flop_board": "7d4d8s", "turn_board": "7d4d8sJh", "river_board": "7d4d8sJh5s", "flop_pot_chips": 720000, "flop_pot_bb": 36.0, "eff_rem_chips": 5650000, "eff_rem_bb": 282.5, "flop_spr": 7.85, "players": [{"seat": 7, "pos": "SB", "label": "SB (F Brutus cœur gros comme ça)", "is_hero": false, "role_label": "SB 跟注 3-Bet (OOP)", "init_stack_bb": 300.0, "flop_rem_chips": 5650000, "flop_rem_bb": 282.5, "pio_range": "QQ:0.5,JJ,TT,99,88:0.75,77:0.5,AKs:0.25,AQs,AJs:0.75,ATs:0.5,A5s:0.5,KQs,KJs:0.75,QJs:0.75,JTs:0.75,T9s:0.5,AKo:0.5,AQo:0.5", "combos": 67.5, "pct": 5.1, "filename": "hand_814174_SB_call_3bet_9max_5r5cap_pio.txt"}, {"seat": 1, "pos": "UTG1", "label": "UTG1 (Hero)", "is_hero": true, "role_label": "UTG1 3-Bet (vs SB)", "init_stack_bb": 325.0, "flop_rem_chips": 6150000, "flop_rem_bb": 307.5, "pio_range": "AA,KK,QQ,JJ,TT:0.75,99:0.5,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s,A3s:0.5,A2s:0.5,KQs,KJs:0.75,KTs:0.5,QJs:0.5,QTs:0.5,JTs:0.5,T9s:0.5,98s:0.25,87s:0.25,AKo,AQo,AJo:0.5,KQo:0.5", "combos": 111.5, "pct": 8.4, "filename": "hand_814174_UTG1_three_bet_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "常规单挑（含 5% 抽水 + 5BB Cap，需在 HoldemSolver 选 Local 模式而非 Neural）", "flop_bet": "33%, 66%, 100% | Raise: 50%, All-in", "turn_bet": "50%, 75%, 125% | Raise: 75%, All-in", "river_bet": "33%, 75%, 125%, All-in | Raise: 100%, All-in", "accuracy": "Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814174 ===\n游戏格式: 9-Max NLH Cash Game (10000/20000)\n抽水配置: Rake 5% | Cap 5 BB (100,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: 3BP (3-Bet底池) · 单挑(HU)\n有效筹码: 300.0 BB · 深筹 (>120bb)\n翻牌起点: Board [7d4d8s] -> Turn [7d4d8sJh] -> River [7d4d8sJh5s]\n翻牌初底池: 720,000 (36.0 BB) | 有效后手: 5,650,000 (282.5 BB) | Flop SPR: 7.85\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- SB (F Brutus cœur gros comme ça) | 角色: SB 跟注 3-Bet (OOP) | 翻牌后手: 5,650,000 (282.5 BB) | 67.5 combos (5.1%)\n  Range: QQ:0.5,JJ,TT,99,88:0.75,77:0.5,AKs:0.25,AQs,AJs:0.75,ATs:0.5,A5s:0.5,KQs,KJs:0.75,QJs:0.75,JTs:0.75,T9s:0.5,AKo:0.5,AQo:0.5\n- UTG1 (Hero) ★Hero | 角色: UTG1 3-Bet (vs SB) | 翻牌后手: 6,150,000 (307.5 BB) | 111.5 combos (8.4%)\n  Range: AA,KK,QQ,JJ,TT:0.75,99:0.5,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s,A3s:0.5,A2s:0.5,KQs,KJs:0.75,KTs:0.5,QJs:0.5,QTs:0.5,JTs:0.5,T9s:0.5,98s:0.25,87s:0.25,AKo,AQo,AJo:0.5,KQo:0.5\n\n【推荐下注树设置】\n- 说明: 常规单挑（含 5% 抽水 + 5BB Cap，需在 HoldemSolver 选 Local 模式而非 Neural）\n- Flop : 33%, 66%, 100% | Raise: 50%, All-in\n- Turn : 50%, 75%, 125% | Raise: 75%, All-in\n- River: 33%, 75%, 125%, All-in | Raise: 100%, All-in\n- 目标精度: Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "814200": {"hid": 814200, "stakes": "300/600", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 3000, "pot_type": "ISO Pot (隔离加注底池) · 单挑(HU)", "eff_stack_display": "18.3 BB · 偏浅 (<50bb)", "flop_board": "Ts5h4d", "turn_board": "Ts5h4d3c", "river_board": "Ts5h4d3cJs", "flop_pot_chips": 6500, "flop_pot_bb": 10.8, "eff_rem_chips": 8500, "eff_rem_bb": 14.2, "flop_spr": 1.31, "players": [{"seat": 7, "pos": "LJ", "label": "LJ (V1)", "is_hero": true, "role_label": "LJ 冷跟 (vs CO)", "init_stack_bb": 18.3, "flop_rem_chips": 8500, "flop_rem_bb": 14.2, "pio_range": "JJ:0.25,TT:0.75,99,88,77,66:0.75,55:0.5,AQs:0.5,AJs,ATs:0.75,KQs:0.75,KJs:0.75,QJs,JTs,T9s:0.5,AQo:0.5", "combos": 62.5, "pct": 4.7, "filename": "hand_814200_LJ_cold_call_9max_5r5cap_pio.txt"}, {"seat": 9, "pos": "CO", "label": "CO (Tische)", "is_hero": false, "role_label": "CO ISO 隔离加注", "init_stack_bb": 50.0, "flop_rem_chips": 27500, "flop_rem_bb": 45.8, "pio_range": "AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s,A8s:0.5,A5s,A4s,KQs,KJs,KTs,K9s:0.5,QJs,QTs,JTs,T9s:0.75,98s:0.5,AKo,AQo,AJo,ATo,KQo,KJo", "combos": 184.0, "pct": 13.9, "filename": "hand_814200_CO_iso_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "低 SPR 单挑（SPR 1.31，Local 树极快收敛，可直接开高精 0.1% 误差）", "flop_bet": "25%, 50%, All-in | Raise: 50%, All-in", "turn_bet": "33%, 75%, All-in | Raise: All-in", "river_bet": "33%, 75%, All-in | Raise: All-in", "accuracy": "Flop 0.15% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814200 ===\n游戏格式: 9-Max NLH Cash Game (300/600, BB Ante 600)\n抽水配置: Rake 5% | Cap 5 BB (3,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: ISO Pot (隔离加注底池) · 单挑(HU)\n有效筹码: 18.3 BB · 偏浅 (<50bb)\n翻牌起点: Board [Ts5h4d] -> Turn [Ts5h4d3c] -> River [Ts5h4d3cJs]\n翻牌初底池: 6,500 (10.8 BB) | 有效后手: 8,500 (14.2 BB) | Flop SPR: 1.31\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- LJ (V1) ★Hero | 角色: LJ 冷跟 (vs CO) | 翻牌后手: 8,500 (14.2 BB) | 62.5 combos (4.7%)\n  Range: JJ:0.25,TT:0.75,99,88,77,66:0.75,55:0.5,AQs:0.5,AJs,ATs:0.75,KQs:0.75,KJs:0.75,QJs,JTs,T9s:0.5,AQo:0.5\n- CO (Tische) | 角色: CO ISO 隔离加注 | 翻牌后手: 27,500 (45.8 BB) | 184.0 combos (13.9%)\n  Range: AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s,A8s:0.5,A5s,A4s,KQs,KJs,KTs,K9s:0.5,QJs,QTs,JTs,T9s:0.75,98s:0.5,AKo,AQo,AJo,ATo,KQo,KJo\n\n【推荐下注树设置】\n- 说明: 低 SPR 单挑（SPR 1.31，Local 树极快收敛，可直接开高精 0.1% 误差）\n- Flop : 25%, 50%, All-in | Raise: 50%, All-in\n- Turn : 33%, 75%, All-in | Raise: All-in\n- River: 33%, 75%, All-in | Raise: All-in\n- 目标精度: Flop 0.15% / Turn 0.1% / River 0.05% of pot"}, "814280": {"hid": 814280, "stakes": "800/1600", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 8000, "pot_type": "ISO Pot (隔离加注底池) · 3人多人底池", "eff_stack_display": "37.5 BB · 偏浅 (<50bb)", "flop_board": "4d6d6c", "turn_board": "4d6d6c9c", "river_board": "4d6d6c9cQh", "flop_pot_chips": 14500, "flop_pot_bb": 9.1, "eff_rem_chips": 56500, "eff_rem_bb": 35.3, "flop_spr": 3.9, "players": [{"seat": 8, "pos": "UTG1", "label": "UTG1 (Terroralte)", "is_hero": false, "role_label": "UTG1 冷跟 (vs UTG2)", "init_stack_bb": 50.0, "flop_rem_chips": 76500, "flop_rem_bb": 47.8, "pio_range": "JJ:0.25,TT:0.75,99,88,77,66:0.75,55:0.5,AQs:0.5,AJs,ATs:0.75,KQs:0.75,KJs:0.75,QJs,JTs,T9s:0.5,AQo:0.5", "combos": 62.5, "pct": 4.7, "filename": "hand_814280_UTG1_cold_call_9max_5r5cap_pio.txt"}, {"seat": 9, "pos": "UTG2", "label": "UTG2 (Tische)", "is_hero": false, "role_label": "UTG2 ISO 隔离加注", "init_stack_bb": 13.1, "flop_rem_chips": 17500, "flop_rem_bb": 10.9, "pio_range": "AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s,A8s:0.5,A5s,A4s,KQs,KJs,KTs,K9s:0.5,QJs,QTs,JTs,T9s:0.75,98s:0.5,AKo,AQo,AJo,ATo,KQo,KJo", "combos": 184.0, "pct": 13.9, "filename": "hand_814280_UTG2_iso_9max_5r5cap_pio.txt"}, {"seat": 3, "pos": "HJ", "label": "HJ (V1)", "is_hero": true, "role_label": "HJ 冷跟 (vs UTG2)", "init_stack_bb": 37.5, "flop_rem_chips": 56500, "flop_rem_bb": 35.3, "pio_range": "JJ:0.25,TT:0.75,99,88,77,66:0.75,55:0.5,AQs:0.5,AJs,ATs:0.75,KQs:0.75,KJs:0.75,QJs,JTs,T9s:0.5,AQo:0.5", "combos": 62.5, "pct": 4.7, "filename": "hand_814280_HJ_cold_call_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "3人多人底池（HoldemSolver 必须用 Local 模式；精简至每街 2 尺度控制内存）", "flop_bet": "33%, 66% | Raise: 50%, All-in", "turn_bet": "50%, 100% | Raise: 75%, All-in", "river_bet": "50%, 100%, All-in | Raise: All-in", "accuracy": "Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814280 ===\n游戏格式: 9-Max NLH Cash Game (800/1600, BB Ante 1600)\n抽水配置: Rake 5% | Cap 5 BB (8,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: ISO Pot (隔离加注底池) · 3人多人底池\n有效筹码: 37.5 BB · 偏浅 (<50bb)\n翻牌起点: Board [4d6d6c] -> Turn [4d6d6c9c] -> River [4d6d6c9cQh]\n翻牌初底池: 14,500 (9.1 BB) | 有效后手: 56,500 (35.3 BB) | Flop SPR: 3.9\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- UTG1 (Terroralte) | 角色: UTG1 冷跟 (vs UTG2) | 翻牌后手: 76,500 (47.8 BB) | 62.5 combos (4.7%)\n  Range: JJ:0.25,TT:0.75,99,88,77,66:0.75,55:0.5,AQs:0.5,AJs,ATs:0.75,KQs:0.75,KJs:0.75,QJs,JTs,T9s:0.5,AQo:0.5\n- UTG2 (Tische) | 角色: UTG2 ISO 隔离加注 | 翻牌后手: 17,500 (10.9 BB) | 184.0 combos (13.9%)\n  Range: AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s,A8s:0.5,A5s,A4s,KQs,KJs,KTs,K9s:0.5,QJs,QTs,JTs,T9s:0.75,98s:0.5,AKo,AQo,AJo,ATo,KQo,KJo\n- HJ (V1) ★Hero | 角色: HJ 冷跟 (vs UTG2) | 翻牌后手: 56,500 (35.3 BB) | 62.5 combos (4.7%)\n  Range: JJ:0.25,TT:0.75,99,88,77,66:0.75,55:0.5,AQs:0.5,AJs,ATs:0.75,KQs:0.75,KJs:0.75,QJs,JTs,T9s:0.5,AQo:0.5\n\n【推荐下注树设置】\n- 说明: 3人多人底池（HoldemSolver 必须用 Local 模式；精简至每街 2 尺度控制内存）\n- Flop : 33%, 66% | Raise: 50%, All-in\n- Turn : 50%, 100% | Raise: 75%, All-in\n- River: 50%, 100%, All-in | Raise: All-in\n- 目标精度: Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "814468": {"hid": 814468, "stakes": "300/600", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 3000, "pot_type": "3BP (3-Bet底池) · 单挑(HU)", "eff_stack_display": "120.0 BB · 中常规 (50-120bb)", "flop_board": "6h6c2h", "turn_board": "6h6c2h5c", "river_board": "6h6c2h5cJd", "flop_pot_chips": 14400, "flop_pot_bb": 24.0, "eff_rem_chips": 64800, "eff_rem_bb": 108.0, "flop_spr": 4.5, "players": [{"seat": 3, "pos": "SB", "label": "SB (Hero)", "is_hero": true, "role_label": "SB 3-Bet (vs CO)", "init_stack_bb": 233.3, "flop_rem_chips": 132800, "flop_rem_bb": 221.3, "pio_range": "AA,KK,QQ,JJ,TT:0.75,99:0.5,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s,A3s:0.5,A2s:0.5,KQs,KJs:0.75,KTs:0.5,QJs:0.5,QTs:0.5,JTs:0.5,T9s:0.5,98s:0.25,87s:0.25,AKo,AQo,AJo:0.5,KQo:0.5", "combos": 111.5, "pct": 8.4, "filename": "hand_814468_SB_three_bet_9max_5r5cap_pio.txt"}, {"seat": 8, "pos": "CO", "label": "CO (Eyes Bird (Jacky))", "is_hero": false, "role_label": "CO 跟注 3-Bet (IP)", "init_stack_bb": 120.0, "flop_rem_chips": 64800, "flop_rem_bb": 108.0, "pio_range": "QQ:0.5,JJ,TT,99,88,77:0.75,66:0.5,AKs:0.25,AQs,AJs,ATs,A5s:0.5,A4s:0.5,KQs,KJs,KTs:0.75,QJs,QTs:0.5,JTs,T9s:0.75,98s:0.5,87s:0.5,AKo:0.5,AQo:0.75", "combos": 94.5, "pct": 7.1, "filename": "hand_814468_CO_call_3bet_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "常规单挑（含 5% 抽水 + 5BB Cap，需在 HoldemSolver 选 Local 模式而非 Neural）", "flop_bet": "33%, 66%, 100% | Raise: 50%, All-in", "turn_bet": "50%, 75%, 125% | Raise: 75%, All-in", "river_bet": "33%, 75%, 125%, All-in | Raise: 100%, All-in", "accuracy": "Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814468 ===\n游戏格式: 9-Max NLH Cash Game (300/600)\n抽水配置: Rake 5% | Cap 5 BB (3,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: 3BP (3-Bet底池) · 单挑(HU)\n有效筹码: 120.0 BB · 中常规 (50-120bb)\n翻牌起点: Board [6h6c2h] -> Turn [6h6c2h5c] -> River [6h6c2h5cJd]\n翻牌初底池: 14,400 (24.0 BB) | 有效后手: 64,800 (108.0 BB) | Flop SPR: 4.5\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- SB (Hero) ★Hero | 角色: SB 3-Bet (vs CO) | 翻牌后手: 132,800 (221.3 BB) | 111.5 combos (8.4%)\n  Range: AA,KK,QQ,JJ,TT:0.75,99:0.5,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s,A3s:0.5,A2s:0.5,KQs,KJs:0.75,KTs:0.5,QJs:0.5,QTs:0.5,JTs:0.5,T9s:0.5,98s:0.25,87s:0.25,AKo,AQo,AJo:0.5,KQo:0.5\n- CO (Eyes Bird (Jacky)) | 角色: CO 跟注 3-Bet (IP) | 翻牌后手: 64,800 (108.0 BB) | 94.5 combos (7.1%)\n  Range: QQ:0.5,JJ,TT,99,88,77:0.75,66:0.5,AKs:0.25,AQs,AJs,ATs,A5s:0.5,A4s:0.5,KQs,KJs,KTs:0.75,QJs,QTs:0.5,JTs,T9s:0.75,98s:0.5,87s:0.5,AKo:0.5,AQo:0.75\n\n【推荐下注树设置】\n- 说明: 常规单挑（含 5% 抽水 + 5BB Cap，需在 HoldemSolver 选 Local 模式而非 Neural）\n- Flop : 33%, 66%, 100% | Raise: 50%, All-in\n- Turn : 50%, 75%, 125% | Raise: 75%, All-in\n- River: 33%, 75%, 125%, All-in | Raise: 100%, All-in\n- 目标精度: Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "814471": {"hid": 814471, "stakes": "300/600", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 3000, "pot_type": "SRP (单次加注底池) · 单挑(HU)", "eff_stack_display": "283.3 BB · 深筹 (>120bb)", "flop_board": "8s4c3d", "turn_board": "", "river_board": "", "flop_pot_chips": 3300, "flop_pot_bb": 5.5, "eff_rem_chips": 168500, "eff_rem_bb": 280.8, "flop_spr": 51.06, "players": [{"seat": 1, "pos": "BB", "label": "BB (🐔WU01)", "is_hero": false, "role_label": "BB 防守跟注 (vs UTG)", "init_stack_bb": 283.3, "flop_rem_chips": 168500, "flop_rem_bb": 280.8, "pio_range": "TT:0.5,99,88,77,66,55,44,33,22,AQs:0.5,AJs,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.75,A3s,A2s,KQs:0.75,KJs,KTs,K9s,K8s:0.5,QJs,QTs,Q9s,Q8s:0.5,JTs,J9s,J8s:0.5,T9s,T8s:0.75,98s,97s:0.5,87s,76s,65s,54s,AQo:0.75,AJo,ATo,KQo,KJo:0.75,QJo:0.5", "combos": 220.0, "pct": 16.6, "filename": "hand_814471_BB_bb_defend_9max_5r5cap_pio.txt"}, {"seat": 3, "pos": "UTG", "label": "UTG (Hero)", "is_hero": true, "role_label": "UTG Open (RFI)", "init_stack_bb": 283.3, "flop_rem_chips": 168500, "flop_rem_bb": 280.8, "pio_range": "AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s:0.25,A5s:0.5,A4s:0.25,KQs,KJs,KTs,QJs,QTs:0.5,JTs,T9s:0.5,AKo,AQo,AJo:0.5,KQo:0.5", "combos": 131.0, "pct": 9.9, "filename": "hand_814471_UTG_open_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "深筹单挑（SPR 51.06，含超池尺度以贴合线下 50/100·100/200 深筹结构）", "flop_bet": "33%, 75% | Raise: 50%, 100%", "turn_bet": "50%, 100%, 150% | Raise: 75%, All-in", "river_bet": "50%, 100%, 150%, All-in | Raise: 100%, All-in", "accuracy": "Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814471 ===\n游戏格式: 9-Max NLH Cash Game (300/600)\n抽水配置: Rake 5% | Cap 5 BB (3,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: SRP (单次加注底池) · 单挑(HU)\n有效筹码: 283.3 BB · 深筹 (>120bb)\n翻牌起点: Board [8s4c3d]\n翻牌初底池: 3,300 (5.5 BB) | 有效后手: 168,500 (280.8 BB) | Flop SPR: 51.06\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- BB (🐔WU01) | 角色: BB 防守跟注 (vs UTG) | 翻牌后手: 168,500 (280.8 BB) | 220.0 combos (16.6%)\n  Range: TT:0.5,99,88,77,66,55,44,33,22,AQs:0.5,AJs,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.75,A3s,A2s,KQs:0.75,KJs,KTs,K9s,K8s:0.5,QJs,QTs,Q9s,Q8s:0.5,JTs,J9s,J8s:0.5,T9s,T8s:0.75,98s,97s:0.5,87s,76s,65s,54s,AQo:0.75,AJo,ATo,KQo,KJo:0.75,QJo:0.5\n- UTG (Hero) ★Hero | 角色: UTG Open (RFI) | 翻牌后手: 168,500 (280.8 BB) | 131.0 combos (9.9%)\n  Range: AA,KK,QQ,JJ,TT,99,88,77,66:0.5,AKs,AQs,AJs,ATs,A9s:0.25,A5s:0.5,A4s:0.25,KQs,KJs,KTs,QJs,QTs:0.5,JTs,T9s:0.5,AKo,AQo,AJo:0.5,KQo:0.5\n\n【推荐下注树设置】\n- 说明: 深筹单挑（SPR 51.06，含超池尺度以贴合线下 50/100·100/200 深筹结构）\n- Flop : 33%, 75% | Raise: 50%, 100%\n- Turn : 50%, 100%, 150% | Raise: 75%, All-in\n- River: 50%, 100%, 150%, All-in | Raise: 100%, All-in\n- 目标精度: Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "814475": {"hid": 814475, "stakes": "300/600", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 3000, "pot_type": "SRP (单次加注底池) · 单挑(HU)", "eff_stack_display": "未知（未记录双方筹码）", "flop_board": "Ks8s8c", "turn_board": "Ks8s8c2c", "river_board": "Ks8s8c2c7s", "flop_pot_chips": 3500, "flop_pot_bb": 5.8, "eff_rem_chips": null, "eff_rem_bb": null, "flop_spr": null, "players": [{"seat": 3, "pos": "BB", "label": "BB (813)", "is_hero": true, "role_label": "BB 防守跟注 (vs LJ)", "init_stack_bb": null, "flop_rem_chips": 0, "flop_rem_bb": null, "pio_range": "TT:0.5,99,88,77,66,55,44,33,22,AQs:0.5,AJs,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.75,A3s,A2s,KQs:0.75,KJs,KTs,K9s,K8s:0.5,QJs,QTs,Q9s,Q8s:0.5,JTs,J9s,J8s:0.5,T9s,T8s:0.75,98s,97s:0.5,87s,76s,65s,54s,AQo:0.75,AJo,ATo,KQo,KJo:0.75,QJo:0.5", "combos": 220.0, "pct": 16.6, "filename": "hand_814475_BB_bb_defend_9max_5r5cap_pio.txt"}, {"seat": 7, "pos": "LJ", "label": "LJ", "is_hero": false, "role_label": "LJ Open (RFI)", "init_stack_bb": null, "flop_rem_chips": 0, "flop_rem_bb": null, "pio_range": "AA,KK,QQ,JJ,TT,99,88,77,66,55,44:0.5,AKs,AQs,AJs,ATs,A9s,A8s:0.5,A7s:0.25,A5s,A4s,A3s,A2s:0.5,KQs,KJs,KTs,K9s,QJs,QTs,Q9s:0.5,JTs,J9s:0.5,T9s,98s:0.75,87s:0.5,76s:0.25,AKo,AQo,AJo,ATo:0.75,KQo,KJo:0.5", "combos": 205.0, "pct": 15.5, "filename": "hand_814475_LJ_open_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "常规单挑（含 5% 抽水 + 5BB Cap，需在 HoldemSolver 选 Local 模式而非 Neural）", "flop_bet": "33%, 66%, 100% | Raise: 50%, All-in", "turn_bet": "50%, 75%, 125% | Raise: 75%, All-in", "river_bet": "33%, 75%, 125%, All-in | Raise: 100%, All-in", "accuracy": "Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814475 ===\n游戏格式: 9-Max NLH Cash Game (300/600)\n抽水配置: Rake 5% | Cap 5 BB (3,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: SRP (单次加注底池) · 单挑(HU)\n有效筹码: 未知（未记录双方筹码）\n翻牌起点: Board [Ks8s8c] -> Turn [Ks8s8c2c] -> River [Ks8s8c2c7s]\n翻牌初底池: 3,500 (5.8 BB)\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- BB (813) ★Hero | 角色: BB 防守跟注 (vs LJ) | 翻牌后手: 未知(请按有效筹码填) | 220.0 combos (16.6%)\n  Range: TT:0.5,99,88,77,66,55,44,33,22,AQs:0.5,AJs,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.75,A3s,A2s,KQs:0.75,KJs,KTs,K9s,K8s:0.5,QJs,QTs,Q9s,Q8s:0.5,JTs,J9s,J8s:0.5,T9s,T8s:0.75,98s,97s:0.5,87s,76s,65s,54s,AQo:0.75,AJo,ATo,KQo,KJo:0.75,QJo:0.5\n- LJ | 角色: LJ Open (RFI) | 翻牌后手: 未知(请按有效筹码填) | 205.0 combos (15.5%)\n  Range: AA,KK,QQ,JJ,TT,99,88,77,66,55,44:0.5,AKs,AQs,AJs,ATs,A9s,A8s:0.5,A7s:0.25,A5s,A4s,A3s,A2s:0.5,KQs,KJs,KTs,K9s,QJs,QTs,Q9s:0.5,JTs,J9s:0.5,T9s,98s:0.75,87s:0.5,76s:0.25,AKo,AQo,AJo,ATo:0.75,KQo,KJo:0.5\n\n【推荐下注树设置】\n- 说明: 常规单挑（含 5% 抽水 + 5BB Cap，需在 HoldemSolver 选 Local 模式而非 Neural）\n- Flop : 33%, 66%, 100% | Raise: 50%, All-in\n- Turn : 50%, 75%, 125% | Raise: 75%, All-in\n- River: 33%, 75%, 125%, All-in | Raise: 100%, All-in\n- 目标精度: Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "814484": {"hid": 814484, "stakes": "300/600", "rake_pct": 5.0, "rake_cap_bb": 5.0, "rake_cap_chips": 3000, "pot_type": "Squeeze 3BP (挤压3-Bet底池) · 3人多人底池", "eff_stack_display": "300.0 BB · 深筹 (>120bb)", "flop_board": "7h2h2d", "turn_board": "", "river_board": "", "flop_pot_chips": 25500, "flop_pot_bb": 42.5, "eff_rem_chips": 171500, "eff_rem_bb": 285.8, "flop_spr": 6.73, "players": [{"seat": 5, "pos": "SB", "label": "SB (Rachid (813))", "is_hero": false, "role_label": "SB 跟注 3-Bet (OOP)", "init_stack_bb": 266.7, "flop_rem_chips": 151500, "flop_rem_bb": 252.5, "pio_range": "QQ:0.5,JJ,TT,99,88:0.75,77:0.5,AKs:0.25,AQs,AJs:0.75,ATs:0.5,A5s:0.5,KQs,KJs:0.75,QJs:0.75,JTs:0.75,T9s:0.5,AKo:0.5,AQo:0.5", "combos": 67.5, "pct": 5.1, "filename": "hand_814484_SB_call_3bet_9max_5r5cap_pio.txt"}, {"seat": 7, "pos": "BB", "label": "BB (Dennis fermier)", "is_hero": false, "role_label": "BB Squeeze 3-Bet", "init_stack_bb": 416.7, "flop_rem_chips": 241500, "flop_rem_bb": 402.5, "pio_range": "AA,KK,QQ,JJ,TT:0.75,99:0.25,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s:0.75,KQs,KJs:0.5,QJs:0.5,JTs:0.25,AKo,AQo,AJo:0.25,KQo:0.25", "combos": 89.0, "pct": 6.7, "filename": "hand_814484_BB_squeeze_9max_5r5cap_pio.txt"}, {"seat": 3, "pos": "BTN", "label": "BU (Hero)", "is_hero": true, "role_label": "BTN 跟注 3-Bet (IP)", "init_stack_bb": 300.0, "flop_rem_chips": 171500, "flop_rem_bb": 285.8, "pio_range": "QQ:0.5,JJ,TT,99,88,77:0.75,66:0.5,AKs:0.25,AQs,AJs,ATs,A5s:0.5,A4s:0.5,KQs,KJs,KTs:0.75,QJs,QTs:0.5,JTs,T9s:0.75,98s:0.5,87s:0.5,AKo:0.5,AQo:0.75", "combos": 94.5, "pct": 7.1, "filename": "hand_814484_BTN_call_3bet_9max_5r5cap_pio.txt"}], "sizings": {"mode_note": "3人多人底池（HoldemSolver 必须用 Local 模式；精简至每街 2 尺度控制内存）", "flop_bet": "33%, 66% | Raise: 50%, All-in", "turn_bet": "50%, 100% | Raise: 75%, All-in", "river_bet": "50%, 100%, All-in | Raise: All-in", "accuracy": "Flop 0.2% / Turn 0.1% / River 0.05% of pot"}, "setup_text": "=== HoldemSolver (NLHE Solver) 9-Max Cash 建树参数 | Hand #814484 ===\n游戏格式: 9-Max NLH Cash Game (300/600)\n抽水配置: Rake 5% | Cap 5 BB (3,000 筹码) | No-Flop-No-Drop\n引擎模式: Local CPU（注意：Neural 不支持 9人桌或抽水，务必选 Local）\n底池类型: Squeeze 3BP (挤压3-Bet底池) · 3人多人底池\n有效筹码: 300.0 BB · 深筹 (>120bb)\n翻牌起点: Board [7h2h2d]\n翻牌初底池: 25,500 (42.5 BB) | 有效后手: 171,500 (285.8 BB) | Flop SPR: 6.73\n\n【入翻玩家顺位、后手与 9-Max 5%/5BB Cap 预设范围 (Pio 格式)】\n- SB (Rachid (813)) | 角色: SB 跟注 3-Bet (OOP) | 翻牌后手: 151,500 (252.5 BB) | 67.5 combos (5.1%)\n  Range: QQ:0.5,JJ,TT,99,88:0.75,77:0.5,AKs:0.25,AQs,AJs:0.75,ATs:0.5,A5s:0.5,KQs,KJs:0.75,QJs:0.75,JTs:0.75,T9s:0.5,AKo:0.5,AQo:0.5\n- BB (Dennis fermier) | 角色: BB Squeeze 3-Bet | 翻牌后手: 241,500 (402.5 BB) | 89.0 combos (6.7%)\n  Range: AA,KK,QQ,JJ,TT:0.75,99:0.25,AKs,AQs,AJs:0.75,ATs:0.5,A5s,A4s:0.75,KQs,KJs:0.5,QJs:0.5,JTs:0.25,AKo,AQo,AJo:0.25,KQo:0.25\n- BU (Hero) ★Hero | 角色: BTN 跟注 3-Bet (IP) | 翻牌后手: 171,500 (285.8 BB) | 94.5 combos (7.1%)\n  Range: QQ:0.5,JJ,TT,99,88,77:0.75,66:0.5,AKs:0.25,AQs,AJs,ATs,A5s:0.5,A4s:0.5,KQs,KJs,KTs:0.75,QJs,QTs:0.5,JTs,T9s:0.75,98s:0.5,87s:0.5,AKo:0.5,AQo:0.75\n\n【推荐下注树设置】\n- 说明: 3人多人底池（HoldemSolver 必须用 Local 模式；精简至每街 2 尺度控制内存）\n- Flop : 33%, 66% | Raise: 50%, All-in\n- Turn : 50%, 100% | Raise: 75%, All-in\n- River: 50%, 100%, All-in | Raise: All-in\n- 目标精度: Flop 0.2% / Turn 0.1% / River 0.05% of pot"}}</script>
   <script>
   (function() {
     const KEY = "pbt_progress_200_400_plus_2026-12-31";
@@ -394,6 +480,144 @@ tbody tr.hidden-row { display: none; }
 
     render();
   })();
+  
+  (function() {
+    const hsEl = document.getElementById('hsStore');
+    const modal = document.getElementById('hsModal');
+    if (!hsEl || !modal) return;
+    const HS_STORE = JSON.parse(hsEl.textContent || '{}');
+    const titleEl = document.getElementById('hsTitle');
+    const subEl = document.getElementById('hsSub');
+    const bodyEl = document.getElementById('hsBody');
+
+    function hsEsc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+    function hsToast(msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+    function hsDownload(filename, content) {
+      const blob = new Blob([content + '\n'], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    async function hsCopy(text, okMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        hsToast(okMsg);
+      } catch (_) {
+        hsToast('剪贴板复制失败，请使用旁边的「下载 .txt」按钮');
+      }
+    }
+
+    function openHS(key) {
+      const spec = HS_STORE[String(key)];
+      if (!spec) { hsToast('未找到该手牌的 HoldemSolver 参数'); return; }
+      titleEl.textContent = `🧮 HoldemSolver 9-Max 本地建树 · Hand #${spec.hid}`;
+      subEl.innerHTML =
+        `<span>级别 ${hsEsc(spec.stakes)}</span>` +
+        `<span>· 抽水 ${spec.rake_pct}% / Cap ${spec.rake_cap_bb} BB (${Number(spec.rake_cap_chips || 0).toLocaleString()})</span>` +
+        `<span>· No-Flop-No-Drop</span>` +
+        `<span>· 请在 HoldemSolver 桌面端选 Local 模式</span>`;
+
+      const boardHtml = spec.flop_board
+        ? `${hsEsc(spec.flop_board)}` + (spec.turn_board ? ` → ${hsEsc(spec.turn_board)}` : '') + (spec.river_board ? ` → ${hsEsc(spec.river_board)}` : '')
+        : '翻前结束';
+      const remStr = spec.eff_rem_bb != null ? `${Number(spec.eff_rem_chips).toLocaleString()} (${spec.eff_rem_bb} BB)` : hsEsc(spec.eff_stack_display);
+      const potStr = `${Number(spec.flop_pot_chips || 0).toLocaleString()} (${spec.flop_pot_bb} BB)`;
+
+      let pHtml = '';
+      (spec.players || []).forEach((p, idx) => {
+        const heroBadge = p.is_hero ? '<span class="badge badge-purple">★ Hero</span>' : '';
+        const remP = p.flop_rem_bb != null ? `${Number(p.flop_rem_chips).toLocaleString()} (${p.flop_rem_bb} BB)` : '按有效筹码填';
+        pHtml += `
+          <div class="hs-player-card ${p.is_hero ? 'hero' : ''}">
+            <div class="hs-p-top">
+              <div class="hs-p-title">
+                <span>${hsEsc(p.label)}</span>${heroBadge}
+                <span class="badge">${hsEsc(p.role_label)}</span>
+                <span class="muted" style="font-size:12px;font-weight:600">后手 ${hsEsc(remP)} · ${p.combos} combos (${p.pct}%)</span>
+              </div>
+              <div class="hs-p-btns">
+                <button type="button" class="btn btn-sm btn-primary hs-copy-rng" data-pi="${idx}">📋 复制 Pio 范围</button>
+                <button type="button" class="btn btn-sm hs-dl-rng" data-pi="${idx}">⬇️ 下载 .txt</button>
+              </div>
+            </div>
+            <div class="hs-range-box">${hsEsc(p.pio_range)}</div>
+          </div>`;
+      });
+
+      const sz = spec.sizings || {};
+      bodyEl.innerHTML = `
+        <div class="hs-meta-grid">
+          <div class="hs-kv"><div class="hs-k">抽水设置（9-Max Cash）</div><div class="hs-v">${spec.rake_pct}% · Cap ${spec.rake_cap_bb}BB (${Number(spec.rake_cap_chips || 0).toLocaleString()})</div></div>
+          <div class="hs-kv"><div class="hs-k">公共牌 Board</div><div class="hs-v mono">${boardHtml}</div></div>
+          <div class="hs-kv"><div class="hs-k">翻牌初底池</div><div class="hs-v mono">${potStr}</div></div>
+          <div class="hs-kv"><div class="hs-k">翻牌有效后手 / SPR</div><div class="hs-v mono">${remStr}${spec.flop_spr != null ? ' · SPR ' + spec.flop_spr : ''}</div></div>
+        </div>
+        <div class="hs-toolbar">
+          <button type="button" class="btn btn-sm btn-primary" id="hsCopyAll">📋 复制完整建树参数</button>
+          <button type="button" class="btn btn-sm" id="hsDlAll">⬇️ 下载完整建树清单 .txt</button>
+          ${spec.flop_board ? `<button type="button" class="btn btn-sm" id="hsCopyBoard">🃏 复制 Flop (${hsEsc(spec.flop_board)})</button>` : ''}
+          ${spec.river_board ? `<button type="button" class="btn btn-sm" id="hsCopyRiver">🃏 复制全牌面 (${hsEsc(spec.river_board)})</button>` : ''}
+          <button type="button" class="btn btn-sm" id="hsDlAllRanges">📦 批量下载全部位置 Pio .txt</button>
+        </div>
+        <h4 class="hs-sec-h">入翻玩家与 9-Max (5%抽水 · 5BB Cap) 预设起始范围（按翻后行动顺位，直接粘贴进 HoldemSolver Range 框）</h4>
+        ${pHtml || '<div class="muted">无入翻玩家范围</div>'}
+        <div class="hs-sizing-box">
+          <div><strong>🌳 推荐 HoldemSolver Local 下注树：</strong>${hsEsc(sz.mode_note || '')}</div>
+          <div><strong>Flop：</strong>${hsEsc(sz.flop_bet || '')}</div>
+          <div><strong>Turn：</strong>${hsEsc(sz.turn_bet || '')}</div>
+          <div><strong>River：</strong>${hsEsc(sz.river_bet || '')}</div>
+          <div><strong>建议求解精度：</strong>${hsEsc(sz.accuracy || '')}</div>
+        </div>
+      `;
+
+      bodyEl.querySelector('#hsCopyAll').addEventListener('click', () => hsCopy(spec.setup_text, `已复制 Hand #${spec.hid} 完整 HoldemSolver 建树参数`));
+      bodyEl.querySelector('#hsDlAll').addEventListener('click', () => {
+        hsDownload(`hand_${spec.hid}_holdemsolver_9max_5r5cap.txt`, spec.setup_text);
+        hsToast(`已下载 hand_${spec.hid}_holdemsolver_9max_5r5cap.txt`);
+      });
+      const cb = bodyEl.querySelector('#hsCopyBoard');
+      if (cb) cb.addEventListener('click', () => hsCopy(spec.flop_board, `已复制 Flop 牌面：${spec.flop_board}`));
+      const cr = bodyEl.querySelector('#hsCopyRiver');
+      if (cr) cr.addEventListener('click', () => hsCopy(spec.river_board, `已复制全牌面：${spec.river_board}`));
+      bodyEl.querySelector('#hsDlAllRanges').addEventListener('click', () => {
+        (spec.players || []).forEach((p, i) => setTimeout(() => hsDownload(p.filename, p.pio_range), i * 180));
+        hsToast(`已开始下载 ${(spec.players || []).length} 个位置的 Pio .txt 范围文件`);
+      });
+      bodyEl.querySelectorAll('.hs-copy-rng').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = spec.players[Number(btn.dataset.pi)];
+          hsCopy(p.pio_range, `已复制 ${p.label} (${p.role_label}) Pio 范围，可直接粘贴进 HoldemSolver`);
+        });
+      });
+      bodyEl.querySelectorAll('.hs-dl-rng').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = spec.players[Number(btn.dataset.pi)];
+          hsDownload(p.filename, p.pio_range);
+          hsToast(`已下载 ${p.filename}`);
+        });
+      });
+
+      modal.classList.add('open');
+    }
+
+    document.querySelectorAll('.open-hs-btn').forEach(btn => {
+      btn.addEventListener('click', () => openHS(btn.dataset.hsKey));
+    });
+    document.getElementById('hsCloseBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
+  })();
+
   </script>
 </body>
 </html>
