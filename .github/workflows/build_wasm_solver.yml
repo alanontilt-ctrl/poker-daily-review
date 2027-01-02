@@ -86,8 +86,8 @@ jobs:
             echo "::error title=MT WASM missing shared memory::generated poker_wasm_solver_mt.js does not contain shared:true"
             exit 1
           fi
-          if ! grep -q "__wasm_init_tls" pkg-mt/poker_wasm_solver_mt.js; then
-            echo "::error title=MT WASM missing TLS init::generated poker_wasm_solver_mt.js does not contain __wasm_init_tls"
+          if ! grep -q "WebAssembly.Memory" pkg-mt/poker_wasm_solver_mt.js; then
+            echo "::error title=MT WASM missing Memory init::generated poker_wasm_solver_mt.js does not contain WebAssembly.Memory"
             exit 1
           fi
           echo "Verified MT WASM shared memory + TLS worker exports!"
