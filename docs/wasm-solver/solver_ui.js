@@ -272,6 +272,541 @@
     return `${chips.toLocaleString()}`;
   }
 
+  // --- Hand Category Breakdown Engine (GTO Wizard style Made Hands + Draws) ---
+  const HC_RANK_MAP = {
+    '2': 2, '3': 3, '4': 4, '5': 5, '6': 6, '7': 7, '8': 8,
+    '9': 9, T: 10, J: 11, Q: 12, K: 13, A: 14,
+  };
+  const HC_SUIT_MAP = { s: 0, h: 1, d: 2, c: 3 };
+
+  const HC_MADE_DEFS = [
+    { key: 'sf', label: '同花顺', color: '#7c3aed' },
+    { key: 'quads', label: '四条', color: '#7c3aed' },
+    { key: 'fh', label: '葫芦', color: '#9333ea' },
+    { key: 'flush', label: '同花', color: '#dc2626' },
+    { key: 'straight', label: '顺子', color: '#ea580c' },
+    { key: 'set', label: '暗三 (Set)', color: '#d97706' },
+    { key: 'trips', label: '明三 (Trips)', color: '#d97706' },
+    { key: 'two_pair', label: '两对', color: '#ca8a04' },
+    { key: 'overpair', label: '超对', color: '#059669' },
+    { key: 'tp_good', label: '顶对·强踢', color: '#0d9488' },
+    { key: 'tp_weak', label: '顶对·弱踢', color: '#14b8a6' },
+    { key: 'pp_below_top', label: '顶二间口袋对', color: '#0284c7' },
+    { key: 'second_pair', label: '第二对', color: '#2563eb' },
+    { key: 'weak_pair', label: '弱对 / 低对', color: '#6366f1' },
+    { key: 'ace_high', label: 'A 高牌', color: '#64748b' },
+    { key: 'air', label: '其他高牌/空气', color: '#94a3b8' },
+  ];
+
+  const HC_DRAW_DEFS = [
+    { key: 'combo_draw', label: '同花+顺子双听', color: '#dc2626' },
+    { key: 'nfd', label: '坚果听花 (NFD)', color: '#ea580c' },
+    { key: 'fd', label: '听同花 (FD)', color: '#f59e0b' },
+    { key: 'oesd', label: '两头顺 / 双卡顺', color: '#0284c7' },
+    { key: 'gutshot', label: '卡顺听牌', color: '#6366f1' },
+    { key: 'bdfd', label: '后门听花 (双花)', color: '#14b8a6' },
+    { key: 'overcards', label: '纯两张高张', color: '#8b5cf6' },
+    { key: 'made_no_draw', label: '纯成牌 (无听牌)', color: '#059669' },
+    { key: 'no_draw', label: '无成牌无听牌', color: '#94a3b8' },
+  ];
+
+  function hcParseCard(str) {
+    if (!str || str.length !== 2) return null;
+    const r = HC_RANK_MAP[str[0].toUpperCase()];
+    const s = HC_SUIT_MAP[str[1].toLowerCase()];
+    if (!r || s == null) return null;
+    return { r, s };
+  }
+
+  function hcBestStraightHi(rankMask) {
+    const m = rankMask | (rankMask & (1 << 14) ? 1 << 1 : 0);
+    for (let hi = 14; hi >= 5; hi--) {
+      const need = 0x1f << (hi - 4);
+      if ((m & need) === need) return hi;
+    }
+    return 0;
+  }
+
+  function hcAnalyzeBoard(boardStrs) {
+    const cards = (boardStrs || []).map(hcParseCard).filter(Boolean);
+    const rankCounts = new Int8Array(15);
+    const suitCounts = new Int8Array(4);
+    const suitMasks = new Int32Array(4);
+    const suitMinRank = [99, 99, 99, 99];
+    let rankMask = 0;
+
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i];
+      rankCounts[c.r]++;
+      suitCounts[c.s]++;
+      suitMasks[c.s] |= 1 << c.r;
+      if (c.r < suitMinRank[c.s]) suitMinRank[c.s] = c.r;
+      rankMask |= 1 << c.r;
+    }
+
+    const distinctDesc = [];
+    const pairsDesc = [];
+    const tripsDesc = [];
+    const quadsDesc = [];
+    for (let r = 14; r >= 2; r--) {
+      if (rankCounts[r] > 0) distinctDesc.push(r);
+      if (rankCounts[r] === 2) pairsDesc.push(r);
+      else if (rankCounts[r] === 3) tripsDesc.push(r);
+      else if (rankCounts[r] === 4) quadsDesc.push(r);
+    }
+
+    let boardFhTrip = 0;
+    let boardFhPair = 0;
+    if (tripsDesc.length > 0) {
+      boardFhTrip = tripsDesc[0];
+      for (let r = 14; r >= 2; r--) {
+        if (r !== boardFhTrip && rankCounts[r] >= 2) {
+          boardFhPair = r;
+          break;
+        }
+      }
+    }
+
+    const boardStraightHi = cards.length >= 5 ? hcBestStraightHi(rankMask) : 0;
+
+    // Highest unseen rank for each suit (for exact Nut Flush Draw detection even when Ace of suit is on board)
+    const suitTopUnseen = [14, 14, 14, 14];
+    for (let s = 0; s < 4; s++) {
+      for (let r = 14; r >= 2; r--) {
+        if ((suitMasks[s] & (1 << r)) === 0) {
+          suitTopUnseen[s] = r;
+          break;
+        }
+      }
+    }
+
+    return {
+      len: cards.length,
+      cards,
+      rankCounts,
+      suitCounts,
+      suitMasks,
+      suitMinRank,
+      suitTopUnseen,
+      rankMask,
+      distinctDesc,
+      maxRank: distinctDesc[0] || 0,
+      pairsDesc,
+      tripsDesc,
+      quadsDesc,
+      boardFhTrip,
+      boardFhPair,
+      boardStraightHi,
+    };
+  }
+
+  function hcClassifyCombo(comboStr, b) {
+    if (!comboStr || comboStr.length !== 4 || !b || b.len < 3) {
+      return { made: 'air', draw: 'no_draw' };
+    }
+    const h0 = hcParseCard(comboStr.slice(0, 2));
+    const h1 = hcParseCard(comboStr.slice(2, 4));
+    if (!h0 || !h1) return { made: 'air', draw: 'no_draw' };
+
+    const allCounts = new Int8Array(b.rankCounts);
+    const holeCounts = new Int8Array(15);
+    allCounts[h0.r]++;
+    allCounts[h1.r]++;
+    holeCounts[h0.r]++;
+    holeCounts[h1.r]++;
+
+    const allRankMask = b.rankMask | (1 << h0.r) | (1 << h1.r);
+    const holeSuit = [0, 0, 0, 0];
+    holeSuit[h0.s]++;
+    holeSuit[h1.s]++;
+
+    // 1. Check Straight Flush & Flush (requiring hole card participation)
+    let isSf = false;
+    let isFlush = false;
+    for (let s = 0; s < 4; s++) {
+      if (holeSuit[s] === 0) continue;
+      const tot = b.suitCounts[s] + holeSuit[s];
+      if (tot >= 5) {
+        let sm = b.suitMasks[s];
+        if (h0.s === s) sm |= 1 << h0.r;
+        if (h1.s === s) sm |= 1 << h1.r;
+        const sfAll = hcBestStraightHi(sm);
+        const sfBoard = b.suitCounts[s] >= 5 ? hcBestStraightHi(b.suitMasks[s]) : 0;
+        if (sfAll > 0 && sfAll > sfBoard) {
+          isSf = true;
+          break;
+        }
+        if (sfBoard === 0) {
+          if (b.suitCounts[s] < 5) {
+            isFlush = true;
+          } else {
+            const maxHoleS = Math.max(h0.s === s ? h0.r : 0, h1.s === s ? h1.r : 0);
+            if (maxHoleS > b.suitMinRank[s]) {
+              isFlush = true;
+            }
+          }
+        }
+      }
+    }
+
+    let made = '';
+    if (isSf) {
+      made = 'sf';
+    }
+
+    // 2. Quads (must use >= 1 hole card)
+    if (!made) {
+      for (let r = 14; r >= 2; r--) {
+        if (allCounts[r] === 4 && holeCounts[r] >= 1) {
+          made = 'quads';
+          break;
+        }
+      }
+    }
+
+    // 3. Full House (must improve over board FH if board already has FH)
+    if (!made) {
+      let tripR = 0;
+      let pairR = 0;
+      for (let r = 14; r >= 2; r--) {
+        if (allCounts[r] >= 3) {
+          tripR = r;
+          break;
+        }
+      }
+      if (tripR > 0) {
+        for (let r = 14; r >= 2; r--) {
+          if (r !== tripR && allCounts[r] >= 2) {
+            pairR = r;
+            break;
+          }
+        }
+      }
+      if (tripR > 0 && pairR > 0) {
+        const boardHasFh = b.boardFhTrip > 0 && b.boardFhPair > 0;
+        if (
+          !boardHasFh ||
+          tripR > b.boardFhTrip ||
+          (tripR === b.boardFhTrip && pairR > b.boardFhPair)
+        ) {
+          made = 'fh';
+        }
+      }
+    }
+
+    // 4. Flush
+    if (!made && isFlush) {
+      made = 'flush';
+    }
+
+    // 5. Straight (must strictly beat any 5-card board straight)
+    const stAll = hcBestStraightHi(allRankMask);
+    if (!made && stAll > 0 && stAll > b.boardStraightHi) {
+      made = 'straight';
+    }
+
+    // 6. Set / Trips (must use >= 1 hole card)
+    if (!made) {
+      for (let r = 14; r >= 2; r--) {
+        if (allCounts[r] === 3 && holeCounts[r] >= 1) {
+          made = holeCounts[r] === 2 ? 'set' : 'trips';
+          break;
+        }
+      }
+    }
+
+    // 7. Two Pair / Pairs / High Card (board-structure aware)
+    const classifyTopKicker = (kickR) => {
+      let better = 0;
+      for (let rk = 14; rk > kickR; rk--) {
+        if (b.rankCounts[rk] === 0) better++;
+      }
+      return better <= 2 ? 'tp_good' : 'tp_weak';
+    };
+
+    if (!made) {
+      const topB = b.distinctDesc[0] || 0;
+      const secB = b.distinctDesc[1] || 0;
+      const isPocket = h0.r === h1.r;
+
+      if (b.quadsDesc.length > 0 || b.tripsDesc.length > 0) {
+        // Any improvement (quads/fh) already caught above; remaining hands play board
+        made = Math.max(h0.r, h1.r) === 14 ? 'ace_high' : 'air';
+      } else if (b.pairsDesc.length === 0) {
+        // Unpaired board
+        if (isPocket) {
+          if (h0.r > topB) made = 'overpair';
+          else if (secB && h0.r > secB) made = 'pp_below_top';
+          else made = 'weak_pair';
+        } else {
+          const hit0 = b.rankCounts[h0.r] === 1;
+          const hit1 = b.rankCounts[h1.r] === 1;
+          if (hit0 && hit1) {
+            made = 'two_pair';
+          } else if (hit0 || hit1) {
+            const pairR = hit0 ? h0.r : h1.r;
+            const kickR = hit0 ? h1.r : h0.r;
+            if (pairR === topB) made = classifyTopKicker(kickR);
+            else if (secB && pairR === secB) made = 'second_pair';
+            else made = 'weak_pair';
+          } else {
+            made = Math.max(h0.r, h1.r) === 14 ? 'ace_high' : 'air';
+          }
+        }
+      } else if (b.pairsDesc.length === 1) {
+        // Single-paired board
+        const bp = b.pairsDesc[0];
+        if (isPocket) {
+          if (h0.r > topB) made = 'overpair';
+          else if (secB && h0.r > secB) made = 'pp_below_top';
+          else made = 'weak_pair';
+        } else {
+          const hit0 = b.rankCounts[h0.r] === 1;
+          const hit1 = b.rankCounts[h1.r] === 1;
+          if (hit0 && hit1) {
+            if (Math.min(h0.r, h1.r) > bp) {
+              made = 'two_pair';
+            } else {
+              const hiHit = Math.max(h0.r, h1.r);
+              if (hiHit === topB) made = 'tp_weak';
+              else if (secB && hiHit === secB) made = 'second_pair';
+              else made = 'weak_pair';
+            }
+          } else if (hit0 || hit1) {
+            const pairR = hit0 ? h0.r : h1.r;
+            const kickR = hit0 ? h1.r : h0.r;
+            if (pairR === topB) made = classifyTopKicker(kickR);
+            else if (secB && pairR === secB) made = 'second_pair';
+            else made = 'weak_pair';
+          } else {
+            made = Math.max(h0.r, h1.r) === 14 ? 'ace_high' : 'air';
+          }
+        }
+      } else {
+        // Two-pair board (e.g. K K 7 7 2)
+        const bpLo = b.pairsDesc[1];
+        if (isPocket) {
+          if (h0.r > topB) made = 'overpair';
+          else if (h0.r > bpLo) made = 'pp_below_top';
+          else made = 'air'; // counterfeited by board two-pair
+        } else {
+          const hit0 = b.rankCounts[h0.r] === 1;
+          const hit1 = b.rankCounts[h1.r] === 1;
+          const bestHit = Math.max(hit0 ? h0.r : 0, hit1 ? h1.r : 0);
+          if (bestHit > bpLo) {
+            const kickR = bestHit === h0.r ? h1.r : h0.r;
+            if (bestHit === topB) made = classifyTopKicker(kickR);
+            else made = 'second_pair';
+          } else {
+            made = Math.max(h0.r, h1.r) === 14 ? 'ace_high' : 'air';
+          }
+        }
+      }
+    }
+
+    // 8. Draw Classification (Flop & Turn only)
+    let draw = made === 'ace_high' || made === 'air' ? 'no_draw' : 'made_no_draw';
+    if (b.len === 3 || b.len === 4) {
+      const strongMadeFlush = made === 'sf' || made === 'quads' || made === 'fh' || made === 'flush';
+      const strongMadeStraight = strongMadeFlush || made === 'straight';
+
+      let hasFD = false;
+      let isNfd = false;
+      if (!strongMadeFlush) {
+        for (let s = 0; s < 4; s++) {
+          if (holeSuit[s] >= 1 && holeSuit[s] + b.suitCounts[s] === 4) {
+            hasFD = true;
+            const topAvail = b.suitTopUnseen[s];
+            if ((h0.s === s && h0.r === topAvail) || (h1.s === s && h1.r === topAvail)) {
+              isNfd = true;
+            }
+          }
+        }
+      }
+
+      let strRanks = 0;
+      if (!strongMadeStraight) {
+        for (let r = 2; r <= 14; r++) {
+          if ((allRankMask & (1 << r)) !== 0 || allCounts[r] >= 4) continue;
+          const nextAll = hcBestStraightHi(allRankMask | (1 << r));
+          if (nextAll > 0) {
+            const nextBoard = b.len >= 4 ? hcBestStraightHi(b.rankMask | (1 << r)) : 0;
+            if (nextAll > nextBoard) strRanks++;
+          }
+        }
+      }
+      const isOesd = strRanks >= 2;
+      const isGutshot = strRanks === 1;
+      const isBdfd =
+        b.len === 3 &&
+        !strongMadeFlush &&
+        !hasFD &&
+        h0.s === h1.s &&
+        b.suitCounts[h0.s] === 1;
+      const isOvercards =
+        (made === 'ace_high' || made === 'air') &&
+        Math.min(h0.r, h1.r) > b.maxRank;
+
+      if (hasFD && (isOesd || isGutshot)) draw = 'combo_draw';
+      else if (hasFD && isNfd) draw = 'nfd';
+      else if (hasFD) draw = 'fd';
+      else if (isOesd) draw = 'oesd';
+      else if (isGutshot) draw = 'gutshot';
+      else if (isBdfd) draw = 'bdfd';
+      else if (isOvercards) draw = 'overcards';
+    }
+
+    return { made, draw };
+  }
+
+  function computeCategoryBreakdown(st) {
+    if (!st || !st.board || st.board.length < 3 || !st.matrix) return null;
+    const b = hcAnalyzeBoard(st.board);
+    const hasStrat = st.node_type === 'player' && st.player === st.matrix_player && (st.actions || []).length > 0;
+    const numActions = hasStrat ? st.actions.length : 0;
+    const heroKey =
+      st.hero && st.hero.player === st.matrix_player && st.hero.cards
+        ? st.hero.cards.toLowerCase()
+        : '';
+
+    const makeBuckets = (defs) => {
+      const map = {};
+      defs.forEach((d) => {
+        map[d.key] = {
+          key: d.key,
+          label: d.label,
+          color: d.color,
+          weight: 0,
+          eqSum: 0,
+          evSum: 0,
+          evWeight: 0,
+          freqSums: new Float64Array(numActions),
+          combos: [],
+          cellMatchCount: {}, // matrix cell idx -> matching combos count
+          cellTotalCount: {}, // matrix cell idx -> total active combos count
+          hasHero: false,
+        };
+      });
+      return map;
+    };
+
+    const madeMap = makeBuckets(HC_MADE_DEFS);
+    const drawMap = makeBuckets(HC_DRAW_DEFS);
+
+    let totalWeight = 0;
+    let totalEqSum = 0;
+    let totalEvSum = 0;
+    let totalEvWeight = 0;
+    const totalFreqSums = new Float64Array(numActions);
+
+    for (let ci = 0; ci < st.matrix.length; ci++) {
+      const cell = st.matrix[ci];
+      const combos = cell.combos || [];
+      if (!combos.length) continue;
+
+      let cellActive = 0;
+      for (let k = 0; k < combos.length; k++) {
+        if ((combos[k].w || 0) > 1e-9) cellActive++;
+      }
+      if (cellActive === 0) continue;
+
+      for (let k = 0; k < combos.length; k++) {
+        const cb = combos[k];
+        const w = Number(cb.w || 0);
+        if (w <= 1e-9) continue;
+
+        const cls = hcClassifyCombo(cb.c, b);
+        const isHeroCombo = heroKey && cb.c.toLowerCase() === heroKey;
+
+        totalWeight += w;
+        totalEqSum += w * (cb.eq || 0);
+        if (cb.ev != null) {
+          totalEvSum += w * cb.ev;
+          totalEvWeight += w;
+        }
+        if (hasStrat && cb.freqs) {
+          for (let a = 0; a < numActions; a++) {
+            totalFreqSums[a] += w * (cb.freqs[a] || 0);
+          }
+        }
+
+        const addTo = (bucket) => {
+          if (!bucket) return;
+          bucket.weight += w;
+          bucket.eqSum += w * (cb.eq || 0);
+          if (cb.ev != null) {
+            bucket.evSum += w * cb.ev;
+            bucket.evWeight += w;
+          }
+          if (hasStrat && cb.freqs) {
+            for (let a = 0; a < numActions; a++) {
+              bucket.freqSums[a] += w * (cb.freqs[a] || 0);
+            }
+          }
+          bucket.combos.push(cb);
+          bucket.cellMatchCount[ci] = (bucket.cellMatchCount[ci] || 0) + 1;
+          bucket.cellTotalCount[ci] = cellActive;
+          if (isHeroCombo) bucket.hasHero = true;
+        };
+
+        addTo(madeMap[cls.made]);
+        if (b.len <= 4) addTo(drawMap[cls.draw]);
+      }
+    }
+
+    const finalizeList = (defs, map) =>
+      defs
+        .map((d) => {
+          const bk = map[d.key];
+          if (!bk || bk.weight <= 1e-6) return null;
+          const freqs = [];
+          for (let a = 0; a < numActions; a++) {
+            freqs.push(bk.freqSums[a] / bk.weight);
+          }
+          bk.combos.sort((x, y) => {
+            if (x.ev != null && y.ev != null && Math.abs(y.ev - x.ev) > 1e-4) return y.ev - x.ev;
+            return (y.eq || 0) - (x.eq || 0);
+          });
+          return {
+            key: bk.key,
+            label: bk.label,
+            color: bk.color,
+            combosCount: bk.weight,
+            pct: totalWeight > 0 ? (bk.weight / totalWeight) * 100 : 0,
+            freqs,
+            eq: bk.eqSum / bk.weight,
+            ev: bk.evWeight > 0 ? bk.evSum / bk.evWeight : null,
+            combos: bk.combos,
+            cellMatchCount: bk.cellMatchCount,
+            cellTotalCount: bk.cellTotalCount,
+            hasHero: bk.hasHero,
+          };
+        })
+        .filter(Boolean);
+
+    const totalFreqs = [];
+    for (let a = 0; a < numActions; a++) {
+      totalFreqs.push(totalWeight > 0 ? totalFreqSums[a] / totalWeight : 0);
+    }
+
+    return {
+      boardLen: b.len,
+      hasDraws: b.len === 3 || b.len === 4,
+      hasStrat,
+      totalCombos: totalWeight,
+      totalFreqs,
+      totalEq: totalWeight > 0 ? totalEqSum / totalWeight : 0,
+      totalEv: totalEvWeight > 0 ? totalEvSum / totalEvWeight : null,
+      made: finalizeList(HC_MADE_DEFS, madeMap),
+      draw: b.len <= 4 ? finalizeList(HC_DRAW_DEFS, drawMap) : [],
+    };
+  }
+
+  // Expose pure evaluator for automated verification
+  window.__gtoClassifyCombo = function (comboStr, boardArr) {
+    return hcClassifyCombo(comboStr, hcAnalyzeBoard(boardArr));
+  };
+
   // --- Visual 13x13 Interactive Range Studio Helpers ---
   const RE_RANKS = ['A', 'K', 'Q', 'J', 'T', '9', '8', '7', '6', '5', '4', '3', '2'];
   const RE_CELL_META = [];
@@ -743,6 +1278,7 @@
               <div class="gto-panel gto-hero-card" id="gtoHeroPanel" style="display:none"></div>
               <div class="gto-panel" id="gtoActionPanel"></div>
               <div class="gto-lock-studio" id="gtoLockStudio"></div>
+              <div class="gto-panel" id="gtoBreakdownPanel" style="display:none"></div>
               <div class="gto-panel" id="gtoComboPanel">
                 <div class="gto-panel-title">
                   <span id="gtoComboTitle">🔍 手牌组合明细（点击或悬停右侧 13×13 矩阵）</span>
@@ -831,6 +1367,7 @@
   const heroPanel = document.getElementById('gtoHeroPanel');
   const actionPanel = document.getElementById('gtoActionPanel');
   const lockStudio = document.getElementById('gtoLockStudio');
+  const breakdownPanel = document.getElementById('gtoBreakdownPanel');
   const comboTitle = document.getElementById('gtoComboTitle');
   const comboBody = document.getElementById('gtoComboBody');
   const matrixTitle = document.getElementById('gtoMatrixTitle');
@@ -846,6 +1383,12 @@
   let viewPlayerOverride = -1;
   let pinnedCellHand = null;
   let isSolving = false;
+
+  // Hand Category Breakdown state
+  let breakdownTab = 'made'; // 'made' | 'draw'
+  let currentBreakdown = null;
+  let pinnedCategoryKey = null;
+  let hoveredCategoryKey = null;
 
   // Node Locking studio state
   let lockPreview = null;
@@ -1074,11 +1617,16 @@
 
     currentSpec = spec;
     currentState = null;
+    currentBreakdown = null;
     pinnedCellHand = null;
+    pinnedCategoryKey = null;
+    hoveredCategoryKey = null;
+    breakdownTab = 'made';
     viewPlayerOverride = -1;
     showError('');
     progBox.classList.remove('visible');
     resultArea.style.display = 'none';
+    breakdownPanel.style.display = 'none';
     exploitBar.classList.remove('visible');
     lockStudio.classList.remove('open');
     lockPreview = null;
@@ -1222,6 +1770,8 @@
 
     isSolving = true;
     pinnedCellHand = null;
+    pinnedCategoryKey = null;
+    hoveredCategoryKey = null;
     viewPlayerOverride = -1;
     updateRunButtons();
     progBox.classList.add('visible');
@@ -1360,11 +1910,31 @@
     // Actions or Chance Card Picker or Terminal
     renderActionPanel(st, bb, oopName, ipName);
 
-    // Matrix View
+    // Hand Category Breakdown (Made Hands + Draws)
+    currentBreakdown = computeCategoryBreakdown(st);
+    if (currentBreakdown && !currentBreakdown.hasDraws && breakdownTab === 'draw') {
+      breakdownTab = 'made';
+    }
+    hoveredCategoryKey = null;
+    const activeCatList = getActiveBreakdownList();
+    if (pinnedCategoryKey && !activeCatList.some((x) => x.key === pinnedCategoryKey)) {
+      pinnedCategoryKey = null;
+    }
+    renderBreakdownPanel(st, bb, oopName, ipName);
+
+    // Matrix View (applies pinned category filter if active)
     renderMatrix(st, bb, oopName, ipName);
 
-    // Update pinned combo panel if any
-    if (pinnedCellHand) {
+    // Update combo panel for pinned category or pinned matrix cell
+    if (pinnedCategoryKey) {
+      const cat = activeCatList.find((x) => x.key === pinnedCategoryKey);
+      if (cat) {
+        renderCategoryComboPanel(cat, st);
+      } else {
+        pinnedCategoryKey = null;
+        resetComboPanel(st);
+      }
+    } else if (pinnedCellHand) {
       const found = (st.matrix || []).find((c) => c.hand === pinnedCellHand && c.weight > 0);
       if (found) {
         renderComboPanel(found, st, bb);
@@ -1375,6 +1945,206 @@
     } else {
       resetComboPanel(st);
     }
+  }
+
+  function getActiveBreakdownList() {
+    if (!currentBreakdown) return [];
+    return breakdownTab === 'draw' && currentBreakdown.hasDraws
+      ? currentBreakdown.draw
+      : currentBreakdown.made;
+  }
+
+  function findBreakdownItem(key) {
+    if (!key) return null;
+    return getActiveBreakdownList().find((x) => x.key === key) || null;
+  }
+
+  function applyMatrixCategoryHighlight() {
+    const activeKey = hoveredCategoryKey || pinnedCategoryKey;
+    const item = findBreakdownItem(activeKey);
+    const cells = matrixGrid.querySelectorAll('.gto-cell');
+    cells.forEach((el) => {
+      el.classList.remove('cat-dim', 'cat-match');
+      const oldBadge = el.querySelector('.gto-cell-part');
+      if (oldBadge) oldBadge.remove();
+      if (!item || el.classList.contains('empty')) return;
+      const ci = Number(el.dataset.ci);
+      const matched = item.cellMatchCount[ci] || 0;
+      const tot = item.cellTotalCount[ci] || 0;
+      if (matched > 0) {
+        el.classList.add('cat-match');
+        if (tot > 1 && matched < tot) {
+          el.insertAdjacentHTML('beforeend', `<span class="gto-cell-part">${matched}/${tot}</span>`);
+        }
+      } else {
+        el.classList.add('cat-dim');
+      }
+    });
+  }
+
+  function renderBreakdownPanel(st, bb, oopName, ipName) {
+    if (!currentBreakdown || currentBreakdown.totalCombos <= 1e-6) {
+      breakdownPanel.style.display = 'none';
+      return;
+    }
+    breakdownPanel.style.display = 'block';
+    const mpName = st.matrix_player === 0 ? oopName : ipName;
+    const bd = currentBreakdown;
+    const list = getActiveBreakdownList();
+    const actions = st.actions || [];
+
+    const fmtStratBar = (freqs) => {
+      if (bd.hasStrat && actions.length) {
+        const segs = actions
+          .map((a, i) => {
+            const pct = (freqs[i] || 0) * 100;
+            const col = actionColor(a, i, actions);
+            const txt = pct >= 14 ? `${Math.round(pct)}%` : '';
+            return `<div class="gto-bd-seg" style="width:${pct.toFixed(1)}%;background:${col}" title="${esc(a.label)} ${pct.toFixed(1)}%">${txt}</div>`;
+          })
+          .join('');
+        return `<div class="gto-bd-bar">${segs}</div>`;
+      }
+      return '';
+    };
+
+    const fmtRowTooltip = (item) => {
+      const base = `${item.label} · ${item.combosCount.toFixed(1)} 组合 (${item.pct.toFixed(1)}%) · 均胜率 ${(item.eq * 100).toFixed(1)}%` +
+        (item.ev != null ? ` · EV ${fmtBB(item.ev)} BB` : '');
+      if (!bd.hasStrat || !actions.length) return base;
+      const acts = actions
+        .map((a, i) => `${a.label} ${((item.freqs[i] || 0) * 100).toFixed(1)}%`)
+        .join(' / ');
+      return `${base}\n${acts}`;
+    };
+
+    const rowsHtml = list
+      .map((item) => {
+        const isActive = pinnedCategoryKey === item.key;
+        const heroBadge = item.hasHero ? '<span class="gto-cat-hero">★Hero</span>' : '';
+        const barHtml = bd.hasStrat
+          ? fmtStratBar(item.freqs)
+          : `<div class="gto-bd-eqbar"><div class="gto-bd-eqfill" style="width:${Math.round(item.eq * 100)}%;background:hsl(${Math.round(item.eq * 145)},65%,40%)"></div></div>`;
+        const evTxt = item.ev != null ? ` <span class="ev-val">${fmtBB(item.ev)}</span>` : '';
+        return `<div class="gto-bd-row ${isActive ? 'active' : ''}" data-cat="${esc(item.key)}" title="${esc(fmtRowTooltip(item))}">
+          <div class="gto-bd-name">
+            <span class="gto-bd-tier-dot" style="background:${item.color}"></span>
+            <span>${esc(item.label)}</span>${heroBadge}
+          </div>
+          <div class="gto-bd-share">${item.combosCount.toFixed(1)} <span class="pct">${item.pct.toFixed(1)}%</span></div>
+          <div>${barHtml}</div>
+          <div class="gto-bd-stat">${(item.eq * 100).toFixed(0)}%${evTxt}</div>
+        </div>`;
+      })
+      .join('');
+
+    const totBarHtml = bd.hasStrat
+      ? fmtStratBar(bd.totalFreqs)
+      : `<div class="gto-bd-eqbar"><div class="gto-bd-eqfill" style="width:${Math.round(bd.totalEq * 100)}%;background:#0f766e"></div></div>`;
+    const totEvTxt = bd.totalEv != null ? ` <span class="ev-val">${fmtBB(bd.totalEv)}</span>` : '';
+
+    const tabBtns = bd.hasDraws
+      ? `<div class="gto-mode-tabs" id="gtoBdTabs">
+          <button type="button" class="gto-mode-btn ${breakdownTab === 'made' ? 'active' : ''}" data-bdt="made">成牌强度</button>
+          <button type="button" class="gto-mode-btn ${breakdownTab === 'draw' ? 'active' : ''}" data-bdt="draw">听牌结构</button>
+        </div>`
+      : '<span class="muted" style="font-size:11px;font-weight:700">河牌成牌分布</span>';
+
+    const clearBtn = pinnedCategoryKey
+      ? `<button type="button" class="gto-mini-btn" id="gtoBdClearBtn">✕ 清除高亮</button>`
+      : '';
+
+    breakdownPanel.innerHTML = `
+      <div class="gto-bd-head">
+        <div style="font-size:13px;font-weight:800;color:#0f172a">📊 牌力分类拆解 · ${esc(mpName)}</div>
+        <div class="gto-bd-controls">
+          ${clearBtn}
+          ${tabBtns}
+        </div>
+      </div>
+      <div class="gto-bd-hint">
+        <span>悬停任意牌力可在右侧 13×13 矩阵高亮对应手牌，点击锁定并在下方查看精确组合</span>
+        <span>单位：组合数 · 占比% · ${bd.totalEv != null ? '胜率 / EV(BB)' : '胜率'}</span>
+      </div>
+      <div class="gto-bd-table">
+        <div class="gto-bd-hdr">
+          <div>牌力类别</div>
+          <div>组合 / 占比</div>
+          <div>${bd.hasStrat ? '动作频率分布' : '牌力胜率条'}</div>
+          <div class="gto-bd-col-stat" style="text-align:right">胜率${bd.totalEv != null ? ' / EV' : ''}</div>
+        </div>
+        ${rowsHtml}
+        <div class="gto-bd-total">
+          <div>全部范围合计</div>
+          <div class="gto-bd-share">${bd.totalCombos.toFixed(1)} <span class="pct">100%</span></div>
+          <div>${totBarHtml}</div>
+          <div class="gto-bd-stat">${(bd.totalEq * 100).toFixed(0)}%${totEvTxt}</div>
+        </div>
+      </div>`;
+
+    const tabsWrap = breakdownPanel.querySelector('#gtoBdTabs');
+    if (tabsWrap) {
+      tabsWrap.querySelectorAll('.gto-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextTab = btn.dataset.bdt;
+          if (nextTab === breakdownTab) return;
+          breakdownTab = nextTab;
+          pinnedCategoryKey = null;
+          hoveredCategoryKey = null;
+          renderBreakdownPanel(st, bb, oopName, ipName);
+          applyMatrixCategoryHighlight();
+          if (!pinnedCellHand) resetComboPanel(st);
+        });
+      });
+    }
+
+    const clearEl = breakdownPanel.querySelector('#gtoBdClearBtn');
+    if (clearEl) {
+      clearEl.addEventListener('click', () => {
+        pinnedCategoryKey = null;
+        hoveredCategoryKey = null;
+        renderBreakdownPanel(st, bb, oopName, ipName);
+        applyMatrixCategoryHighlight();
+        resetComboPanel(st);
+      });
+    }
+
+    breakdownPanel.querySelectorAll('.gto-bd-row').forEach((rowEl) => {
+      const catKey = rowEl.dataset.cat;
+      rowEl.addEventListener('mouseenter', () => {
+        hoveredCategoryKey = catKey;
+        applyMatrixCategoryHighlight();
+      });
+      rowEl.addEventListener('mouseleave', () => {
+        hoveredCategoryKey = null;
+        applyMatrixCategoryHighlight();
+      });
+      rowEl.addEventListener('click', () => {
+        pinnedCellHand = null;
+        matrixGrid.querySelectorAll('.gto-cell.selected').forEach((x) => x.classList.remove('selected'));
+        pinnedCategoryKey = pinnedCategoryKey === catKey ? null : catKey;
+        hoveredCategoryKey = null;
+        renderBreakdownPanel(st, bb, oopName, ipName);
+        applyMatrixCategoryHighlight();
+        if (pinnedCategoryKey) {
+          const cat = findBreakdownItem(pinnedCategoryKey);
+          if (cat) renderCategoryComboPanel(cat, st);
+        } else {
+          resetComboPanel(st);
+        }
+      });
+    });
+  }
+
+  function renderCategoryComboPanel(cat, st) {
+    if (!cat) return;
+    const eqPct = (cat.eq * 100).toFixed(1);
+    const evStr = cat.ev != null ? `均 EV ${fmtBB(cat.ev)} BB` : 'EV 待封存';
+    const maxShow = 48;
+    const shown = cat.combos.slice(0, maxShow);
+    const extraNote = cat.combos.length > maxShow ? `（显示前 ${maxShow} / ${cat.combos.length} 组合）` : `（${cat.combos.length} 组合）`;
+    comboTitle.textContent = `🔍 牌力筛选：${cat.label}（${cat.combosCount.toFixed(1)} 组合 · 占 ${cat.pct.toFixed(1)}% · 胜率 ${eqPct}% · ${evStr}）${extraNote}`;
+    comboBody.innerHTML = renderComboItemsHtml(shown, st);
   }
 
   function renderHeroPanel(st, bb, oopName, ipName) {
@@ -1528,6 +2298,8 @@
       actionPanel.querySelectorAll('.gto-act-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!worker) return;
+          pinnedCategoryKey = null;
+          hoveredCategoryKey = null;
           worker.postMessage({
             type: 'play',
             actionIdx: Number(btn.dataset.actIdx),
@@ -1574,6 +2346,8 @@
       actionPanel.querySelectorAll('[data-cid]').forEach((btn) => {
         btn.addEventListener('click', () => {
           if (!worker) return;
+          pinnedCategoryKey = null;
+          hoveredCategoryKey = null;
           worker.postMessage({
             type: 'play',
             actionIdx: Number(btn.dataset.cid),
@@ -1672,6 +2446,8 @@
       btn.addEventListener('click', () => {
         const l = locks[Number(btn.dataset.li)];
         if (l && worker && currentSpec) {
+          pinnedCategoryKey = null;
+          hoveredCategoryKey = null;
           worker.postMessage({
             type: 'jump_history',
             history: l.history,
@@ -1992,9 +2768,15 @@
       const ci = Number(el.dataset.ci);
       const cell = st.matrix[ci];
       el.addEventListener('mouseenter', () => {
-        if (!pinnedCellHand) renderComboPanel(cell, st, bb);
+        if (!pinnedCellHand && !pinnedCategoryKey) renderComboPanel(cell, st, bb);
       });
       el.addEventListener('click', () => {
+        if (pinnedCategoryKey) {
+          pinnedCategoryKey = null;
+          hoveredCategoryKey = null;
+          renderBreakdownPanel(st, bb, oopName, ipName);
+          applyMatrixCategoryHighlight();
+        }
         pinnedCellHand = pinnedCellHand === cell.hand ? null : cell.hand;
         matrixGrid.querySelectorAll('.gto-cell.selected').forEach((x) => x.classList.remove('selected'));
         if (pinnedCellHand) {
@@ -2005,22 +2787,24 @@
         }
       });
     });
+
+    applyMatrixCategoryHighlight();
   }
 
   function resetComboPanel(st) {
-    comboTitle.textContent = '🔍 花色组合明细（悬停或点击右侧 13×13 矩阵）';
-    comboBody.innerHTML = '<span class="muted" style="font-size:12px">鼠标移到任意牌型格可预览不同花色组合，点击可锁定查看。</span>';
+    comboTitle.textContent = '🔍 花色组合明细（悬停或点击右侧 13×13 矩阵或上方牌力行）';
+    comboBody.innerHTML = '<span class="muted" style="font-size:12px">鼠标移到任意牌型格可预览不同花色组合；点击矩阵格或上方牌力分类行可锁定明细。</span>';
   }
 
-  function renderComboPanel(cell, st, bb) {
-    if (!cell) return;
-    const eqPct = (cell.eq * 100).toFixed(1);
-    const evStr = cell.ev != null ? `EV ${fmtBB(cell.ev)} BB` : 'EV 待封存';
-    comboTitle.textContent = `🔍 ${cell.hand} 明细（均胜率 ${eqPct}% · ${evStr} · ${cell.combos.length} 组合）`;
-
-    const items = (cell.combos || [])
+  function renderComboItemsHtml(combos, st) {
+    const heroKey =
+      st && st.hero && st.hero.player === st.matrix_player && st.hero.cards
+        ? st.hero.cards.toLowerCase()
+        : '';
+    const items = (combos || [])
       .map((cb) => {
         const pair = [cb.c.slice(0, 2), cb.c.slice(2, 4)];
+        const isHero = heroKey && cb.c.toLowerCase() === heroKey;
         let bar = '';
         let freqTxt = '';
         if (cb.freqs && cb.freqs.length && st.actions && st.actions.length) {
@@ -2042,18 +2826,26 @@
             .join(' ');
         }
         const cbEv = cb.ev != null ? `${fmtBB(cb.ev)}BB` : '';
-        return `<div class="gto-combo-item">
-          <div style="display:flex;align-items:center;justify-content:space-between">
-            ${renderCardsRow(pair)}
-            <span class="mono muted" style="font-size:10.5px">${(cb.eq * 100).toFixed(0)}% ${cbEv}</span>
+        const wNote = cb.w != null && cb.w < 0.99 ? ` · ${Math.round(cb.w * 100)}%` : '';
+        return `<div class="gto-combo-item" style="${isHero ? 'border-color:#f59e0b;background:#fffbeb' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:4px">
+            <span>${renderCardsRow(pair)}${isHero ? ' <span class="gto-cat-hero">★</span>' : ''}</span>
+            <span class="mono muted" style="font-size:10.5px">${(cb.eq * 100).toFixed(0)}% ${cbEv}${wNote}</span>
           </div>
           ${bar}
           <div class="mono" style="font-size:10.5px;color:#334155">${esc(freqTxt)}</div>
         </div>`;
       })
       .join('');
+    return `<div class="gto-combo-grid">${items}</div>`;
+  }
 
-    comboBody.innerHTML = `<div class="gto-combo-grid">${items}</div>`;
+  function renderComboPanel(cell, st, bb) {
+    if (!cell) return;
+    const eqPct = (cell.eq * 100).toFixed(1);
+    const evStr = cell.ev != null ? `EV ${fmtBB(cell.ev)} BB` : 'EV 待封存';
+    comboTitle.textContent = `🔍 ${cell.hand} 明细（均胜率 ${eqPct}% · ${evStr} · ${cell.combos.length} 组合）`;
+    comboBody.innerHTML = renderComboItemsHtml(cell.combos, st);
   }
 
   // Event wiring
@@ -2214,6 +3006,8 @@
   document.getElementById('gtoBackBtn').addEventListener('click', () => {
     if (!worker || !currentSpec) return;
     pinnedCellHand = null;
+    pinnedCategoryKey = null;
+    hoveredCategoryKey = null;
     worker.postMessage({
       type: 'back',
       heroCards: currentSpec.hero_cards || '',
@@ -2225,6 +3019,8 @@
   document.getElementById('gtoRootBtn').addEventListener('click', () => {
     if (!worker || !currentSpec) return;
     pinnedCellHand = null;
+    pinnedCategoryKey = null;
+    hoveredCategoryKey = null;
     worker.postMessage({
       type: 'root',
       heroCards: currentSpec.hero_cards || '',

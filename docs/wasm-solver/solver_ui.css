@@ -793,6 +793,12 @@
   gap: 14px;
   align-items: start;
 }
+@media (min-width: 961px) {
+  .gto-col-right {
+    position: sticky;
+    top: 8px;
+  }
+}
 @media (max-width: 960px) {
   .gto-workspace {
     grid-template-columns: 1fr;
@@ -1070,6 +1076,29 @@
   box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 2px #0f172a;
   z-index: 3;
 }
+.gto-cell.cat-dim {
+  opacity: 0.17;
+  filter: grayscale(0.55);
+  transition: opacity 0.12s ease, filter 0.12s ease;
+}
+.gto-cell.cat-match {
+  box-shadow: inset 0 0 0 2px #38bdf8, 0 0 0 1px #0f172a;
+  z-index: 3;
+}
+.gto-cell.cat-match.hero-cell {
+  box-shadow: inset 0 0 0 2px #facc15, 0 0 0 2px #38bdf8;
+  z-index: 4;
+}
+.gto-cell-part {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 7px;
+  font-weight: 900;
+  color: #e0f2fe;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  line-height: 1;
+}
 .gto-cell-sub {
   font-size: 8.5px;
   font-weight: 700;
@@ -1336,6 +1365,164 @@
   box-shadow: inset 0 0 0 1.5px #facc15;
 }
 
+/* Hand Category Breakdown Panel (GTO Wizard style) */
+.gto-bd-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.gto-bd-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.gto-bd-hint {
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.gto-bd-table {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.gto-bd-hdr,
+.gto-bd-row,
+.gto-bd-total {
+  display: grid;
+  grid-template-columns: 130px 84px 1fr 96px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 7px;
+  border-radius: 7px;
+}
+.gto-bd-hdr {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #64748b;
+  padding-top: 2px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 0;
+}
+.gto-bd-row {
+  font-size: 12px;
+  background: #f8fafc;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.gto-bd-row:hover {
+  background: #f0f9ff;
+  border-color: #7dd3fc;
+}
+.gto-bd-row.active {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  box-shadow: inset 3px 0 0 #0284c7;
+}
+.gto-bd-total {
+  margin-top: 3px;
+  padding-top: 6px;
+  border-top: 1px dashed #cbd5e1;
+  border-radius: 0;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.gto-bd-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gto-bd-tier-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.gto-cat-hero {
+  display: inline-block;
+  background: #fef08a;
+  color: #854d0e;
+  border: 1px solid #facc15;
+  border-radius: 4px;
+  padding: 0 3px;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+.gto-bd-share {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  white-space: nowrap;
+}
+.gto-bd-share .pct {
+  color: #0f766e;
+  font-weight: 800;
+}
+.gto-bd-bar {
+  display: flex;
+  height: 16px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e2e8f0;
+  min-width: 60px;
+}
+.gto-bd-seg {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.gto-bd-eqbar {
+  position: relative;
+  height: 14px;
+  border-radius: 5px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+.gto-bd-eqfill {
+  height: 100%;
+  border-radius: 5px;
+}
+.gto-bd-stat {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #334155;
+  text-align: right;
+  white-space: nowrap;
+}
+.gto-bd-stat .ev-val {
+  color: #0f766e;
+  font-weight: 800;
+}
+
 @media (max-width: 640px) {
   .gto-backdrop { padding: 4px; }
   .gto-modal { max-height: 96vh; border-radius: 12px; }
@@ -1347,5 +1534,17 @@
   .gto-cell-sub, .gto-re-w { font-size: 7px; }
   .gto-matrix, .gto-re-matrix { gap: 1.5px; }
   .gto-act-pill { font-size: 11px; padding: 2px 6px; }
+  .gto-bd-hdr,
+  .gto-bd-row,
+  .gto-bd-total {
+    grid-template-columns: 106px 68px 1fr;
+    gap: 5px;
+    padding: 4px 5px;
+  }
+  .gto-bd-hdr .gto-bd-col-stat,
+  .gto-bd-row .gto-bd-stat,
+  .gto-bd-total .gto-bd-stat {
+    display: none;
+  }
   .gto-foot { padding: 7px 12px; font-size: 10.5px; }
 }
