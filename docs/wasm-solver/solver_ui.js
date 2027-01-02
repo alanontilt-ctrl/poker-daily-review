@@ -1556,7 +1556,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=8', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=10', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
@@ -2473,22 +2473,16 @@
 
     const presets = [];
     if (hasFold) {
-      presets.push({ key: 'overfold', label: '🛡️ 过度弃牌 (+22%)' });
-      presets.push({ key: 'calling_station', label: '🐟 跟注站 / 爱抓鸡' });
+      presets.push({ key: 'overfold', label: '🛡️ 偏紧爱弃牌 (+10%)' });
+      presets.push({ key: 'calling_station', label: '🐟 偏爱跟注 (少弃牌)' });
       if (hasRaise) {
-        presets.push({ key: 'value_only_raise', label: '🏔️ 只用坚果加注' });
-        presets.push({ key: 'aggro_raise', label: '🔥 激进爱加注 (+20%)' });
+        presets.push({ key: 'value_only_raise', label: '🏔️ 加注偏价值 (少诈唬)' });
+        presets.push({ key: 'aggro_raise', label: '🔥 偏激进加注 (+8%)' });
       }
-      presets.push({ key: 'all_call', label: '📞 100% 全跟' });
-      presets.push({ key: 'all_fold', label: '🏳️ 100% 全弃' });
-    } else {
-      if (hasBet) {
-        presets.push({ key: 'no_bluff', label: '🧊 绝不诈唬 (仅价值)' });
-        presets.push({ key: 'over_bet', label: '🔥 过度高频下注 (+25%)' });
-        presets.push({ key: 'passive_check', label: '🐢 极度被动爱过牌' });
-        presets.push({ key: 'range_bet', label: '💣 100% 全下注' });
-      }
-      presets.push({ key: 'range_check', label: '✋ 100% 全过牌' });
+    } else if (hasBet) {
+      presets.push({ key: 'no_bluff', label: '🧊 下注偏少诈唬' });
+      presets.push({ key: 'over_bet', label: '🔥 偏高频下注 (+10%)' });
+      presets.push({ key: 'passive_check', label: '🐢 偏被动爱过牌 (-10%)' });
     }
     presets.push({ key: 'current_gto', label: '↺ 按当前 GTO' });
     presets.push({ key: 'unlock_all', label: '🔓 全部不锁' });

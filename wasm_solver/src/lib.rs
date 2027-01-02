@@ -1027,11 +1027,11 @@ impl BrowserSolver {
                     out
                 }
             }
-            // ---- Facing Bet Presets ----
+            // ---- Facing Bet Presets (realistic live-cash tendencies) ----
             "overfold" => {
                 let mut tgt = cur_agg.clone();
                 if let Some(fi) = fold_idx {
-                    let new_f = (tgt[fi] + 0.22).clamp(0.15, 0.92);
+                    let new_f = (tgt[fi] + 0.10).clamp(0.10, 0.85);
                     let rem_old = (1.0 - tgt[fi]).max(1e-5);
                     let rem_new = 1.0 - new_f;
                     for ai in 0..num_actions {
@@ -1041,10 +1041,10 @@ impl BrowserSolver {
                             tgt[ai] = tgt[ai] / rem_old * rem_new;
                         }
                     }
-                    // Also trim raises slightly (tight players rarely check-raise bluff)
+                    // Gently trim bluff-raises (25%) shifted to Call
                     for &ri in &raise_indices {
                         if let Some(ci) = call_idx {
-                            let shift = tgt[ri] * 0.45;
+                            let shift = tgt[ri] * 0.25;
                             tgt[ri] -= shift;
                             tgt[ci] += shift;
                         }
@@ -1059,19 +1059,19 @@ impl BrowserSolver {
                         let e = eq[h];
                         let mut probs: Vec<f32> =
                             (0..num_actions).map(|a| out[a * num_hands + h]).collect();
-                        // Station calls way too wide (any hand with >= 18% equity rarely folds)
-                        if e >= 0.22 {
-                            probs[ci] += probs[fi] * 0.85;
-                            probs[fi] *= 0.15;
-                        } else {
+                        // Realistic sticky player: folds ~40% less with marginal hands, ~15% less with weak hands
+                        if e >= 0.25 {
                             probs[ci] += probs[fi] * 0.40;
                             probs[fi] *= 0.60;
+                        } else {
+                            probs[ci] += probs[fi] * 0.15;
+                            probs[fi] *= 0.85;
                         }
-                        // Station almost never raises unless monster equity >= 0.78
-                        if e < 0.78 {
+                        // Moderately fewer raises with non-nut hands
+                        if e < 0.75 {
                             for &ri in &raise_indices {
-                                probs[ci] += probs[ri] * 0.90;
-                                probs[ri] *= 0.10;
+                                probs[ci] += probs[ri] * 0.45;
+                                probs[ri] *= 0.55;
                             }
                         }
                         normalize_hand_probs(&mut probs);
@@ -1085,13 +1085,14 @@ impl BrowserSolver {
             "value_only_raise" => {
                 let mut out = cur_strat.clone();
                 for h in 0..num_hands {
-                    if eq[h] < 0.72 {
+                    if eq[h] < 0.65 {
                         let mut probs: Vec<f32> =
                             (0..num_actions).map(|a| out[a * num_hands + h]).collect();
                         let mut removed = 0.0f32;
                         for &ri in &raise_indices {
-                            removed += probs[ri];
-                            probs[ri] = 0.0;
+                            let cut = probs[ri] * 0.70;
+                            removed += cut;
+                            probs[ri] -= cut;
                         }
                         if removed > 0.0 {
                             if let (Some(ci), Some(fi)) = (call_idx, fold_idx) {
@@ -1115,7 +1116,7 @@ impl BrowserSolver {
             "aggro_raise" => {
                 let mut tgt = cur_agg.clone();
                 if let Some(&ri) = raise_indices.first() {
-                    let boost = 0.20f32.min(1.0 - tgt[ri]);
+                    let boost = 0.08f32.min((1.0 - tgt[ri]) * 0.5);
                     let rem_old = (1.0 - tgt[ri]).max(1e-5);
                     let rem_new = (1.0 - tgt[ri] - boost).max(0.0);
                     for ai in 0..num_actions {
@@ -1146,17 +1147,18 @@ impl BrowserSolver {
                 }
                 out
             }
-            // ---- Unopened / Check-Bet Presets ----
+            // ---- Unopened / Check-Bet Presets (realistic live-cash tendencies) ----
             "no_bluff" => {
                 let mut out = cur_strat.clone();
                 if let Some(chi) = check_idx {
                     for h in 0..num_hands {
-                        if eq[h] < 0.56 {
+                        if eq[h] < 0.52 {
                             let mut probs: Vec<f32> =
                                 (0..num_actions).map(|a| out[a * num_hands + h]).collect();
                             for &bi in &bet_indices {
-                                probs[chi] += probs[bi];
-                                probs[bi] = 0.0;
+                                let cut = probs[bi] * 0.70;
+                                probs[chi] += cut;
+                                probs[bi] -= cut;
                             }
                             normalize_hand_probs(&mut probs);
                             for a in 0..num_actions {
@@ -1170,12 +1172,19 @@ impl BrowserSolver {
             "over_bet" => {
                 let mut tgt = cur_agg.clone();
                 if let Some(chi) = check_idx {
-                    let cut = (tgt[chi] * 0.55).min(0.35);
+                    let cut = (tgt[chi] * 0.25).min(0.10);
                     tgt[chi] -= cut;
                     if !bet_indices.is_empty() {
-                        let add_each = cut / bet_indices.len() as f32;
-                        for &bi in &bet_indices {
-                            tgt[bi] += add_each;
+                        let bet_sum: f32 = bet_indices.iter().map(|&bi| tgt[bi]).sum();
+                        if bet_sum > 1e-4 {
+                            for &bi in &bet_indices {
+                                tgt[bi] += cut * (tgt[bi] / bet_sum);
+                            }
+                        } else {
+                            let add_each = cut / bet_indices.len() as f32;
+                            for &bi in &bet_indices {
+                                tgt[bi] += add_each;
+                            }
                         }
                     }
                 }
@@ -1184,13 +1193,15 @@ impl BrowserSolver {
             "passive_check" => {
                 let mut tgt = cur_agg.clone();
                 if let Some(chi) = check_idx {
-                    let mut shift = 0.0f32;
-                    for &bi in &bet_indices {
-                        let s = tgt[bi] * 0.60;
-                        tgt[bi] -= s;
-                        shift += s;
+                    let bet_sum: f32 = bet_indices.iter().map(|&bi| tgt[bi]).sum();
+                    let shift = (bet_sum * 0.30).min(0.12);
+                    if bet_sum > 1e-4 && shift > 0.0 {
+                        let ratio = shift / bet_sum;
+                        for &bi in &bet_indices {
+                            tgt[bi] -= tgt[bi] * ratio;
+                        }
+                        tgt[chi] += shift;
                     }
-                    tgt[chi] += shift;
                 }
                 build_equity_sorted_lock(&actions, &nw, &eq, &tgt)
             }
