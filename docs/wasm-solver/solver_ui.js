@@ -1312,7 +1312,7 @@
       </div>
 
       <div class="gto-foot">
-        <span>⚡ 纯本地浏览器 CPU 求解（DCFR + 精确同构剪枝 · 5% 抽水 / 5BB Cap）· 不消耗云端额度</span>
+        <span id="gtoFootHw">⚡ 纯本地浏览器 CPU 求解（DCFR + 精确同构剪枝 · 5% 抽水 / 5BB Cap）· 不消耗云端额度</span>
         <span>
           开源引擎：<a href="https://github.com/b-inary/postflop-solver" target="_blank" rel="noopener">b-inary/postflop-solver</a>
           (AGPL-3.0) · <a href="wasm-solver/LICENSE.txt" target="_blank" rel="noopener">许可与源码说明</a>
@@ -1374,6 +1374,30 @@
   const matrixGrid = document.getElementById('gtoMatrixGrid');
   const matrixLegend = document.getElementById('gtoMatrixLegend');
   const viewPlayerTabs = document.getElementById('gtoViewPlayerTabs');
+  const footHwEl = document.getElementById('gtoFootHw');
+
+  function formatAccelTag(threads, simd) {
+    const t = Number(threads || 1);
+    if (t >= 2) return `多核 ${t} 线程${simd ? ' + SIMD' : ''}`;
+    if (simd) return '单核 SIMD';
+    return '标量模式';
+  }
+
+  function refreshFooterHw(threads, simd) {
+    if (!footHwEl) return;
+    if (threads != null) {
+      const icon = threads >= 2 ? '🚀' : '⚡';
+      footHwEl.textContent = `${icon} 纯本地浏览器 CPU 求解（${formatAccelTag(threads, simd)} · DCFR · 5% 抽水 / 5BB Cap）· 不消耗云端额度`;
+      return;
+    }
+    const hw = Number(navigator.hardwareConcurrency || 1);
+    const mtReady = window.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined' && hw >= 2;
+    const cap = Math.min(isMobileDevice() ? 4 : 12, hw);
+    footHwEl.textContent = mtReady
+      ? `🚀 多核并行就绪（最多 ${cap} 线程 + SIMD · DCFR · 5% 抽水 / 5BB Cap）· 不消耗云端额度`
+      : `⚡ 纯本地浏览器 CPU 求解（单核 SIMD 回退 · DCFR · 5% 抽水 / 5BB Cap）· 不消耗云端额度`;
+  }
+  refreshFooterHw(null, true);
 
   let worker = null;
   let currentSpec = null;
@@ -1556,7 +1580,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=11', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=12', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
@@ -1641,8 +1665,9 @@
     // Notices
     const nParts = [];
     if (isMobileDevice()) {
+      const mtMobile = window.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined';
       nParts.push(
-        `<div class="gto-pill-info">📱 已自动启用手机极速模式（WASM SIMD 向量加速 + ≤110MB 低内存树）；若要 1 秒内秒解后街，直接点上方「Turn 转牌」或「River 河牌」。</div>`
+        `<div class="gto-pill-info">📱 已自动启用手机极速模式（${mtMobile ? '多核并行 + WASM SIMD 加速' : 'WASM SIMD 向量加速'} + ≤110MB 低内存树）；若要 1 秒内秒解后街，直接点上方「Turn 转牌」或「River 河牌」。</div>`
       );
     }
     if (spec.is_multiway) {
@@ -1787,6 +1812,7 @@
       heroPlayer: currentSpec.hero_player,
       targetExplPct,
       maxIters,
+      isMobile: mobile,
     });
   }
 
@@ -1794,9 +1820,11 @@
     if (msg.type === 'inited') {
       const info = msg.info || {};
       const modeTxt = info.compressed ? '16-bit 压缩' : '32-bit 浮点';
-      const simdTag = info.simd ? '🚀 SIMD · ' : '';
+      const threads = Number(info.threads || 1);
+      const accelTag = `${threads >= 2 ? '🚀 ' : info.simd ? '⚡ ' : ''}${formatAccelTag(threads, info.simd)} · `;
       const autoTag = info.auto_adjusted && info.applied_profile ? ` · ${info.applied_profile}` : '';
-      progStatus.textContent = `⚡ ${simdTag}DCFR 求解中（OOP ${info.oop_combos} vs IP ${info.ip_combos} · ${info.memory_mb} MB ${modeTxt}${autoTag}）`;
+      refreshFooterHw(threads, info.simd);
+      progStatus.textContent = `${accelTag}DCFR 求解中（OOP ${info.oop_combos} vs IP ${info.ip_combos} · ${info.memory_mb} MB ${modeTxt}${autoTag}）`;
       progMetrics.textContent = '启动迭代中...';
       progBar.style.width = '12%';
       setupCard.classList.add('collapsed');
@@ -1829,15 +1857,16 @@
 
     if (msg.type === 'lock_resolving') {
       const info = msg.info || {};
-      const simdTag = msg.simd ? '🚀 SIMD · ' : '';
+      const threads = Number(msg.threads || 1);
+      const accelTag = `${threads >= 2 ? '🚀 ' : msg.simd ? '⚡ ' : ''}${formatAccelTag(threads, msg.simd)} · `;
       isSolving = true;
       updateRunButtons();
       lockStudio.classList.remove('open');
       progBox.classList.add('visible');
       progBar.style.width = '12%';
       progStatus.textContent = info.has_locks
-        ? `🔒 ${simdTag}正在基于节点锁定重算最大剥削策略（已锁 ${(info.locks || []).length} 节点）...`
-        : `🔓 ${simdTag}正在还原无锁定纯 GTO 均衡解...`;
+        ? `🔒 ${accelTag}正在基于节点锁定重算最大剥削策略（已锁 ${(info.locks || []).length} 节点）...`
+        : `🔓 ${accelTag}正在还原无锁定纯 GTO 均衡解...`;
       progMetrics.textContent = '重算迭代中...';
       return;
     }
@@ -1847,17 +1876,19 @@
       updateRunButtons();
       const sec = ((msg.elapsedMs || 0) / 1000).toFixed(2);
       const expl = Number(msg.exploitability_pct || 0);
-      const simdTag = msg.simd ? '（SIMD 加速）' : '';
+      const threads = Number(msg.threads || 1);
+      const accelParen = `（${formatAccelTag(threads, msg.simd)}）`;
+      refreshFooterHw(threads, msg.simd);
       progBar.style.width = '100%';
       if (msg.hasLocks) {
         progStatus.textContent = msg.stoppedByUser
-          ? `🔒 剥削重解已停止并封存 EV${simdTag}`
-          : `🔒 剥削策略重算完成${simdTag}（对比上方 GTO 基准 EV 增益，可自由点树核验）`;
+          ? `🔒 剥削重解已停止并封存 EV${accelParen}`
+          : `🔒 剥削策略重算完成${accelParen}（对比上方 GTO 基准 EV 增益，可自由点树核验）`;
         progMetrics.textContent = `Iter ${msg.iteration} · 剥削方残差 ${expl.toFixed(2)}% Pot · 用时 ${sec}s`;
       } else {
         progStatus.textContent = msg.stoppedByUser
-          ? `✅ 已停止并完成 EV 封存${simdTag}（可点击下方动作与发牌推演）`
-          : `✅ 本地 GTO 求解完成${simdTag}（已封存全树精确 EV 与策略）`;
+          ? `✅ 已停止并完成 EV 封存${accelParen}（可点击下方动作与发牌推演）`
+          : `✅ 本地 GTO 求解完成${accelParen}（已封存全树精确 EV 与策略）`;
         progMetrics.textContent = `Iter ${msg.iteration} · 最终误差 ${expl.toFixed(2)}% Pot · 用时 ${sec}s`;
       }
       return;
@@ -2381,6 +2412,7 @@
           heroPlayer: currentSpec.hero_player,
           targetExplPct,
           maxIters,
+          isMobile: mobile,
         },
         extra || {}
       )

@@ -102,6 +102,7 @@ struct InitResult {
     auto_adjusted: bool,
     applied_profile: String,
     simd: bool,
+    threads: usize,
 }
 
 #[derive(Serialize)]
@@ -548,9 +549,32 @@ fn build_equity_sorted_lock(
     strat
 }
 
+#[cfg(all(target_arch = "wasm32", feature = "wasm-parallel"))]
+pub use wasm_bindgen_rayon::init_thread_pool;
+
 #[wasm_bindgen]
 pub fn has_simd() -> bool {
     cfg!(target_feature = "simd128")
+}
+
+#[wasm_bindgen]
+pub fn has_threads() -> bool {
+    cfg!(all(
+        target_arch = "wasm32",
+        feature = "wasm-parallel",
+        target_feature = "atomics"
+    ))
+}
+
+fn current_thread_count() -> usize {
+    #[cfg(feature = "parallel")]
+    {
+        rayon::current_num_threads()
+    }
+    #[cfg(not(feature = "parallel"))]
+    {
+        1
+    }
 }
 
 #[wasm_bindgen]
@@ -1735,6 +1759,7 @@ impl BrowserSolver {
             auto_adjusted,
             applied_profile: chosen_label,
             simd: cfg!(target_feature = "simd128"),
+            threads: current_thread_count(),
         };
 
         self.game = Some(game);

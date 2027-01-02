@@ -13,26 +13,39 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Rust stable with wasm32 target
+      - name: Install Rust stable + nightly (with rust-src & wasm32 target)
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
+
+      - name: Install Rust nightly for WASM atomics + build-std
+        run: |
+          rustup toolchain install nightly --profile minimal --component rust-src --target wasm32-unknown-unknown
+          rustc --version
+          rustc +nightly --version
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: wasm_solver -> target
 
-      - name: Run native Rust unit tests
+      - name: Run native Rust unit tests (single-thread + parallel Rayon)
         working-directory: wasm_solver
         run: |
           set +e
-          cargo test --release -- --nocapture 2>&1 | tee /tmp/cargo_test.log
-          RC=${PIPESTATUS[0]}
-          if [ $RC -ne 0 ]; then
-            ERR_SUMMARY=$(tail -n 45 /tmp/cargo_test.log | tr '\n' ' ' | sed 's/%/%25/g')
-            echo "::error title=cargo test failed::$ERR_SUMMARY"
-            exit $RC
+          cargo test --release -- --nocapture 2>&1 | tee /tmp/cargo_test_st.log
+          RC1=${PIPESTATUS[0]}
+          if [ $RC1 -ne 0 ]; then
+            ERR_SUMMARY=$(tail -n 45 /tmp/cargo_test_st.log | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=cargo test (single-thread) failed::$ERR_SUMMARY"
+            exit $RC1
+          fi
+          cargo test --release --features parallel -- --nocapture 2>&1 | tee /tmp/cargo_test_mt.log
+          RC2=${PIPESTATUS[0]}
+          if [ $RC2 -ne 0 ]; then
+            ERR_SUMMARY=$(tail -n 45 /tmp/cargo_test_mt.log | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=cargo test (parallel rayon) failed::$ERR_SUMMARY"
+            exit $RC2
           fi
 
       - name: Install wasm-pack
@@ -47,12 +60,28 @@ jobs:
         run: |
           wasm-pack build --target web --release --out-dir pkg --out-name poker_wasm_solver
 
-      - name: Compile SIMD 128-bit WebAssembly solver (2-3x faster on mobile & desktop)
+      - name: Compile single-thread SIMD 128-bit WebAssembly solver (no-COI fallback)
         working-directory: wasm_solver
         env:
           RUSTFLAGS: "-C target-feature=+simd128"
         run: |
           wasm-pack build --target web --release --out-dir pkg-simd --out-name poker_wasm_solver_simd
+
+      - name: Compile multi-thread SIMD + Rayon WebAssembly solver (3-6x faster)
+        working-directory: wasm_solver
+        env:
+          RUSTUP_TOOLCHAIN: nightly
+          CARGO_TARGET_DIR: target-mt
+          RUSTFLAGS: "-C target-feature=+atomics,+bulk-memory,+mutable-globals,+simd128 -C link-arg=--max-memory=1073741824"
+        run: |
+          set +e
+          wasm-pack build --target web --release --out-dir pkg-mt --out-name poker_wasm_solver_mt -- --features wasm-parallel -Z build-std=panic_abort,std 2>&1 | tee /tmp/wasm_mt.log
+          RC=${PIPESTATUS[0]}
+          if [ $RC -ne 0 ]; then
+            ERR_SUMMARY=$(tail -n 55 /tmp/wasm_mt.log | tr '\n' ' ' | sed 's/%/%25/g')
+            echo "::error title=MT WASM build failed::$ERR_SUMMARY"
+            exit $RC
+          fi
 
       - name: Copy WASM artifacts into docs/wasm-solver/
         run: |
@@ -61,17 +90,27 @@ jobs:
           cp wasm_solver/pkg/poker_wasm_solver_bg.wasm docs/wasm-solver/poker_wasm_solver_bg.wasm
           cp wasm_solver/pkg-simd/poker_wasm_solver_simd.js docs/wasm-solver/poker_wasm_solver_simd.js
           cp wasm_solver/pkg-simd/poker_wasm_solver_simd_bg.wasm docs/wasm-solver/poker_wasm_solver_simd_bg.wasm
-          ls -lh docs/wasm-solver/
+
+          rm -rf docs/wasm-solver/mt
+          mkdir -p docs/wasm-solver/mt
+          cp wasm_solver/pkg-mt/poker_wasm_solver_mt.js docs/wasm-solver/mt/poker_wasm_solver_mt.js
+          cp wasm_solver/pkg-mt/poker_wasm_solver_mt_bg.wasm docs/wasm-solver/mt/poker_wasm_solver_mt_bg.wasm
+          if [ -d wasm_solver/pkg-mt/snippets ]; then
+            cp -r wasm_solver/pkg-mt/snippets docs/wasm-solver/mt/snippets
+          fi
+          ls -lh docs/wasm-solver/ docs/wasm-solver/mt/
+          find docs/wasm-solver/mt -maxdepth 4 -type f
 
       - name: Commit compiled WASM solvers to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/wasm-solver/poker_wasm_solver.js docs/wasm-solver/poker_wasm_solver_bg.wasm \
-                  docs/wasm-solver/poker_wasm_solver_simd.js docs/wasm-solver/poker_wasm_solver_simd_bg.wasm
+                  docs/wasm-solver/poker_wasm_solver_simd.js docs/wasm-solver/poker_wasm_solver_simd_bg.wasm \
+                  docs/wasm-solver/mt
           if git diff --staged --quiet; then
             echo "WASM solver unchanged."
           else
-            git commit -m "Build SIMD + scalar Rust WASM in-browser postflop solvers"
+            git commit -m "Build multi-thread Rayon + SIMD + scalar Rust WASM solvers"
             git push
           fi

@@ -1,7 +1,10 @@
 // Web Worker hosting the compiled Rust/WASM b-inary/postflop-solver engine.
-// Supports 128-bit WASM SIMD + scalar fallback and native Node Locking exploitative re-solving.
+// 3-Tier Auto-Acceleration:
+//   1) Multi-Thread Rayon + 128-bit SIMD (requires crossOriginIsolated + SharedArrayBuffer)
+//   2) Single-Thread 128-bit SIMD (automatic fallback for non-COI / WeChat WebView)
+//   3) Scalar fallback (legacy browsers without WASM SIMD)
 
-const WASM_VER = '11';
+const WASM_VER = '12';
 
 // Minimal valid WASM module using a v128 SIMD opcode (i32x4.splat + v128.any_true)
 const SIMD_TEST_BYTES = new Uint8Array([
@@ -16,35 +19,96 @@ function supportsWasmSimd() {
   }
 }
 
+function supportsWasmThreads() {
+  try {
+    if (self.crossOriginIsolated !== true) return false;
+    if (typeof SharedArrayBuffer === 'undefined' || typeof Atomics === 'undefined') return false;
+    if (!supportsWasmSimd()) return false;
+    const hw = Number(navigator.hardwareConcurrency || 1);
+    if (hw < 2) return false;
+    const mem = new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true });
+    return mem.buffer instanceof SharedArrayBuffer;
+  } catch (_) {
+    return false;
+  }
+}
+
+function withTimeout(promise, ms, errMsg) {
+  let timer = null;
+  return Promise.race([
+    promise.finally(() => {
+      if (timer) clearTimeout(timer);
+    }),
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(errMsg)), ms);
+    }),
+  ]);
+}
+
 let wasmReady = false;
 let simdActive = false;
+let threadsActive = 1;
 let solver = null;
 let stopRequested = false;
 let running = false;
 let runSeq = 0;
 
-async function ensureWasm() {
-  if (!wasmReady) {
-    const useSimd = supportsWasmSimd();
+async function ensureWasm(isMobileHint) {
+  if (wasmReady) return;
+
+  // Tier 1: Multi-Thread Rayon + 128-bit SIMD
+  if (supportsWasmThreads()) {
     try {
-      if (useSimd) {
-        const mod = await import(`./poker_wasm_solver_simd.js?v=${WASM_VER}`);
-        await mod.default(new URL(`./poker_wasm_solver_simd_bg.wasm?v=${WASM_VER}`, import.meta.url));
-        solver = new mod.BrowserSolver();
-        simdActive = typeof mod.has_simd === 'function' ? !!mod.has_simd() : true;
-        wasmReady = true;
-        return;
+      const hw = Number(navigator.hardwareConcurrency || 4);
+      const maxThreads = isMobileHint ? 4 : 12;
+      const targetThreads = Math.max(2, Math.min(maxThreads, hw));
+      const mod = await import(`./mt/poker_wasm_solver_mt.js?v=${WASM_VER}`);
+      await mod.default({
+        module_or_path: new URL(`./mt/poker_wasm_solver_mt_bg.wasm?v=${WASM_VER}`, import.meta.url),
+      });
+      if (typeof mod.initThreadPool === 'function') {
+        await withTimeout(
+          mod.initThreadPool(targetThreads),
+          8000,
+          'WASM multi-thread pool init timed out'
+        );
       }
+      solver = new mod.BrowserSolver();
+      simdActive = typeof mod.has_simd === 'function' ? !!mod.has_simd() : true;
+      threadsActive = typeof mod.has_threads === 'function' && mod.has_threads() ? targetThreads : 1;
+      wasmReady = true;
+      return;
+    } catch (e) {
+      console.warn('[WASM Solver] Multi-thread SIMD init failed, falling back to single-thread SIMD:', e);
+    }
+  }
+
+  // Tier 2: Single-Thread 128-bit SIMD
+  if (supportsWasmSimd()) {
+    try {
+      const mod = await import(`./poker_wasm_solver_simd.js?v=${WASM_VER}`);
+      await mod.default({
+        module_or_path: new URL(`./poker_wasm_solver_simd_bg.wasm?v=${WASM_VER}`, import.meta.url),
+      });
+      solver = new mod.BrowserSolver();
+      simdActive = typeof mod.has_simd === 'function' ? !!mod.has_simd() : true;
+      threadsActive = 1;
+      wasmReady = true;
+      return;
     } catch (e) {
       console.warn('[WASM Solver] SIMD build load failed, falling back to scalar:', e);
     }
-
-    const mod = await import(`./poker_wasm_solver.js?v=${WASM_VER}`);
-    await mod.default(new URL(`./poker_wasm_solver_bg.wasm?v=${WASM_VER}`, import.meta.url));
-    solver = new mod.BrowserSolver();
-    simdActive = false;
-    wasmReady = true;
   }
+
+  // Tier 3: Scalar fallback
+  const mod = await import(`./poker_wasm_solver.js?v=${WASM_VER}`);
+  await mod.default({
+    module_or_path: new URL(`./poker_wasm_solver_bg.wasm?v=${WASM_VER}`, import.meta.url),
+  });
+  solver = new mod.BrowserSolver();
+  simdActive = false;
+  threadsActive = 1;
+  wasmReady = true;
 }
 
 function getNodeStateSafe(heroCards, heroPlayer, viewPlayer) {
@@ -65,7 +129,14 @@ function shouldCheckExploitability(iter, maxIters, street) {
 }
 
 function runDcfrLoop({ mySeq, street, heroCards, heroPlayer, targetExplPct, maxIters, t0, isExploitResolve, returnHistory }) {
-  const batchSize = street === 'river' ? 20 : street === 'turn' ? 10 : 4;
+  const batchSize =
+    street === 'river'
+      ? 20
+      : street === 'turn'
+      ? 10
+      : threadsActive >= 4
+      ? 6
+      : 4;
   let lastIter = 0;
   let lastExplPct = null;
   let lastPreviewAt = performance.now();
@@ -102,6 +173,7 @@ function runDcfrLoop({ mySeq, street, heroCards, heroPlayer, targetExplPct, maxI
           isExploitResolve: !!isExploitResolve,
           hasLocks: !!(finInfo && finInfo.has_locks),
           simd: simdActive,
+          threads: threadsActive,
           elapsedMs,
         });
         self.postMessage({ type: 'node', seq: mySeq, state: finalState });
@@ -128,6 +200,7 @@ function runDcfrLoop({ mySeq, street, heroCards, heroPlayer, targetExplPct, maxI
         targetExplPct,
         isExploitResolve: !!isExploitResolve,
         simd: simdActive,
+        threads: threadsActive,
         elapsedMs: Math.round(now - t0),
       });
 
@@ -164,7 +237,7 @@ self.onmessage = async (event) => {
   }
 
   try {
-    await ensureWasm();
+    await ensureWasm(!!msg.isMobile);
 
     if (cmd === 'solve') {
       stopRequested = true;
@@ -185,6 +258,8 @@ self.onmessage = async (event) => {
       const t0 = performance.now();
       const initInfo = JSON.parse(solver.init_game(JSON.stringify(config)));
       initInfo.simd = simdActive;
+      initInfo.threads = initInfo.threads > 1 ? initInfo.threads : threadsActive;
+      threadsActive = initInfo.threads;
       self.postMessage({
         type: 'inited',
         seq: mySeq,
@@ -252,6 +327,7 @@ self.onmessage = async (event) => {
         seq: mySeq,
         info: lockRes,
         simd: simdActive,
+        threads: threadsActive,
       });
 
       const street = String(msg.street || 'flop').toLowerCase();

@@ -436,6 +436,7 @@ def build_weekly_report(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="coi-serviceworker.js?v={SOLVER_ASSET_VER}"></script>
   <title>每周 {min_pot_bb:g}–{max_pot_bb:g}BB 大底池深度周报 ({_esc(period_label)})</title>
   <style>
     :root {{ --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --teal:#0f766e; --blue:#2563eb; --purple:#7c3aed; --shadow:0 1px 3px rgba(15,23,42,.06); }}

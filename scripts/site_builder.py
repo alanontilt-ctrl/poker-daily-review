@@ -389,6 +389,7 @@ def build_index_html(manifest: dict[str, Any], data_dir: Path | None = None) -> 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="coi-serviceworker.js?v={SOLVER_ASSET_VER}"></script>
   <title>PokerBankrollTracker 每日公开牌谱 &amp; 每周 100+BB 深度周报</title>
   <style>{BASE_CSS}{INDEX_EXTRA_CSS}</style>
 </head>
@@ -501,6 +502,7 @@ def build_table_page_html(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="coi-serviceworker.js?v={SOLVER_ASSET_VER}"></script>
   <title>PokerBankrollTracker 公开牌局汇总 · {esc(cfg['title'])} ({esc(date_str)})</title>
   <style>{BASE_CSS}{TABLE_EXTRA_CSS}</style>
   <link rel="stylesheet" href="wasm-solver/solver_ui.css?v={SOLVER_ASSET_VER}" />
@@ -755,6 +757,7 @@ Hero 牌力：{esc(facts['hero_hand_category']['category'])} ({esc(facts['hero_h
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="coi-serviceworker.js?v={SOLVER_ASSET_VER}"></script>
   <title>{esc(stakes_lbl)} 每日公开牌局汇总 ({esc(date_str)})</title>
   <style>{BASE_CSS}{DAILY_ARCHIVE_CSS}</style>
   <link rel="stylesheet" href="wasm-solver/solver_ui.css?v={SOLVER_ASSET_VER}" />
