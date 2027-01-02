@@ -11,10 +11,11 @@ const MATRIX_RANKS: [char; 13] = [
 ];
 
 // Practical memory guards for browser wasm32 linear memory (bytes)
-const UNCOMPRESSED_LIMIT_BYTES: u64 = 120 * 1024 * 1024;
-const COMPRESSED_LIMIT_BYTES: u64 = 380 * 1024 * 1024;
+const UNCOMPRESSED_LIMIT_BYTES: u64 = 96 * 1024 * 1024;
+const AUTO_FIT_TARGET_BYTES: u64 = 240 * 1024 * 1024;
+const COMPRESSED_LIMIT_BYTES: u64 = 360 * 1024 * 1024;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone)]
 struct InitConfig {
     street: String,
     flop: String,
@@ -54,6 +55,14 @@ struct InitConfig {
     river_bet_ip: String,
     #[serde(default)]
     river_raise_ip: String,
+    #[serde(default)]
+    disable_turn_donk: bool,
+    #[serde(default)]
+    disable_river_donk: bool,
+    #[serde(default)]
+    max_flop_raises: usize, // 0 = unlimited; 1 = allow 1 raise (no 3-bet on flop)
+    #[serde(default = "default_auto_fit")]
+    auto_fit: bool,
     #[serde(default = "default_add_allin")]
     add_allin_threshold: f64,
     #[serde(default = "default_force_allin")]
@@ -64,6 +73,9 @@ struct InitConfig {
 
 fn default_rake_rate() -> f64 {
     0.05
+}
+fn default_auto_fit() -> bool {
+    true
 }
 fn default_add_allin() -> f64 {
     1.5
@@ -86,6 +98,8 @@ struct InitResult {
     rake_rate: f64,
     rake_cap: f64,
     initial_exploitability_pct: f32,
+    auto_adjusted: bool,
+    applied_profile: String,
 }
 
 #[derive(Serialize)]
@@ -165,6 +179,28 @@ struct NodeState {
     matrix: Vec<MatrixCell>,
 }
 
+struct TreeProfileSpec {
+    label: &'static str,
+    flop_bet_oop: String,
+    flop_raise_oop: String,
+    flop_bet_ip: String,
+    flop_raise_ip: String,
+    turn_bet_oop: String,
+    turn_raise_oop: String,
+    turn_bet_ip: String,
+    turn_raise_ip: String,
+    river_bet_oop: String,
+    river_raise_oop: String,
+    river_bet_ip: String,
+    river_raise_ip: String,
+    disable_turn_donk: bool,
+    disable_river_donk: bool,
+    max_flop_raises: usize,
+    add_allin_threshold: f64,
+    force_allin_threshold: f64,
+    merging_threshold: f64,
+}
+
 fn card_to_str(c: Card) -> String {
     let r = (c >> 2) as usize;
     let s = (c & 3) as usize;
@@ -201,6 +237,113 @@ fn parse_bet_options(bet: &str, raise: &str) -> Result<BetSizeOptions, String> {
         return Ok(BetSizeOptions::default());
     }
     BetSizeOptions::try_from((b, r))
+}
+
+fn collect_excess_flop_raises(
+    tree: &mut ActionTree,
+    max_raises: usize,
+    raises_so_far: usize,
+    to_remove: &mut Vec<Vec<Action>>,
+) {
+    if tree.is_terminal_node() || tree.is_chance_node() {
+        return;
+    }
+    let actions = tree.available_actions().to_vec();
+    for act in actions {
+        match act {
+            Action::Raise(_) => {
+                if raises_so_far >= max_raises {
+                    let mut line = tree.history().to_vec();
+                    line.push(act);
+                    to_remove.push(line);
+                } else if tree.play(act).is_ok() {
+                    collect_excess_flop_raises(tree, max_raises, raises_so_far + 1, to_remove);
+                    let _ = tree.undo();
+                }
+            }
+            Action::Check | Action::Bet(_) => {
+                if tree.play(act).is_ok() {
+                    collect_excess_flop_raises(tree, max_raises, raises_so_far, to_remove);
+                    let _ = tree.undo();
+                }
+            }
+            // Fold / Call / AllIn either end the street or end the hand
+            _ => {}
+        }
+    }
+}
+
+fn prune_flop_raises(tree: &mut ActionTree, max_raises: usize) {
+    if max_raises == 0 {
+        return;
+    }
+    tree.back_to_root();
+    let mut lines = Vec::new();
+    collect_excess_flop_raises(tree, max_raises, 0, &mut lines);
+    tree.back_to_root();
+    for line in lines {
+        let _ = tree.remove_line(&line);
+    }
+    tree.back_to_root();
+}
+
+fn build_game_from_profile(
+    card_config: &CardConfig,
+    initial_state: BoardState,
+    starting_pot: i32,
+    effective_stack: i32,
+    rake_rate: f64,
+    rake_cap: f64,
+    prof: &TreeProfileSpec,
+) -> Result<PostFlopGame, String> {
+    let flop_oop = parse_bet_options(&prof.flop_bet_oop, &prof.flop_raise_oop)
+        .map_err(|e| format!("Flop OOP 尺度错误: {e}"))?;
+    let flop_ip = parse_bet_options(&prof.flop_bet_ip, &prof.flop_raise_ip)
+        .map_err(|e| format!("Flop IP 尺度错误: {e}"))?;
+    let turn_oop = parse_bet_options(&prof.turn_bet_oop, &prof.turn_raise_oop)
+        .map_err(|e| format!("Turn OOP 尺度错误: {e}"))?;
+    let turn_ip = parse_bet_options(&prof.turn_bet_ip, &prof.turn_raise_ip)
+        .map_err(|e| format!("Turn IP 尺度错误: {e}"))?;
+    let river_oop = parse_bet_options(&prof.river_bet_oop, &prof.river_raise_oop)
+        .map_err(|e| format!("River OOP 尺度错误: {e}"))?;
+    let river_ip = parse_bet_options(&prof.river_bet_ip, &prof.river_raise_ip)
+        .map_err(|e| format!("River IP 尺度错误: {e}"))?;
+
+    let turn_donk_sizes = if prof.disable_turn_donk {
+        Some(DonkSizeOptions::default())
+    } else {
+        None
+    };
+    let river_donk_sizes = if prof.disable_river_donk {
+        Some(DonkSizeOptions::default())
+    } else {
+        None
+    };
+
+    let tree_config = TreeConfig {
+        initial_state,
+        starting_pot,
+        effective_stack,
+        rake_rate,
+        rake_cap,
+        flop_bet_sizes: [flop_oop, flop_ip],
+        turn_bet_sizes: [turn_oop, turn_ip],
+        river_bet_sizes: [river_oop, river_ip],
+        turn_donk_sizes,
+        river_donk_sizes,
+        add_allin_threshold: prof.add_allin_threshold,
+        force_allin_threshold: prof.force_allin_threshold,
+        merging_threshold: prof.merging_threshold,
+    };
+
+    let mut action_tree =
+        ActionTree::new(tree_config).map_err(|e| format!("下注树构建失败: {e}"))?;
+    if initial_state == BoardState::Flop && prof.max_flop_raises > 0 {
+        prune_flop_raises(&mut action_tree, prof.max_flop_raises);
+    }
+
+    PostFlopGame::with_config(card_config.clone(), action_tree)
+        .map_err(|e| format!("牌局初始化失败: {e}"))
 }
 
 fn format_action(act: Action) -> (String, i32, String) {
@@ -357,63 +500,180 @@ impl BrowserSolver {
             river: river_card,
         };
 
-        let flop_oop = parse_bet_options(&cfg.flop_bet_oop, &cfg.flop_raise_oop)
-            .map_err(|e| format!("Flop OOP 尺度错误: {e}"))?;
-        let flop_ip = parse_bet_options(&cfg.flop_bet_ip, &cfg.flop_raise_ip)
-            .map_err(|e| format!("Flop IP 尺度错误: {e}"))?;
-        let turn_oop = parse_bet_options(&cfg.turn_bet_oop, &cfg.turn_raise_oop)
-            .map_err(|e| format!("Turn OOP 尺度错误: {e}"))?;
-        let turn_ip = parse_bet_options(&cfg.turn_bet_ip, &cfg.turn_raise_ip)
-            .map_err(|e| format!("Turn IP 尺度错误: {e}"))?;
-        let river_oop = parse_bet_options(&cfg.river_bet_oop, &cfg.river_raise_oop)
-            .map_err(|e| format!("River OOP 尺度错误: {e}"))?;
-        let river_ip = parse_bet_options(&cfg.river_bet_ip, &cfg.river_raise_ip)
-            .map_err(|e| format!("River IP 尺度错误: {e}"))?;
-
         let starting_pot = cfg.starting_pot.max(2);
         let effective_stack = cfg.effective_stack.max(1);
+        let rake_rate = cfg.rake_rate.clamp(0.0, 0.5);
+        let rake_cap = cfg.rake_cap.max(0.0);
 
-        let tree_config = TreeConfig {
-            initial_state,
-            starting_pot,
-            effective_stack,
-            rake_rate: cfg.rake_rate.clamp(0.0, 0.5),
-            rake_cap: cfg.rake_cap.max(0.0),
-            flop_bet_sizes: [flop_oop, flop_ip],
-            turn_bet_sizes: [turn_oop, turn_ip],
-            river_bet_sizes: [river_oop, river_ip],
-            turn_donk_sizes: None,
-            river_donk_sizes: None,
+        let requested = TreeProfileSpec {
+            label: "自定义/所选预设树",
+            flop_bet_oop: cfg.flop_bet_oop.clone(),
+            flop_raise_oop: cfg.flop_raise_oop.clone(),
+            flop_bet_ip: cfg.flop_bet_ip.clone(),
+            flop_raise_ip: cfg.flop_raise_ip.clone(),
+            turn_bet_oop: cfg.turn_bet_oop.clone(),
+            turn_raise_oop: cfg.turn_raise_oop.clone(),
+            turn_bet_ip: cfg.turn_bet_ip.clone(),
+            turn_raise_ip: cfg.turn_raise_ip.clone(),
+            river_bet_oop: cfg.river_bet_oop.clone(),
+            river_raise_oop: cfg.river_raise_oop.clone(),
+            river_bet_ip: cfg.river_bet_ip.clone(),
+            river_raise_ip: cfg.river_raise_ip.clone(),
+            disable_turn_donk: cfg.disable_turn_donk,
+            disable_river_donk: cfg.disable_river_donk,
+            max_flop_raises: cfg.max_flop_raises,
             add_allin_threshold: cfg.add_allin_threshold,
             force_allin_threshold: cfg.force_allin_threshold,
             merging_threshold: cfg.merging_threshold,
         };
 
-        let action_tree =
-            ActionTree::new(tree_config).map_err(|e| format!("下注树构建失败: {e}"))?;
+        let mut candidates: Vec<TreeProfileSpec> = vec![requested];
+        if initial_state == BoardState::Flop && cfg.auto_fit {
+            candidates.push(TreeProfileSpec {
+                label: "自动精简 Flop 树（无转河Donk · IP 2尺度 · 限1次加注）",
+                flop_bet_oop: "50%".to_string(),
+                flop_raise_oop: "60%".to_string(),
+                flop_bet_ip: "33%, 75%".to_string(),
+                flop_raise_ip: "60%".to_string(),
+                turn_bet_oop: "75%".to_string(),
+                turn_raise_oop: "".to_string(),
+                turn_bet_ip: "75%".to_string(),
+                turn_raise_ip: "".to_string(),
+                river_bet_oop: "75%".to_string(),
+                river_raise_oop: "".to_string(),
+                river_bet_ip: "75%".to_string(),
+                river_raise_ip: "".to_string(),
+                disable_turn_donk: true,
+                disable_river_donk: true,
+                max_flop_raises: 1,
+                add_allin_threshold: 0.8,
+                force_allin_threshold: 0.25,
+                merging_threshold: 0.2,
+            });
+            candidates.push(TreeProfileSpec {
+                label: "自动紧凑 Flop 树（OOP过牌给IP · IP 2尺度 · 保留Check-Raise）",
+                flop_bet_oop: "".to_string(),
+                flop_raise_oop: "75%".to_string(),
+                flop_bet_ip: "33%, 75%".to_string(),
+                flop_raise_ip: "".to_string(),
+                turn_bet_oop: "75%".to_string(),
+                turn_raise_oop: "".to_string(),
+                turn_bet_ip: "75%".to_string(),
+                turn_raise_ip: "".to_string(),
+                river_bet_oop: "75%".to_string(),
+                river_raise_oop: "".to_string(),
+                river_bet_ip: "75%".to_string(),
+                river_raise_ip: "".to_string(),
+                disable_turn_donk: true,
+                disable_river_donk: true,
+                max_flop_raises: 1,
+                add_allin_threshold: 0.7,
+                force_allin_threshold: 0.3,
+                merging_threshold: 0.25,
+            });
+            candidates.push(TreeProfileSpec {
+                label: "自动极简 Flop 树（深筹宽范围专享 · 50%单尺度+Check-Raise）",
+                flop_bet_oop: "".to_string(),
+                flop_raise_oop: "75%".to_string(),
+                flop_bet_ip: "50%".to_string(),
+                flop_raise_ip: "".to_string(),
+                turn_bet_oop: "75%".to_string(),
+                turn_raise_oop: "".to_string(),
+                turn_bet_ip: "75%".to_string(),
+                turn_raise_ip: "".to_string(),
+                river_bet_oop: "75%".to_string(),
+                river_raise_oop: "".to_string(),
+                river_bet_ip: "75%".to_string(),
+                river_raise_ip: "".to_string(),
+                disable_turn_donk: true,
+                disable_river_donk: true,
+                max_flop_raises: 1,
+                add_allin_threshold: 0.5,
+                force_allin_threshold: 0.3,
+                merging_threshold: 0.3,
+            });
+            candidates.push(TreeProfileSpec {
+                label: "自动超轻 Flop 树（超大范围极速保底 · 仅单尺度 Bet/Call）",
+                flop_bet_oop: "".to_string(),
+                flop_raise_oop: "".to_string(),
+                flop_bet_ip: "50%".to_string(),
+                flop_raise_ip: "".to_string(),
+                turn_bet_oop: "75%".to_string(),
+                turn_raise_oop: "".to_string(),
+                turn_bet_ip: "75%".to_string(),
+                turn_raise_ip: "".to_string(),
+                river_bet_oop: "75%".to_string(),
+                river_raise_oop: "".to_string(),
+                river_bet_ip: "75%".to_string(),
+                river_raise_ip: "".to_string(),
+                disable_turn_donk: true,
+                disable_river_donk: true,
+                max_flop_raises: 1,
+                add_allin_threshold: 0.35,
+                force_allin_threshold: 0.35,
+                merging_threshold: 0.35,
+            });
+        }
 
-        let mut game = PostFlopGame::with_config(card_config, action_tree)
-            .map_err(|e| format!("牌局初始化失败: {e}"))?;
+        let mut chosen_game: Option<PostFlopGame> = None;
+        let mut chosen_label = String::new();
+        let mut auto_adjusted = false;
+        let mut last_comp_bytes: u64 = 0;
+
+        for (ci, prof) in candidates.iter().enumerate() {
+            let game = build_game_from_profile(
+                &card_config,
+                initial_state,
+                starting_pot,
+                effective_stack,
+                rake_rate,
+                rake_cap,
+                prof,
+            )?;
+
+            if game.private_cards(0).is_empty() || game.private_cards(1).is_empty() {
+                return Err(
+                    "有效范围为空（所有组合均被公共牌阻挡），请适当放宽 OOP 或 IP 范围".to_string(),
+                );
+            }
+
+            let (_, mem_comp) = game.memory_usage();
+            last_comp_bytes = mem_comp;
+
+            let limit_for_tier = if ci == 0 && candidates.len() > 1 {
+                AUTO_FIT_TARGET_BYTES
+            } else if ci + 1 < candidates.len() {
+                AUTO_FIT_TARGET_BYTES
+            } else {
+                COMPRESSED_LIMIT_BYTES
+            };
+
+            if mem_comp <= limit_for_tier {
+                chosen_game = Some(game);
+                chosen_label = prof.label.to_string();
+                auto_adjusted = ci > 0;
+                break;
+            }
+        }
+
+        let mut game = match chosen_game {
+            Some(g) => g,
+            None => {
+                return Err(format!(
+                    "即使精简至超轻翻牌树，当前范围内存仍约 {:.0} MB（上限 {} MB）。请适当收窄 OOP/IP 范围，或直接切换至 Turn / River 街 1 秒出解。",
+                    last_comp_bytes as f64 / (1024.0 * 1024.0),
+                    COMPRESSED_LIMIT_BYTES / (1024 * 1024)
+                ));
+            }
+        };
 
         let oop_combos = game.private_cards(0).len();
         let ip_combos = game.private_cards(1).len();
-        if oop_combos == 0 || ip_combos == 0 {
-            return Err(
-                "有效范围为空（所有组合均被公共牌阻挡），请适当放宽 OOP 或 IP 范围".to_string(),
-            );
-        }
-
         let (mem_uncomp, mem_comp) = game.memory_usage();
         let (use_comp, mem_bytes) = if mem_uncomp <= UNCOMPRESSED_LIMIT_BYTES {
             (false, mem_uncomp)
-        } else if mem_comp <= COMPRESSED_LIMIT_BYTES {
-            (true, mem_comp)
         } else {
-            return Err(format!(
-                "当前下注树压缩内存约 {:.0} MB，超出浏览器单页安全上限 ({} MB)。请切换为「极速树」预设，或改从转牌 / 河牌开始求解。",
-                mem_comp as f64 / (1024.0 * 1024.0),
-                COMPRESSED_LIMIT_BYTES / (1024 * 1024)
-            ));
+            (true, mem_comp)
         };
 
         game.allocate_memory(use_comp);
@@ -427,9 +687,11 @@ impl BrowserSolver {
             compressed: use_comp,
             starting_pot,
             effective_stack,
-            rake_rate: cfg.rake_rate.clamp(0.0, 0.5),
-            rake_cap: cfg.rake_cap.max(0.0),
+            rake_rate,
+            rake_cap,
             initial_exploitability_pct: init_expl_pct,
+            auto_adjusted,
+            applied_profile: chosen_label,
         };
 
         self.game = Some(game);
@@ -869,7 +1131,6 @@ mod tests {
         assert!(st["hero"]["ev"].as_f64().is_some());
         assert_eq!(st["matrix"].as_array().unwrap().len(), 169);
 
-        // Navigate one step down and back
         solver.play_action_inner(0).unwrap();
         let st2_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
         let st2: serde_json::Value = serde_json::from_str(&st2_json).unwrap();
@@ -878,5 +1139,55 @@ mod tests {
         let st3_json = solver.get_node_state_inner("AsAh", 0, -1).unwrap();
         let st3: serde_json::Value = serde_json::from_str(&st3_json).unwrap();
         assert_eq!(st3["player"], 0);
+    }
+
+    #[test]
+    fn test_wide_deep_btn_vs_bb_srp_flop_auto_fits_under_limit() {
+        let mut solver = BrowserSolver::new();
+        // Worst-case wide 9-max BTN Open (~42%) vs BB Defend (~33%) at 200BB deep SRP (SPR ~30!)
+        let btn_range = "AA,KK,QQ,JJ,TT,99,88,77,66,55,44,33,22,AKs,AQs,AJs,ATs,A9s,A8s,A7s,A6s,A5s,A4s,A3s,A2s,KQs,KJs,KTs,K9s,K8s,K7s,K6s,K5s,K4s:0.75,K3s:0.5,K2s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,Q5s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.5,98s,97s,87s,86s:0.5,76s,75s:0.5,65s,54s,AKo,AQo,AJo,ATo,A9o,A8o,A7o:0.5,A5o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5";
+        let bb_range = "99:0.5,88,77,66,55,44,33,22,AJs:0.5,ATs,A9s,A8s,A7s,A6s,A5s:0.5,A4s:0.5,A3s,A2s,KQs:0.5,KJs,KTs,K9s,K8s,K7s,K6s,K5s:0.75,K4s:0.5,K3s:0.5,QJs,QTs,Q9s,Q8s,Q7s:0.75,Q6s:0.5,JTs,J9s,J8s,J7s:0.5,T9s,T8s,T7s:0.75,98s,97s,87s,86s:0.75,76s,75s:0.5,65s,54s,43s:0.5,AQo:0.5,AJo,ATo,A9o,A8o:0.75,A7o:0.5,KQo,KJo,KTo,K9o:0.75,QJo,QTo,Q9o:0.5,JTo,J9o:0.5,T9o:0.5";
+        let cfg = serde_json::json!({
+            "street": "flop",
+            "flop": "Ks9d4c",
+            "oop_range": bb_range,
+            "ip_range": btn_range,
+            "starting_pot": 65,
+            "effective_stack": 1970,
+            "rake_rate": 0.05,
+            "rake_cap": 50.0,
+            "flop_bet_oop": "50%",
+            "flop_raise_oop": "60%",
+            "flop_bet_ip": "33%, 75%",
+            "flop_raise_ip": "60%",
+            "turn_bet_oop": "75%",
+            "turn_raise_oop": "",
+            "turn_bet_ip": "75%",
+            "turn_raise_ip": "",
+            "river_bet_oop": "75%",
+            "river_raise_oop": "",
+            "river_bet_ip": "75%",
+            "river_raise_ip": "",
+            "disable_turn_donk": true,
+            "disable_river_donk": true,
+            "max_flop_raises": 1,
+            "auto_fit": true,
+            "add_allin_threshold": 0.8,
+            "force_allin_threshold": 0.25,
+            "merging_threshold": 0.2
+        });
+        let init_json = solver.init_game_inner(&cfg.to_string()).unwrap();
+        let init_val: serde_json::Value = serde_json::from_str(&init_json).unwrap();
+        let mem_mb = init_val["memory_mb"].as_f64().unwrap();
+        println!("Wide 200BB BTN vs BB SRP Flop: memory_mb={mem_mb}, profile={}", init_val["applied_profile"]);
+        assert!(mem_mb <= 360.0, "Memory too high: {mem_mb} MB");
+
+        // Run a few steps and finalize to ensure tree integrity after pruning
+        solver.step_inner(4).unwrap();
+        solver.finalize_game_inner().unwrap();
+        let st_json = solver.get_node_state_inner("AsKd", 1, -1).unwrap();
+        let st: serde_json::Value = serde_json::from_str(&st_json).unwrap();
+        assert_eq!(st["node_type"], "player");
+        assert!(st["hero"]["ev"].as_f64().is_some());
     }
 }

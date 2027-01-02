@@ -1,7 +1,7 @@
 // Web Worker hosting the compiled Rust/WASM b-inary/postflop-solver engine.
 // Runs DCFR iterations off the main thread so the page stays 100% responsive.
 
-import init, { BrowserSolver } from './poker_wasm_solver.js';
+import init, { BrowserSolver } from './poker_wasm_solver.js?v=3';
 
 let wasmReady = false;
 let solver = null;
@@ -11,7 +11,7 @@ let runSeq = 0;
 
 async function ensureWasm() {
   if (!wasmReady) {
-    await init();
+    await init(new URL('./poker_wasm_solver_bg.wasm?v=3', import.meta.url));
     wasmReady = true;
   }
   if (!solver) {

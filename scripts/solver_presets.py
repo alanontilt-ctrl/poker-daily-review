@@ -13,7 +13,7 @@ from scripts.hand_facts import POSTFLOP_ORDER, RANK_VAL, compute_hand_facts
 
 DEFAULT_RAKE_PCT = 5.0
 DEFAULT_RAKE_CAP_BB = 5.0
-SOLVER_ASSET_VER = "2"
+SOLVER_ASSET_VER = "3"
 
 # ---------------------------------------------------------------------------
 # 9-Max Cash (5% Rake, 5BB Cap, No-Flop-No-Drop) Calibrated Pio Range Library

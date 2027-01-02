@@ -20,8 +20,8 @@
   // Bet sizing presets: tuned for fast browser WASM solving
   const TREE_PRESETS = {
     flop_lite: {
-      label: '轻量 Flop 树（深筹翻牌专用，低内存 3–8秒）',
-      flop_bet_oop: '33%, 75%',
+      label: '轻量 Flop 树（无转河Donk · 限1次加注 · 自动内存拟合）',
+      flop_bet_oop: '50%',
       flop_raise_oop: '60%',
       flop_bet_ip: '33%, 75%',
       flop_raise_ip: '60%',
@@ -33,7 +33,11 @@
       river_raise_oop: '',
       river_bet_ip: '75%',
       river_raise_ip: '',
-      add_allin_threshold: 1.5,
+      disable_turn_donk: true,
+      disable_river_donk: true,
+      max_flop_raises: 1,
+      auto_fit: true,
+      add_allin_threshold: 0.8,
       force_allin_threshold: 0.25,
       merging_threshold: 0.2,
     },
@@ -51,7 +55,11 @@
       river_raise_oop: '50%',
       river_bet_ip: '66%, 125%',
       river_raise_ip: '50%',
-      add_allin_threshold: 1.5,
+      disable_turn_donk: true,
+      disable_river_donk: true,
+      max_flop_raises: 1,
+      auto_fit: true,
+      add_allin_threshold: 1.2,
       force_allin_threshold: 0.2,
       merging_threshold: 0.15,
     },
@@ -69,6 +77,10 @@
       river_raise_oop: '50%',
       river_bet_ip: '33%, 75%, 125%',
       river_raise_ip: '50%',
+      disable_turn_donk: false,
+      disable_river_donk: false,
+      max_flop_raises: 0,
+      auto_fit: true,
       add_allin_threshold: 1.5,
       force_allin_threshold: 0.15,
       merging_threshold: 0.1,
@@ -87,6 +99,10 @@
       river_raise_oop: '75%',
       river_bet_ip: '33%, 75%, 125%, 175%',
       river_raise_ip: '75%',
+      disable_turn_donk: false,
+      disable_river_donk: false,
+      max_flop_raises: 0,
+      auto_fit: true,
       add_allin_threshold: 1.5,
       force_allin_threshold: 0.15,
       merging_threshold: 0.1,
@@ -364,7 +380,7 @@
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker('wasm-solver/solver_worker.js?v=2', { type: 'module' });
+    worker = new Worker('wasm-solver/solver_worker.js?v=3', { type: 'module' });
     worker.onmessage = (e) => handleWorkerMsg(e.data || {});
     worker.onerror = (err) => {
       isSolving = false;
@@ -539,6 +555,10 @@
       river_raise_oop: preset.river_raise_oop,
       river_bet_ip: preset.river_bet_ip,
       river_raise_ip: preset.river_raise_ip,
+      disable_turn_donk: !!preset.disable_turn_donk,
+      disable_river_donk: !!preset.disable_river_donk,
+      max_flop_raises: preset.max_flop_raises || 0,
+      auto_fit: preset.auto_fit !== false,
       add_allin_threshold: preset.add_allin_threshold,
       force_allin_threshold: preset.force_allin_threshold,
       merging_threshold: preset.merging_threshold,
@@ -570,7 +590,8 @@
     if (msg.type === 'inited') {
       const info = msg.info || {};
       const modeTxt = info.compressed ? '16-bit 压缩' : '32-bit 浮点';
-      progStatus.textContent = `⚡ DCFR 迭代求解中（OOP ${info.oop_combos} 组合 vs IP ${info.ip_combos} 组合 · ${info.memory_mb} MB ${modeTxt}）`;
+      const autoTag = info.auto_adjusted && info.applied_profile ? ` · ${info.applied_profile}` : '';
+      progStatus.textContent = `⚡ DCFR 迭代求解中（OOP ${info.oop_combos} 组合 vs IP ${info.ip_combos} 组合 · ${info.memory_mb} MB ${modeTxt}${autoTag}）`;
       progMetrics.textContent = `初始误差 ${Number(info.initial_exploitability_pct || 0).toFixed(2)}% Pot`;
       progBar.style.width = '12%';
       setupCard.classList.add('collapsed');
