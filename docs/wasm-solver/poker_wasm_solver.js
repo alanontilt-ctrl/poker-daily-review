@@ -304,6 +304,14 @@ export function has_simd() {
     const ret = wasm.has_simd();
     return ret !== 0;
 }
+
+/**
+ * @returns {boolean}
+ */
+export function has_threads() {
+    const ret = wasm.has_threads();
+    return ret !== 0;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
