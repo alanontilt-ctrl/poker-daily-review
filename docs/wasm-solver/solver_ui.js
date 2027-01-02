@@ -119,17 +119,82 @@
     })[m]);
   }
 
-  function renderCardChip(card) {
-    if (!card || card.length !== 2) return `<span class="card-chip black">${esc(card || '-')}</span>`;
+  function renderCardChip(card, extraCls) {
+    if (!card || card.length !== 2) return `<span class="card-chip suit-s">${esc(card || '-')}</span>`;
     const r = card[0].toUpperCase();
     const s = card[1].toLowerCase();
-    const cls = SUIT_RED[s] ? 'red' : 'black';
-    return `<span class="card-chip ${cls}">${esc(r)}${SUIT_SYM[s] || s}</span>`;
+    const suitCls = SUIT_SYM[s] ? 'suit-' + s : 'suit-s';
+    const extra = extraCls ? ' ' + extraCls : '';
+    return `<span class="card-chip ${suitCls}${extra}">${esc(r)}${SUIT_SYM[s] || s}</span>`;
   }
 
-  function renderCardsRow(cards) {
+  function renderCardsRow(cards, extraCls) {
     if (!cards || !cards.length) return '<span class="muted">-</span>';
-    return '<span class="cards-wrap">' + cards.map(renderCardChip).join('') + '</span>';
+    return '<span class="cards-wrap">' + cards.map((c) => renderCardChip(c, extraCls)).join('') + '</span>';
+  }
+
+  function renderRealLineHtml(spec) {
+    const streets = spec.real_streets || [];
+    if (!streets.length) {
+      if (!spec.real_line_summary) return '';
+      return `<div class="gto-real-title">📝 实战行动参考</div><div class="mono" style="font-size:12px;margin-top:4px">${esc(spec.real_line_summary)}</div>`;
+    }
+
+    const headBadges = [];
+    if (spec.hero_cards && spec.hero_cards.length === 4) {
+      const hc = [spec.hero_cards.slice(0, 2), spec.hero_cards.slice(2, 4)];
+      const hSide = spec.hero_player === 0 ? spec.oop.pos : spec.hero_player === 1 ? spec.ip.pos : '';
+      headBadges.push(
+        `<span class="gto-real-hand-tag hero">★ Hero${hSide ? ' (' + esc(hSide) + ')' : ''} ${renderCardsRow(hc)}</span>`
+      );
+    }
+    (spec.villain_showdown || []).forEach((v) => {
+      headBadges.push(
+        `<span class="gto-real-hand-tag">对手 ${esc(v.pos)} 亮牌 ${renderCardsRow(v.cards)}</span>`
+      );
+    });
+
+    const rowsHtml = streets
+      .map((st) => {
+        const skey = st.key || 'flop';
+        const isNewSingle = skey === 'turn' || skey === 'river';
+        const cardsHtml =
+          st.cards && st.cards.length
+            ? (isNewSingle ? '<span class="muted" style="font-weight:800;font-size:11px">+</span>' : '') +
+              renderCardsRow(st.cards, isNewSingle ? 'new-card' : '')
+            : '';
+        const potHtml = st.pot_bb != null && skey !== 'pre'
+          ? `<span class="gto-pot-pill">池 ${Number(st.pot_bb).toFixed(1)} BB</span>`
+          : '';
+
+        const actsHtml = (st.actions || [])
+          .map((a) => {
+            const heroTag = a.is_hero ? '<span class="hero-star">Hero</span>' : '';
+            const amtTxt = a.amt_bb != null ? ` <span class="mono">${Number(a.amt_bb).toFixed(1)}BB</span>` : '';
+            const pctTxt = a.pct_pot != null ? ` <span class="gto-act-pct">(${a.pct_pot}%)</span>` : '';
+            return `<span class="gto-act-pill k-${esc(a.kind)} ${a.is_hero ? 'hero' : ''}">
+              ${heroTag}<span class="pos">${esc(a.pos)}</span> ${esc(a.verb)}${amtTxt}${pctTxt}
+            </span>`;
+          })
+          .join('<span class="gto-act-arrow">›</span>');
+
+        return `<div class="gto-real-row st-${esc(skey)}">
+          <span class="gto-st-badge st-${esc(skey)}">${esc(st.label)}</span>
+          ${cardsHtml}
+          ${potHtml}
+          <div class="gto-real-acts">${actsHtml || '<span class="muted" style="font-size:11.5px">无行动</span>'}</div>
+        </div>`;
+      })
+      .join('');
+
+    return `
+      <div class="gto-real-head">
+        <div class="gto-real-title">
+          <span>📝 实战行动参考</span>
+          ${headBadges.join('')}
+        </div>
+      </div>
+      <div class="gto-real-rows">${rowsHtml}</div>`;
   }
 
   function handClassFromCombo(comboStr) {
@@ -499,9 +564,10 @@
     ipMeta.textContent = `${spec.ip.combos} combos (${spec.ip.pct}%)`;
     ipRangeEl.value = spec.ip.pio_range || '';
 
-    if (spec.real_line_summary) {
+    const realHtml = renderRealLineHtml(spec);
+    if (realHtml) {
       realLineEl.style.display = 'block';
-      realLineEl.textContent = '📝 实战行动参考：' + spec.real_line_summary;
+      realLineEl.innerHTML = realHtml;
     } else {
       realLineEl.style.display = 'none';
     }
@@ -837,9 +903,9 @@
       const cardsHtml = (st.possible_cards || [])
         .map((c) => {
           const s = c.card[1].toLowerCase();
-          const cls = SUIT_RED[s] ? 'red' : 'black';
+          const suitCls = SUIT_SYM[s] ? 'suit-' + s : 'suit-s';
           const isAct = actualCard && c.card.toLowerCase() === actualCard.toLowerCase();
-          return `<button type="button" class="gto-card-pick ${cls} ${isAct ? 'actual' : ''}" data-cid="${c.id}" title="发牌 ${esc(c.card)}">${esc(c.card[0])}${SUIT_SYM[s] || s}</button>`;
+          return `<button type="button" class="gto-card-pick ${suitCls} ${isAct ? 'actual' : ''}" data-cid="${c.id}" title="发牌 ${esc(c.card)}">${esc(c.card[0])}${SUIT_SYM[s] || s}</button>`;
         })
         .join('');
 

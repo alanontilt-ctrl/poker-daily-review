@@ -13,7 +13,7 @@ from scripts.hand_facts import POSTFLOP_ORDER, RANK_VAL, compute_hand_facts
 
 DEFAULT_RAKE_PCT = 5.0
 DEFAULT_RAKE_CAP_BB = 5.0
-SOLVER_ASSET_VER = "3"
+SOLVER_ASSET_VER = "4"
 
 # ---------------------------------------------------------------------------
 # 9-Max Cash (5% Rake, 5BB Cap, No-Flop-No-Drop) Calibrated Pio Range Library
@@ -417,6 +417,104 @@ def _build_real_line_summary(facts: dict[str, Any]) -> str:
     return " | ".join(parts)
 
 
+def _build_real_streets(
+    hand: dict[str, Any],
+    facts: dict[str, Any],
+    seat_map: dict[int, dict[str, Any]],
+    bb: int,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Build structured street-by-street real actions + villain showdown cards for rich UI rendering."""
+    board_raw = [_norm_card(c) for c in (hand.get("board") or []) if len(c) == 2]
+    facts_streets = {st.get("street"): st for st in (facts.get("streets") or [])}
+    key_to_meta = {
+        "pre": ("Preflop", "翻前", []),
+        "flop": ("Flop", "FLOP", board_raw[:3]),
+        "turn": ("Turn", "TURN", board_raw[3:4]),
+        "river": ("River", "RIVER", board_raw[4:5]),
+    }
+
+    action_meta = {
+        "ch": ("check", "过牌"),
+        "c": ("call", "跟注"),
+        "ca": ("allin", "全下跟注"),
+        "b": ("bet", "下注"),
+        "ba": ("allin", "全下"),
+        "r": ("raise", "加注"),
+        "ra": ("allin", "全下加注"),
+        "ai": ("allin", "全下"),
+        "f": ("fold", "弃牌"),
+    }
+
+    real_streets: list[dict[str, Any]] = []
+    for st in hand.get("streets") or []:
+        skey = str(st.get("key") or "").lower()
+        if skey not in key_to_meta:
+            continue
+        fact_name, label, new_cards = key_to_meta[skey]
+        st_fact = facts_streets.get(fact_name) or {}
+        pot_chips = st_fact.get("start_pot")
+        pot_bb = round(float(pot_chips) / bb, 1) if (pot_chips and bb > 0) else None
+
+        acts_out: list[dict[str, Any]] = []
+        for ev in st.get("events") or []:
+            code = str(ev.get("code") or "").lower()
+            if code not in action_meta:
+                continue
+            # Keep Preflop compact by omitting routine folds
+            if skey == "pre" and code == "f":
+                continue
+            seat = int(ev.get("seat") or 0)
+            p = seat_map.get(seat, {})
+            pos = str(p.get("pos") or f"S{seat}").strip()
+            is_hero = bool(p.get("is_hero"))
+            kind, verb = action_meta[code]
+            amt = int(round(ev.get("amount") or 0))
+            pot_before = int(round(ev.get("pot_before") or 0))
+            amt_bb = round(amt / bb, 1) if (amt > 0 and bb > 0) else None
+            pct_pot = (
+                int(round(amt / pot_before * 100))
+                if (skey != "pre" and code in {"b", "ba", "r", "ra", "ai"} and amt > 0 and pot_before > 0)
+                else None
+            )
+            acts_out.append(
+                {
+                    "pos": pos,
+                    "is_hero": is_hero,
+                    "kind": kind,
+                    "verb": verb,
+                    "amt_bb": amt_bb,
+                    "pct_pot": pct_pot,
+                }
+            )
+
+        if acts_out or new_cards:
+            real_streets.append(
+                {
+                    "key": skey,
+                    "label": label,
+                    "cards": new_cards,
+                    "pot_bb": pot_bb,
+                    "actions": acts_out,
+                }
+            )
+
+    villain_showdown: list[dict[str, Any]] = []
+    for p in hand.get("players") or []:
+        if p.get("is_hero"):
+            continue
+        cards = [_norm_card(c) for c in (p.get("cards") or []) if len(c) == 2]
+        if len(cards) >= 2:
+            villain_showdown.append(
+                {
+                    "pos": str(p.get("pos") or f"S{p.get('seat', '')}").strip(),
+                    "label": str(p.get("label") or p.get("pos") or "").strip(),
+                    "cards": cards[:2],
+                }
+            )
+
+    return (real_streets, villain_showdown)
+
+
 def build_browser_solver_spec(
     hand: dict[str, Any],
     facts: dict[str, Any] | None = None,
@@ -517,6 +615,8 @@ def build_browser_solver_spec(
         "river": build_street_cfg("River", 5),
     }
 
+    real_streets, villain_showdown = _build_real_streets(hand, f, seat_map, bb)
+
     return {
         "hid": hid,
         "stakes": f"{sb}/{bb}",
@@ -534,4 +634,6 @@ def build_browser_solver_spec(
         "ip": ip_info,
         "streets": streets_cfg,
         "real_line_summary": _build_real_line_summary(f),
+        "real_streets": real_streets,
+        "villain_showdown": villain_showdown,
     }
